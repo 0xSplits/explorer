@@ -83,14 +83,18 @@ const ContractDetailHeader = ({
         >
           {hasDistributions && !isMobile ? (
             <button onClick={toggleShowingTotalDistributions}>
-              <div className={styles.label}>Total Distributed</div>
-              <div className={cn(styles.amount)}>
-                {!SHOW_USD_VALUES ? null : distributionPricesLoading ? (
-                  <div className="ml-auto h-8 w-28 animate-pulse rounded bg-black/5 dark:bg-white/5" />
-                ) : (
-                  <LargeCurrencySmallCents amount={totalDistributed} />
-                )}
-              </div>
+              {SHOW_USD_VALUES && (
+                <>
+                  <div className={styles.label}>Total Distributed</div>
+                  <div className={cn(styles.amount)}>
+                    {distributionPricesLoading ? (
+                      <div className="ml-auto h-8 w-28 animate-pulse rounded bg-black/5 dark:bg-white/5" />
+                    ) : (
+                      <LargeCurrencySmallCents amount={totalDistributed} />
+                    )}
+                  </div>
+                </>
+              )}
               <div className={styles['button-text']}>
                 View Breakdown
                 <SplitsToggle
@@ -104,7 +108,7 @@ const ContractDetailHeader = ({
             <div>
               <div className={styles.label}>Total Distributed</div>
               <div className={cn(styles.amount)}>
-                {!SHOW_USD_VALUES ? null : distributionPricesLoading ? (
+                {distributionPricesLoading ? (
                   <div className="ml-auto h-8 w-28 animate-pulse rounded bg-black/5 dark:bg-white/5" />
                 ) : (
                   <LargeCurrencySmallCents amount={totalDistributed} />

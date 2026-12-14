@@ -304,9 +304,12 @@ const makeGqlRequest: <ResponseType>(
     .query(query, variables, context)
     .toPromise()
 
-  // A network error means the server could not be reached at all, as
-  // opposed to a GraphQL error in the response.
-  setGraphqlUnreachable(!!response.error?.networkError)
+  // A network error with no HTTP response means fetch itself failed: the
+  // server could not be reached at all. An error status from a running
+  // server comes with a response and is not counted.
+  setGraphqlUnreachable(
+    !!response.error?.networkError && !response.error.response,
+  )
 
   if (response.error) {
     throw response.error

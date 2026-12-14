@@ -93,10 +93,15 @@ const RainbowDisclaimer: DisclaimerComponent = ({
     <Text>
       <span>
         <span className="font-semibold">Using a Safe? </span> Open this app
-        inside Safe{'{'}Wallet{'}'} as a custom app, or connect using{' '}
-        <Link href="https://help.safe.global/en/articles/108235-how-to-connect-a-safe-to-a-dapp-using-walletconnect">
-          WalletConnect
-        </Link>
+        inside Safe{'{'}Wallet{'}'} as a custom app
+        {WALLETCONNECT_PROJECT_ID ? (
+          <>
+            , or connect using{' '}
+            <Link href="https://help.safe.global/en/articles/108235-how-to-connect-a-safe-to-a-dapp-using-walletconnect">
+              WalletConnect
+            </Link>
+          </>
+        ) : null}
         .
       </span>
     </Text>

@@ -36,8 +36,12 @@ after changing one: Next.js reads them at startup.
 | `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | none | Enables WalletConnect wallets. Without it you can still use a browser wallet, Coinbase Wallet or Safe. |
 
 A chain with neither an Alchemy key nor its own RPC URL uses the public RPC
-that viem lists for it, which is slow and rate limited. Without Alchemy, the
-app checks balances for the tokens in its built-in token list only.
+that viem lists for it, which is slow and rate limited.
+
+Without an Alchemy key, balances only show for tokens on the app's built-in
+token list, plus tokens an account has distributed before. Other ERC20s an
+account holds won't appear. Set `NEXT_PUBLIC_ALCHEMY_API_KEY` to see all of
+them.
 
 Supported chain ids: 1 (Ethereum), 10 (Optimism), 56 (BSC), 100 (Gnosis),
 137 (Polygon), 8453 (Base), 42161 (Arbitrum), 7777777 (Zora), and the testnets

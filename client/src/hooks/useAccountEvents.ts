@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { SupportedChainId } from '~/constants/chains'
 import { loadAccountEventsMultichain } from '~/subgraph'
 import { IAccount, IAccountEvent, IAccountType } from '~/types'
+import { captureException } from '~/utils/errors'
 
 const PAGE_SIZE = 40
 
@@ -44,15 +45,24 @@ const useAccountEvents = ({
     if (isLoading || isNoMoreEvents || skip) return
     setIsLoading(true)
 
-    const { events, hasMore } = await loadAccountEventsMultichain(
-      accountFilters,
-      chainIdFilters,
-      accountTypeFilters,
-      upstreamAccountFilters,
-      PAGE_SIZE,
-      latestTimestamp,
-      latestLogIndex,
-    )
+    let page: Awaited<ReturnType<typeof loadAccountEventsMultichain>>
+    try {
+      page = await loadAccountEventsMultichain(
+        accountFilters,
+        chainIdFilters,
+        accountTypeFilters,
+        upstreamAccountFilters,
+        PAGE_SIZE,
+        latestTimestamp,
+        latestLogIndex,
+      )
+    } catch (error) {
+      // An unreachable server shows its own message; see subgraph/status.ts
+      captureException(error)
+      setIsLoading(false)
+      return
+    }
+    const { events, hasMore } = page
 
     if (events.length === 0) {
       setIsNoMoreEvents(true)

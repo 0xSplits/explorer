@@ -104,12 +104,13 @@ const formatPassThroughWalletSwapBalances: (
 export const formatGqlPassThroughWallet: (
   arg0: GqlPassThroughWallet,
 ) => IPassThroughWallet = (gqlPassThroughWallet) => {
-  // Custom handle Rolfy diversifier
-  const isRolfyDiversifier =
+  // One mainnet pass-through wallet is flagged as a diversifier by the indexer
+  // but isn't one; show it as a plain pass-through wallet.
+  const isMisflaggedDiversifier =
     getAddress(gqlPassThroughWallet.id) ===
       '0x50B6A164ca5673BC6c5bF5E6D9F31587180bf8E7' &&
     parseInt(gqlPassThroughWallet.chainId) === 1
-  const parentEntityType = isRolfyDiversifier
+  const parentEntityType = isMisflaggedDiversifier
     ? undefined
     : gqlPassThroughWallet.parentEntityType
 
