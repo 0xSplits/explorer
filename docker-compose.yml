@@ -1,0 +1,62 @@
+# Local stack: Postgres with the reconstructed schema, and the GraphQL server.
+#
+#   docker compose up --build
+#   curl localhost:8080/health
+#
+# Optional: load the synthetic seed data (needs `pnpm install` on the host):
+#   DATABASE_URL=postgres://explorer:explorer@localhost:5432/explorer \
+#     pnpm --filter @splits-explorer/server seed
+#
+# The schema file only runs when the database volume is first created. To
+# start over: docker compose down -v
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: explorer
+      POSTGRES_PASSWORD: explorer
+      POSTGRES_DB: explorer
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./server/db/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U explorer -d explorer"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      DATABASE_URL: postgres://explorer:explorer@postgres:5432/explorer
+      DATABASE_SSL: "false"
+      PORT: "8080"
+      CORS_ORIGINS: "*"
+      RATE_LIMIT_PER_MINUTE: "300"
+      DB_POOL_MAX: "20"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # client:
+  #   build:
+  #     context: .
+  #     dockerfile: client/Dockerfile
+  #   environment:
+  #     # Point the Explorer at the GraphQL server above (variable name: see
+  #     # client/README.md).
+  #     GRAPHQL_URL: http://localhost:8080/graphql
+  #   ports:
+  #     - "3000:3000"
+  #   depends_on:
+  #     - server
+
+volumes:
+  postgres-data:
