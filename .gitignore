@@ -10,3 +10,4 @@ out/
 *.sql
 *.dump
 .DS_Store
+!server/db/schema.sql
