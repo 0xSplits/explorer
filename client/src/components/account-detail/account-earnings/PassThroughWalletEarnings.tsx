@@ -18,8 +18,8 @@ import { useContractWithdrawFunds } from '~/hooks/useSplitAction'
 import { selectWeb3ConnectedAddress } from '~/store/splitsSlice'
 import { IAddress, IBalance, IPassThroughWallet } from '~/types'
 import { checkForBalance } from '~/utils/account'
-import { displayCurrency } from '~/utils/display'
 import { getPassThroughWalletEarnings } from '~/utils/passThroughWallet'
+import { displayUsd } from '~/utils/pricing'
 import { getTokenTransferCalls } from '~/utils/tokenTransfer'
 
 export const PassThroughWalletEarnings = ({
@@ -43,7 +43,7 @@ export const PassThroughWalletEarnings = ({
   return (
     <SecondarySegment
       title={'Earnings'}
-      count={displayCurrency(totalEarnings)}
+      count={displayUsd(totalEarnings)}
       body={
         <div className="space-y-6">
           {checkForBalance(balanceDict) || checkForBalance(distributedDict) ? (
@@ -57,7 +57,7 @@ export const PassThroughWalletEarnings = ({
                 <SelectableList
                   title={'Distributed'}
                   tooltip={'These have been distributed to the beneficiary'}
-                  count={displayCurrency(
+                  count={displayUsd(
                     parseTokensToCurrency(distributedDict, chainId),
                   )}
                   listItems={Object.keys(passThroughWallet.distributions).map(
@@ -197,7 +197,7 @@ const PassThroughWalletBalances = ({
   return (
     <SelectableList
       title={'Balances'}
-      count={displayCurrency(
+      count={displayUsd(
         parseTokensToCurrency(passThroughWallet.balances, chainId),
       )}
       chainId={passThroughWallet.chainId}

@@ -1,5 +1,4 @@
-import * as React from 'react'
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 
 import {
   ChevronDownIcon,
@@ -19,11 +18,8 @@ import { selectAccount, selectWeb3ConnectedAddress } from '~/store/splitsSlice'
 import { IAddress } from '~/types'
 import { validateLiquidSplit, validateSplit } from '~/utils/account'
 import { copyToClipboard } from '~/utils/copyToClipboard'
-import {
-  displayCurrency,
-  displayNFTCount,
-  displayPercentage,
-} from '~/utils/display'
+import { displayNFTCount, displayPercentage } from '~/utils/display'
+import { displayUsd } from '~/utils/pricing'
 import { sortRecipients, isSponsorshipAddress } from '~/utils/splits'
 
 export default function RecipientPreview({
@@ -133,7 +129,7 @@ export default function RecipientPreview({
         >
           {!hideEarnings &&
             recipientAccount &&
-            displayCurrency(
+            displayUsd(
               parseTokensToCurrency(
                 recipientAccount.contractEarnings[
                   liquidSplit ? liquidSplit.splitId : splitId

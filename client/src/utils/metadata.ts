@@ -4,13 +4,13 @@ import { isAddress } from 'viem'
 
 import { CHAIN_INFO, SupportedChainId } from '~/constants/chains'
 import { loadAccount } from '~/subgraph'
-import { BackendStatement, IAccountType, IAddress } from '~/types'
+import { IAccountType, IAddress } from '~/types'
 import { isSupportedChainId } from '~/utils'
 import { validateSplit, validateSwapper } from '~/utils/account'
 import { shortenAddress, shortenENS } from '~/utils/addresses'
 import { displayAccountType, displayVestingPeriod } from '~/utils/display'
 import { reverseENSLookup } from '~/utils/ens'
-import { CLIENT_ORIGIN, getPathWithParams } from '~/utils/requests'
+import { captureException } from '~/utils/errors'
 import { getReadPublicClient } from '~/utils/requests'
 import { isSplit, isSplitSponsor } from '~/utils/splits'
 import { getTokenData } from '~/utils/tokens'
@@ -18,49 +18,6 @@ import { getTokenData } from '~/utils/tokens'
 export const OG_IMAGE_SIZE = {
   width: 1200,
   height: 630,
-}
-
-async function fetchApi<ResponseType>(
-  path: string,
-  authTokenHeader?: string,
-): Promise<ResponseType | undefined> {
-  const fetchConfig = {
-    headers: {
-      Origin: CLIENT_ORIGIN, // set origin header to avoid CORS error
-      'cache-control': 'no-store',
-      ...(authTokenHeader ? { Authorization: authTokenHeader } : {}),
-    },
-  }
-  // must use fetch instead of axios in nextjs edge runtime
-  const response = await fetch(
-    `${process.env.SERVER_ORIGIN}${path}`,
-    fetchConfig,
-  )
-
-  if (!response.ok) {
-    // TODO: log error to sentry?
-    // throw new Error(response.statusText
-    return undefined
-  }
-
-  return response.json() as Promise<ResponseType>
-}
-
-const getGlobalLabel = async (address: string, chainId: number) => {
-  const pathWithParams = getPathWithParams(`/api/public/labels`, {
-    chain: chainId,
-    addresses: address,
-  })
-  const result = await fetchApi<{
-    labels: { address: string; label: string }[]
-  }>(pathWithParams)
-  return result?.labels[0]
-}
-
-export const getGlobalStatementMetadata = async (statementId: string) => {
-  const path = `/api/public/statements/metadata/${statementId}`
-  const result = await fetchApi<{ statement: BackendStatement }>(path)
-  return result?.statement
 }
 
 export async function getSubtitle(
@@ -154,12 +111,11 @@ export type AccountMetadataProps = {
   searchParams: { chainId?: string }
 }
 
-export type ExtendedAccountMetadataProps = AccountMetadataProps & {
+type ExtendedAccountMetadataProps = AccountMetadataProps & {
   action?: 'edit' | 'transfer' | undefined
-  authTokenHeader: string | undefined
 }
 
-export async function internalGenerateAccountMetadata({
+export async function generateAccountPageMetadata({
   params,
   searchParams,
   action,
@@ -226,16 +182,19 @@ export async function getAccountMetadata({
     }
   | undefined
 > {
-  const [account, ens, labelResponse] = await Promise.all([
+  // Page metadata is optional: if the GraphQL server or RPC is unreachable,
+  // render the page without it instead of failing.
+  const [account, ens] = await Promise.all([
     loadAccount(address, chainId, true),
     reverseENSLookup([{ address, chainId }]),
-    getGlobalLabel(address, chainId),
-  ])
+  ]).catch((error) => {
+    captureException(error)
+    return [undefined, undefined]
+  })
 
   if (!account) return
 
-  const displayName =
-    labelResponse?.label ?? shortenENS(ens && ens[0]) ?? shortenAddress(address)
+  const displayName = shortenENS(ens && ens[0]) ?? shortenAddress(address)
 
   const isSponsor =
     (isSplit(account) || account.type === 'liquidSplit') &&
@@ -260,7 +219,7 @@ export function getPageMetadata({
     description,
     openGraph: {
       description,
-      siteName: 'explorer.splits.org',
+      siteName: 'Protocol explorer',
       type: 'website',
       images: [
         {

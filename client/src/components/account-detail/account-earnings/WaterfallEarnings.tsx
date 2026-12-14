@@ -31,9 +31,9 @@ import { selectAccounts, selectWeb3ConnectedAddress } from '~/store/splitsSlice'
 import { IBalance, ISplit, IWaterfallModule } from '~/types'
 import { validateSplit } from '~/utils/account'
 import { shortenAddress } from '~/utils/addresses'
-import { displayBigNumber, displayCurrency } from '~/utils/display'
+import { displayBigNumber } from '~/utils/display'
+import { displayUsd } from '~/utils/pricing'
 import { isSplitV2Type } from '~/utils/splits'
-import { sendTrackingData } from '~/utils/tracking'
 import { getWaterfallTotals } from '~/utils/waterfall'
 
 const WaterfallEarnings = ({
@@ -58,7 +58,7 @@ const WaterfallEarnings = ({
   return (
     <SecondarySegment
       title={'Earnings'}
-      count={displayCurrency(totalEarnings)}
+      count={displayUsd(totalEarnings)}
       body={
         <div className="space-y-6">
           <WaterfallBalances waterfallModule={waterfallModule} />
@@ -263,12 +263,6 @@ const WaterfallBalances = ({
     async (tokenIds: string[], withdrawOption?: 'one' | 'all') => {
       if (!connectedAddress) return
 
-      sendTrackingData('clickedDistributeWaterfall', {
-        address: waterfallModule.address,
-        tokenIds: tokenIds,
-        withdrawOption,
-      })
-
       const multicallData = []
 
       const withdrawToWaterfallCalls = await withdrawFundsCallData(
@@ -387,7 +381,7 @@ const WaterfallBalances = ({
     <SelectableList
       title={'Balance'}
       tooltip={'These funds are waiting to be distributed'}
-      count={displayCurrency(totalBalance)}
+      count={displayUsd(totalBalance)}
       listItems={Object.keys(waterfallModule.balances)
         .map((token) => {
           return {
@@ -538,7 +532,7 @@ const WaterfallTrancheDistributions = ({
     <SelectableList
       title={customTitle ? customTitle : `${title} Distributions`}
       tooltip={customTooltip ? customTooltip : undefined}
-      count={displayCurrency(totalDistributed)}
+      count={displayUsd(totalDistributed)}
       listItems={Object.keys(trancheDistributions)
         .filter((token) => trancheDistributions[token] > ONE)
         .map((token) => {

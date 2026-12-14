@@ -1,14 +1,11 @@
-import React, { useState } from 'react'
+import React from 'react'
 
 import {
   ArrowsRightLeftIcon,
   ArrowTopRightOnSquareIcon,
   EllipsisVerticalIcon,
   KeyIcon,
-  PencilIcon,
   Square2StackIcon,
-  Squares2X2Icon,
-  SquaresPlusIcon,
 } from '@heroicons/react/20/solid'
 import { PuzzlePieceIcon } from '@heroicons/react/24/outline'
 import { CirclePauseIcon } from 'lucide-react'
@@ -18,35 +15,20 @@ import AddressLink from '~/components/AddressLink'
 import DropdownMenu from '~/components/DropdownMenu'
 import Pill from '~/components/Pill'
 import Tooltip from '~/components/Tooltip'
-import { EditLabelDialogContent } from '~/components/auth/LabelModal'
-import { RemoveAccountModal } from '~/components/auth/WatchedAccounts'
-import { Dialog } from '~/components/ui/dialog'
 import { CHAIN_INFO } from '~/constants/chains'
 import { PERCENTAGE_SCALE } from '~/constants/splits'
-import { useAuth } from '~/context/authContext'
 import { useAppSelector } from '~/hooks/redux'
 import { useDisplayName } from '~/hooks/useENS'
-import { useWatchAccounts } from '~/hooks/useRequests'
 import {
-  selectAuthUser,
-  selectLabeledAccountData,
-  selectWatchedAccountId,
-} from '~/store/authSlice'
-import {
-  selectAccount,
   selectWeb3Chain,
   selectWeb3ConnectedAddress,
 } from '~/store/splitsSlice'
 import { IAccount, IAccountType, IAddress, IBalance } from '~/types'
 import { isAccountPaused } from '~/utils/account'
 import { getExplorerAddressLink } from '~/utils/addresses'
-import { canWatchAccount } from '~/utils/authUser'
 import { copyToClipboard } from '~/utils/copyToClipboard'
-import {
-  displayCurrency,
-  displayPercentage,
-  displayTimeSince,
-} from '~/utils/display'
+import { displayPercentage, displayTimeSince } from '~/utils/display'
+import { SHOW_USD_VALUES, displayUsd } from '~/utils/pricing'
 import { isSplit, ownershipOf, ownershipOfLiquidSplit } from '~/utils/splits'
 
 export type RelatedWalletData = {
@@ -61,18 +43,11 @@ export type RelatedWalletData = {
 
 export const AccountName = ({
   account,
-  index,
   parentAccountAddress,
 }: {
   account: IAccountType
-  index: number
   parentAccountAddress?: IAddress
 }): JSX.Element => {
-  const { address, chainId } = account
-  const watchedAccountId = useAppSelector((state) =>
-    selectWatchedAccountId(state, address, chainId),
-  )
-
   return (
     <div className="w-full flex-grow space-y-1 text-xs">
       <div className="flex items-center space-x-1.5">
@@ -81,16 +56,7 @@ export const AccountName = ({
           parentEntityType={account.parentEntityType}
         />
         <div className={'flex w-full flex-wrap items-center space-x-1'}>
-          <AddressLink
-            address={account.address}
-            chainId={account.chainId}
-            index={index}
-          />
-          {watchedAccountId && (
-            <Tooltip content={'Watching wallet'}>
-              <Squares2X2Icon className="h-3 w-3 text-indigo-500" />
-            </Tooltip>
-          )}
+          <AddressLink address={account.address} chainId={account.chainId} />
           <PreviewTags
             parentAccountAddress={parentAccountAddress}
             account={account}
@@ -111,7 +77,7 @@ export const AccountEarnings = ({
       <div className="flex items-center">
         <div className={`font-tabular tracking-tighter`}>
           {totalRelatedEarnings !== undefined &&
-            displayCurrency(totalRelatedEarnings)}
+            displayUsd(totalRelatedEarnings)}
         </div>
       </div>
     </div>
@@ -125,6 +91,8 @@ export const AccountTotalEarnings = ({
   totalBalance: number
   totalEarnings: number
 }): JSX.Element => {
+  if (!SHOW_USD_VALUES) return <></>
+
   return (
     <div className="flex items-center justify-end text-xs">
       <Tooltip
@@ -133,7 +101,7 @@ export const AccountTotalEarnings = ({
         content={
           <div className="flex items-center">
             <div className="mr-1.5 h-1.5 w-1.5 rounded-full bg-red-500" />
-            <div>{displayCurrency(totalBalance)} balance</div>
+            <div>{displayUsd(totalBalance)} balance</div>
           </div>
         }
       >
@@ -142,7 +110,7 @@ export const AccountTotalEarnings = ({
             <div className="absolute -right-[6px] -top-[1px] h-[8px] w-[8px] rounded-full border border-white bg-red-500 dark:border-black" />
           )}
           <div className={`font-tabular tracking-tighter`}>
-            {totalEarnings !== undefined && displayCurrency(totalEarnings)}
+            {totalEarnings !== undefined && displayUsd(totalEarnings)}
           </div>
         </div>
       </Tooltip>
@@ -363,63 +331,14 @@ const AccountPreviewMenu = ({
 }: {
   account: IAccount
 }): JSX.Element => {
-  const { address, chainId } = account
-  const { setLoginModalState } = useAuth()
+  const { address } = account
 
   const chain = useAppSelector(selectWeb3Chain)
-  const authUser = useAppSelector(selectAuthUser)
-
-  const fullAccount = useAppSelector((state) =>
-    selectAccount(state, address, chainId),
-  )
-
-  const watchedAccountId = useAppSelector((state) =>
-    selectWatchedAccountId(state, address, chainId),
-  )
-  const watchAccountsRequest = useWatchAccounts(address)
-
-  const labeledAccountData = useAppSelector((state) =>
-    selectLabeledAccountData(state, address, chainId),
-  )
 
   const explorerName = chain && CHAIN_INFO[chain.id].explorerName
   const explorerAddressLink = chain && getExplorerAddressLink(address, chain)
 
-  const [removeAccountModalOpen, setIsRemoveAccountModalOpen] = useState(false)
-  const [labelModalOpen, setLabelModalOpen] = useState(false)
-
-  // If there is no account, it's likely an EOA so let them watch it
-  const canWatch = fullAccount ? canWatchAccount(fullAccount) : true
-
   const menuItems = [
-    ...(canWatch
-      ? [
-          {
-            title: watchedAccountId ? 'Remove wallet' : 'Add to dashboard',
-            onClick: async () => {
-              if (authUser) {
-                if (watchedAccountId) {
-                  setIsRemoveAccountModalOpen(true)
-                } else {
-                  await watchAccountsRequest(chainId)
-                }
-              } else {
-                setLoginModalState(true)
-              }
-            },
-            icon: (
-              <SquaresPlusIcon
-                className={`w-3.5 ${watchedAccountId && `text-indigo-400`}`}
-              />
-            ),
-          },
-        ]
-      : []),
-    {
-      title: labeledAccountData ? 'Edit name' : 'Add name',
-      onClick: () => setLabelModalOpen(true),
-      icon: <PencilIcon className={'w-3.5'} />,
-    },
     {
       title: 'Copy address',
       onClick: () => copyToClipboard(account.address, 'Address copied!'),
@@ -437,21 +356,10 @@ const AccountPreviewMenu = ({
   ]
 
   return (
-    <>
-      <DropdownMenu
-        buttonBody={<EllipsisVerticalIcon className="w-4" />}
-        menuItems={menuItems}
-        menuPosition="left"
-      />
-      {removeAccountModalOpen && (
-        <RemoveAccountModal
-          account={account}
-          onClose={() => setIsRemoveAccountModalOpen(false)}
-        />
-      )}
-      <Dialog open={labelModalOpen} onOpenChange={setLabelModalOpen}>
-        <EditLabelDialogContent address={address} chainId={chainId} />
-      </Dialog>
-    </>
+    <DropdownMenu
+      buttonBody={<EllipsisVerticalIcon className="w-4" />}
+      menuItems={menuItems}
+      menuPosition="left"
+    />
   )
 }

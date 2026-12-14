@@ -10,6 +10,7 @@ import Modal from '~/components/Modal'
 import CustomSplitIcon from '~/components/custom-icons/CustomSplitIcon'
 import Button from '~/components/ui/button'
 import { ADDRESS_ZERO, CHAOS_LIQUID_SPLIT_ADDRESS } from '~/constants/addresses'
+import { CHAIN_INFO } from '~/constants/chains'
 import { useAppSelector } from '~/hooks/redux'
 import { useEventHandlers } from '~/hooks/useEventHandler'
 import { useGasPrice } from '~/hooks/useGasPrice'
@@ -28,7 +29,7 @@ import { selectWeb3ConnectedAddress } from '~/store/splitsSlice'
 import styles from '~/styles/components/contract-detail/BalanceCard.module.scss'
 import { DistributeDirection, ISplit } from '~/types'
 import { getAddress } from '~/utils/addresses'
-import { displayCurrency } from '~/utils/display'
+import { SHOW_USD_VALUES, displayUsd } from '~/utils/pricing'
 import { isDistributeAndWithdrawForAllChain } from '~/utils/splits'
 
 type WithdrawOption = 'one' | 'all'
@@ -196,6 +197,13 @@ const DistributionModal = ({
     1n * 10n ** 18n,
     chainId,
   )
+  // Without prices, show the fee in the chain's native token
+  const displayGasFee = (gasEstimate: bigint) =>
+    SHOW_USD_VALUES
+      ? `~${displayUsd(nativeTokenPrice * parseFloat(formatEther(gasEstimate)))}`
+      : `~${parseFloat(formatEther(gasEstimate)).toPrecision(2)} ${
+          CHAIN_INFO[chainId].nativeCurrency.symbol
+        }`
 
   const { runDistributeAndWithdrawForAll } = useDistributeAndWithdrawforAll(
     address,
@@ -410,12 +418,14 @@ const DistributionModal = ({
                       </p>
                     </div>
                     <div>
-                      <div
-                        className={styles['distribute-funds-modal-line-item']}
-                      >
-                        <div>Total to distribute</div>
-                        <div>{displayCurrency(totalBalances)}</div>
-                      </div>
+                      {SHOW_USD_VALUES && (
+                        <div
+                          className={styles['distribute-funds-modal-line-item']}
+                        >
+                          <div>Total to distribute</div>
+                          <div>{displayUsd(totalBalances)}</div>
+                        </div>
+                      )}
                       <div
                         className={styles['distribute-funds-modal-line-item']}
                       >
@@ -423,10 +433,7 @@ const DistributionModal = ({
                         <div>
                           {isLoadingGasEstimation
                             ? '...'
-                            : `~${displayCurrency(
-                                nativeTokenPrice *
-                                  parseFloat(formatEther(gasEstimates[0])),
-                              )}`}
+                            : displayGasFee(gasEstimates[0])}
                         </div>
                       </div>
                       <Button
@@ -453,12 +460,16 @@ const DistributionModal = ({
                         </p>
                       </div>
                       <div>
-                        <div
-                          className={styles['distribute-funds-modal-line-item']}
-                        >
-                          <div>Total to distribute</div>
-                          <div>{displayCurrency(totalBalances)}</div>
-                        </div>
+                        {SHOW_USD_VALUES && (
+                          <div
+                            className={
+                              styles['distribute-funds-modal-line-item']
+                            }
+                          >
+                            <div>Total to distribute</div>
+                            <div>{displayUsd(totalBalances)}</div>
+                          </div>
+                        )}
                         <div
                           className={styles['distribute-funds-modal-line-item']}
                         >
@@ -466,10 +477,7 @@ const DistributionModal = ({
                           <div>
                             {isLoadingGasEstimation
                               ? '...'
-                              : `~${displayCurrency(
-                                  nativeTokenPrice *
-                                    parseFloat(formatEther(gasEstimates[1])),
-                                )}`}
+                              : displayGasFee(gasEstimates[1])}
                           </div>
                         </div>
                         <Button

@@ -1,36 +1,15 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useEffect } from 'react'
 
-import { getSplitMainAddress } from '@0xsplits/splits-sdk/constants'
 import { ArrowDownRightIcon } from '@heroicons/react/20/solid'
-import { compact, zip } from 'lodash'
-import { CircleAlert, InfoIcon } from 'lucide-react'
-import { useForm } from 'react-hook-form'
-import { toast } from 'sonner'
+import { CircleAlert } from 'lucide-react'
 
-import ConfirmationModal from '~/components/ConfirmationModal'
 import { ChildSegment, SecondarySegment } from '~/components/Segment'
 import SelectableList from '~/components/SelectableList'
 import TokenLogo from '~/components/TokenLogo'
 import Tooltip from '~/components/Tooltip'
-import NumberInput from '~/components/inputs/NumberInput'
-import { ADDRESS_ZERO, getSplitsWarehouseAddress } from '~/constants/addresses'
 import { ZERO } from '~/constants/splits'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
-import { useEventHandlers } from '~/hooks/useEventHandler'
-import { useMulticall } from '~/hooks/useMulticall'
 import useParseTokens from '~/hooks/useParseTokens'
-import { usePassThroughTokens } from '~/hooks/usePassThroughWalletActions'
-import {
-  useContractWithdrawFunds,
-  useDistributeFunds,
-  useWarehouseWithdrawFunds,
-  useWithdrawFunds,
-} from '~/hooks/useSplitAction'
-import {
-  getCallsForUniversalSwap,
-  useUniversalFlashFunds,
-} from '~/hooks/useSwapperActions'
-import { useDiversifierOwnerTrade } from '~/hooks/useTemplateAction'
 import { useTokenMetadata } from '~/hooks/useTokens'
 import {
   fetchPassThroughWalletBalances,
@@ -40,17 +19,10 @@ import {
   selectWeb3Chain,
   selectWeb3ConnectedAddress,
 } from '~/store/splitsSlice'
-import {
-  IAddress,
-  IBalance,
-  IPassThroughWallet,
-  ISplit,
-  ISwapper,
-} from '~/types'
+import { IBalance, IPassThroughWallet, ISwapper } from '~/types'
 import { checkForBalance, validateSplit } from '~/utils/account'
-import { getAddress } from '~/utils/addresses'
-import { displayBigNumber, displayCurrency } from '~/utils/display'
-import { getOraclePoolFee } from '~/utils/swapper'
+import { displayBigNumber } from '~/utils/display'
+import { SHOW_USD_VALUES, displayUsd } from '~/utils/pricing'
 import {
   getDiversifierBalances,
   getDiversifierDistributed,
@@ -62,7 +34,6 @@ import {
   getDiversifierTokenTotalInput,
   getDiversifierTokenTotalOutput,
 } from '~/utils/templates'
-import { sendTrackingData } from '~/utils/tracking'
 
 export const DiversifierEarnings = ({
   passThroughWallet,
@@ -114,17 +85,13 @@ export const DiversifierEarnings = ({
   return (
     <SecondarySegment
       title={'Earnings'}
-      count={displayCurrency(totalEarnings)}
+      count={displayUsd(totalEarnings)}
       body={
         <div className="space-y-6">
           {checkForBalance(balanceDict) || checkForBalance(distributedDict) ? (
             <>
               {checkForBalance(balanceDict) && (
-                <DiversifierBalances
-                  passThroughWallet={passThroughWallet}
-                  split={split}
-                  swappers={swappers}
-                />
+                <DiversifierBalances passThroughWallet={passThroughWallet} />
               )}
               {checkForBalance(distributedDict) && (
                 <ChildSegment
@@ -132,7 +99,7 @@ export const DiversifierEarnings = ({
                   tooltip={
                     'These have been swapped and transferred to the beneficiary'
                   }
-                  count={displayCurrency(totalDistributed)}
+                  count={displayUsd(totalDistributed)}
                   body={
                     <div className="divide-y divide-dotted divide-gray-200 dark:divide-gray-700">
                       {getDiversifierSwappedInputTokens(
@@ -167,7 +134,7 @@ export const DiversifierEarnings = ({
                                 />
                               </div>
                               <div>
-                                {displayCurrency(
+                                {displayUsd(
                                   parseTokensToCurrency(outputs, chainId),
                                 )}
                               </div>
@@ -198,29 +165,17 @@ export const DiversifierEarnings = ({
   )
 }
 
+// Read-only: swapping needs a swap router and price quotes, which the
+// self-hosted Explorer does not include.
 const DiversifierBalances = ({
   passThroughWallet,
-  split,
-  swappers,
 }: {
   passThroughWallet: IPassThroughWallet
-  split: ISplit
-  swappers: ISwapper[]
 }): JSX.Element => {
-  const chain = useAppSelector(selectWeb3Chain)
   const chainId = passThroughWallet.chainId
   const appDispatch = useAppDispatch()
   const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
   const { parseTokensToCurrency } = useParseTokens()
-
-  const { control, watch, reset } = useForm({
-    mode: 'onChange',
-    defaultValues: {
-      slippage: 0.5,
-    },
-  })
-
-  const slippage = watch('slippage')
 
   const isLoadingAccount = useAppSelector((state) =>
     selectIsLoadingAccount(
@@ -234,9 +189,6 @@ const DiversifierBalances = ({
     selectAccount(state, passThroughWallet.address, passThroughWallet.chainId),
   )
 
-  const [confirmingSwap, setConfirmingSwap] = useState(false)
-  const [swapTokenIds, setSwapTokenIds] = useState<IAddress[]>([])
-
   const totalBalances = parseTokensToCurrency(
     getDiversifierSwapBalancesOutputTotal(
       passThroughWallet.balanceQuoteAmounts,
@@ -244,12 +196,7 @@ const DiversifierBalances = ({
     chainId,
   )
 
-  const isOwner =
-    !!connectedAddress &&
-    connectedAddress !== ADDRESS_ZERO &&
-    connectedAddress === passThroughWallet.owner
-
-  // Only want to refetch if owner status changes and no balanceQuoteAmounts are loaded
+  // Fetch quotes if none are loaded yet
   useEffect(() => {
     if (chainId && !(account as IPassThroughWallet)?.balanceQuoteAmounts) {
       appDispatch(
@@ -261,330 +208,57 @@ const DiversifierBalances = ({
       )
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOwner])
+  }, [])
 
-  const { passThroughTokensCallData } = usePassThroughTokens(
-    passThroughWallet.address,
-  )
-  const { distributeFundsCallData } = useDistributeFunds()
-  const {
-    withdrawFundsCallData: contractWithdrawFundsCallData,
-    withdrawFundsBytes: contractWithdrawFundsBytes,
-  } = useContractWithdrawFunds()
-  const { withdrawFundsCallData: splitmainWithdrawFundsCallData } =
-    useWithdrawFunds()
-  const { warehouseWithdrawFundsCallData } = useWarehouseWithdrawFunds()
-  const { universalFlashFundsCallData } = useUniversalFlashFunds()
-  const { ownerTrade, isProcessing: isProcessingOwnerTrade } =
-    useDiversifierOwnerTrade()
-  const {
-    runMulticall,
-    runMulticallGasEstimate,
-    isProcessing: isProcessingMulticall,
-  } = useMulticall()
-  const { handlePassThroughFunds } = useEventHandlers()
-
-  const tooltipText = 'These balances can be swapped for the beneficiaries.'
-
-  const swapFunction = useCallback(
-    async (tokenIds: IAddress[]) => {
-      if (!chain) throw new Error()
-
-      const {
-        splitmain: splitmainWithdrawBytes,
-        warehouse: warehouseWithdrawBytesList,
-      } = contractWithdrawFundsBytes(passThroughWallet, tokenIds)
-      const hasInternalBalances =
-        splitmainWithdrawBytes || warehouseWithdrawBytesList
-
-      if (isOwner) {
-        const initialCalls = [
-          ...(splitmainWithdrawBytes
-            ? [
-                {
-                  to: getSplitMainAddress(chain.id),
-                  value: ZERO,
-                  data: splitmainWithdrawBytes,
-                },
-              ]
-            : []),
-          ...(warehouseWithdrawBytesList
-            ? warehouseWithdrawBytesList.map((bytes) => {
-                return {
-                  to: getSplitsWarehouseAddress(),
-                  value: ZERO,
-                  data: bytes,
-                }
-              })
-            : []),
-        ]
-        await ownerTrade(
-          passThroughWallet,
-          split,
-          swappers,
-          tokenIds,
-          initialCalls,
-          slippage,
-        )
-        reset()
-      } else {
-        const multicallActions = []
-
-        if (hasInternalBalances) {
-          const withdrawCalls = await contractWithdrawFundsCallData(
-            passThroughWallet,
-            tokenIds,
-          )
-          multicallActions.push(...withdrawCalls)
-        }
-
-        const passThrough = await passThroughTokensCallData(tokenIds)
-        multicallActions.push(passThrough)
-
-        const splitDistributes = await Promise.all(
-          tokenIds.map(async (token) => {
-            return await distributeFundsCallData(split.address, token)
-          }),
-        )
-        multicallActions.push(...splitDistributes)
-
-        const recipientWithdraws = (
-          await Promise.all(
-            split.recipients.map(async (recipient) => {
-              if (split.type === 'split')
-                return [
-                  await splitmainWithdrawFundsCallData(
-                    recipient.address,
-                    tokenIds,
-                  ),
-                ]
-              else
-                return await Promise.all(
-                  tokenIds.map((token) =>
-                    warehouseWithdrawFundsCallData(recipient.address, token),
-                  ),
-                )
-            }),
-          )
-        ).flat()
-        multicallActions.push(...recipientWithdraws)
-
-        const callsWithInputAssets = await Promise.all(
-          swappers.map(async (swapper) => {
-            const inputAssets = tokenIds.map((token) => {
-              if (swapper.oracle.type !== 'uniswapV3TWAP')
-                throw new Error('Cannot swap')
-
-              return {
-                token,
-                poolFee: getOraclePoolFee(chain.id, swapper, token),
-                amountIn:
-                  passThroughWallet.balanceQuoteAmounts[token][swapper.address]
-                    .inputAmount,
-                amountOutMin:
-                  passThroughWallet.balanceQuoteAmounts[token][swapper.address]
-                    .outputAmount,
-              }
-            })
-            const calls = await getCallsForUniversalSwap(swapper, inputAssets)
-            return {
-              calls,
-              inputAssets,
-            }
-          }),
-        )
-
-        const swapperFlashFunds = compact(
-          await Promise.all(
-            zip(swappers, callsWithInputAssets).map(
-              async ([swapper, callsWithInputAssets]) => {
-                if (!swapper || !callsWithInputAssets) return
-                return await universalFlashFundsCallData({
-                  swapperId: swapper.address,
-                  inputAssets: callsWithInputAssets.inputAssets,
-                  calls: callsWithInputAssets.calls,
-                })
-              },
-            ),
-          ),
-        )
-        multicallActions.push(...swapperFlashFunds)
-
-        let tradeNotProfitableError = false
-        try {
-          await runMulticallGasEstimate(multicallActions)
-        } catch {
-          toast.error('Trade is not profitable right now')
-          tradeNotProfitableError = true
-        }
-
-        if (!tradeNotProfitableError)
-          runMulticall(multicallActions, 'Swap', (events) => {
-            // Currently, handlePassThroughFunds will refetch the diversifier data
-            // from the block of the event, so don't need to handle each event separately
-            handlePassThroughFunds(events ?? [])
-          })
-      }
-
-      sendTrackingData('clickedDiversifierSwapTokens', {
-        passThroughWalletAddress: passThroughWallet.address,
-        tokenIds,
-      })
-    },
-    [
-      chain,
-      contractWithdrawFundsBytes,
-      passThroughWallet,
-      isOwner,
-      ownerTrade,
-      split,
-      swappers,
-      slippage,
-      reset,
-      passThroughTokensCallData,
-      runMulticall,
-      universalFlashFundsCallData,
-      contractWithdrawFundsCallData,
-      distributeFundsCallData,
-      splitmainWithdrawFundsCallData,
-      warehouseWithdrawFundsCallData,
-      runMulticallGasEstimate,
-      handlePassThroughFunds,
-    ],
-  )
+  const tooltipText = 'Balances waiting to be swapped for the beneficiaries.'
 
   return (
-    <>
-      <div className="flex-col items-center justify-between space-y-2 text-sm">
-        {isOwner && (
-          <div className="flex items-center justify-between space-x-2">
-            <div className="flex items-center space-x-2">
-              <h2>Swap Slippage:</h2>
-              <Tooltip content="Your transaction will revert if the price changes more than the slippage percentage.">
-                <InfoIcon className="h-4 w-4 text-gray-300 dark:text-gray-600" />
-              </Tooltip>
-            </div>
-            <div className="w-14">
-              <NumberInput
-                control={control}
-                inputName="slippage"
-                placeholder="Enter slippage"
-                unit="%"
-                unitClassName="p-2"
-                className="p-2"
-                decimalScale={2}
-                minVal={0}
-                maxVal={20}
-              />
-            </div>
-          </div>
-        )}
-        <SelectableList
-          title={'Balances'}
-          tooltip={tooltipText}
-          count={displayCurrency(totalBalances)}
-          listItems={Object.keys(passThroughWallet.balanceQuoteAmounts).map(
-            (inputToken) => {
-              return {
-                id: inputToken,
-                token: inputToken,
-                amount: ZERO,
-                outputs: getDiversifierTokenTotalOutput(
-                  passThroughWallet,
-                  inputToken,
-                ),
+    <div className="flex-col items-center justify-between space-y-2 text-sm">
+      <SelectableList
+        title={'Balances'}
+        tooltip={tooltipText}
+        count={displayUsd(totalBalances)}
+        listItems={Object.keys(passThroughWallet.balanceQuoteAmounts).map(
+          (inputToken) => {
+            return {
+              id: inputToken,
+              token: inputToken,
+              amount: ZERO,
+              outputs: getDiversifierTokenTotalOutput(
+                passThroughWallet,
+                inputToken,
+              ),
 
-                leftDisplay: (isSelected: boolean) => {
-                  return (
-                    <DiversifierSwapTokenBalanceDisplay
-                      isSelected={isSelected}
-                      inputToken={inputToken}
-                      inputAmount={getDiversifierTokenTotalInput(
-                        passThroughWallet,
-                        inputToken,
-                      )}
-                    />
-                  )
-                },
-                bottomDisplay: (isSelected: boolean) => {
-                  return (
-                    <DiversifierSwapTokenBalanceOutputs
-                      isSelected={isSelected}
-                      outputs={getDiversifierTokenTotalOutput(
-                        passThroughWallet,
-                        inputToken,
-                      )}
-                    />
-                  )
-                },
-              }
-            },
-          )}
-          submitOptions={[
-            {
-              buttonFullText: 'Swap',
-              submitActionFn: async (tokenIds) => {
-                const formattedTokenIds = tokenIds.map((token) =>
-                  getAddress(token),
+              leftDisplay: (isSelected: boolean) => {
+                return (
+                  <DiversifierSwapTokenBalanceDisplay
+                    isSelected={isSelected}
+                    inputToken={inputToken}
+                    inputAmount={getDiversifierTokenTotalInput(
+                      passThroughWallet,
+                      inputToken,
+                    )}
+                  />
                 )
-
-                if (isOwner) {
-                  await swapFunction(formattedTokenIds)
-                } else {
-                  if (passThroughWallet.paused) {
-                    toast.error(
-                      'Diversifier is paused, only the owner can swap funds',
-                    )
-                    return
-                  }
-
-                  setSwapTokenIds(formattedTokenIds)
-                  setConfirmingSwap(true)
-                }
               },
-            },
-          ]}
-          isActionProcessing={
-            isProcessingMulticall || isProcessingOwnerTrade || isLoadingAccount
-          }
-          chainId={chainId}
-        />
-      </div>
-      {confirmingSwap && (
-        <ConfirmationModal
-          onCancel={() => setConfirmingSwap(false)}
-          onConfirm={async () => {
-            setConfirmingSwap(false)
-            await swapFunction(swapTokenIds)
-          }}
-          text={
-            <div>
-              Swap transactions can revert if they are frontrun by bots. Your
-              funds are safe, but we recommend using a private RPC node like{' '}
-              <a
-                href="https://docs.flashbots.net/flashbots-protect/rpc/quick-start/"
-                className="text-blue-400 underline"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Flashbots
-              </a>
-              .{' '}
-              <a
-                href="https://splits.org/help/private-rpc/"
-                className="text-blue-400 underline"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Learn more.
-              </a>
-            </div>
-          }
-          confirmButtonText={'Perform swap'}
-          location={'Diversifier'}
-        />
-      )}
-    </>
+              bottomDisplay: (isSelected: boolean) => {
+                return (
+                  <DiversifierSwapTokenBalanceOutputs
+                    isSelected={isSelected}
+                    outputs={getDiversifierTokenTotalOutput(
+                      passThroughWallet,
+                      inputToken,
+                    )}
+                  />
+                )
+              },
+            }
+          },
+        )}
+        isActionProcessing={isLoadingAccount}
+        chainId={chainId}
+      />
+    </div>
   )
 }
 
@@ -666,8 +340,8 @@ const DiversifierSwapOutputDisplay = ({
       </div>
       <div>
         <div className="text-xs text-gray-500 dark:text-gray-400">
-          {tokenMetadata?.price && chain ? (
-            displayCurrency(
+          {!SHOW_USD_VALUES ? null : tokenMetadata?.price && chain ? (
+            displayUsd(
               parseTokensToCurrency(
                 {
                   [token]: amount,

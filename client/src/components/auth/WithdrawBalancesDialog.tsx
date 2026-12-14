@@ -24,7 +24,6 @@ import {
   useWatchedBalances,
   useWatchedEarnings,
 } from '~/hooks/utils'
-import { selectTokenWhitelist } from '~/store/authSlice'
 import {
   selectAccounts,
   selectWeb3ConnectedAddress,
@@ -40,7 +39,8 @@ import {
 } from '~/types'
 import { parseChainId } from '~/utils'
 import { checkForBalance } from '~/utils/account'
-import { displayBigNumber, displayCurrency } from '~/utils/display'
+import { displayBigNumber } from '~/utils/display'
+import { displayUsd } from '~/utils/pricing'
 import { cn } from '~/utils/tailwind-utils'
 import { shouldDisplayTokenInBalances } from '~/utils/tokens'
 import { getUpstreamAccounts } from '~/utils/users'
@@ -82,7 +82,7 @@ export const WithdrawBalancesDialog = ({
             <div className="h-10 w-32 animate-pulse rounded-md bg-black/5 dark:bg-white/5" />
           ) : (
             <div className="text-4xl font-semibold">
-              {displayCurrency(
+              {displayUsd(
                 splitmainEarningsValue + upstreamValue + warehouseEarningsValue,
               )}
             </div>
@@ -157,7 +157,7 @@ const WithdrawBalancesDialogContent = ({
                   chainId={parseChainId(chainId) as SupportedChainId}
                 />
               ),
-              meta: displayCurrency(balance),
+              meta: displayUsd(balance),
               onClick: () => setChainId(parseChainId(chainId)),
             }))}
           />
@@ -174,7 +174,6 @@ const WithdrawBalancesDialogContent = ({
       transactionButton={{
         text: 'Withdraw',
         onClick: onSubmit,
-        eventName: 'withdrawBalances',
         size: 'sm',
         isDisabled: isWithdrawDisabled,
         isLoading: isProcessing,
@@ -275,7 +274,7 @@ const DisplayBalance = ({
   chainId: SupportedChainId
 }): JSX.Element => {
   const { parseTokensToCurrency } = useParseTokens()
-  return <div>{displayCurrency(parseTokensToCurrency(balance, chainId))}</div>
+  return <div>{displayUsd(parseTokensToCurrency(balance, chainId))}</div>
 }
 
 export const WithdrawBalancesAccount = ({
@@ -352,7 +351,6 @@ export const WithdrawBalancesAccount = ({
   )
 
   const { parseTokenToCurrency } = useParseTokens()
-  const tokenWhitelist = useAppSelector(selectTokenWhitelist)
 
   const balances: UserBalance = {}
   Object.keys(user.splitmainBalances)
@@ -392,12 +390,7 @@ export const WithdrawBalancesAccount = ({
     return -parseTokenToCurrency(token, amount, chainId)
   })
     .filter(({ token }) =>
-      shouldDisplayTokenInBalances(
-        token,
-        chainId,
-        tokenMetadata[token],
-        tokenWhitelist,
-      ),
+      shouldDisplayTokenInBalances(token, chainId, tokenMetadata[token]),
     )
     .map(({ token, amount, type }, index) => {
       const upstreamSelected = Object.values(selectedUpstreamAccountBalances)
@@ -434,12 +427,7 @@ export const WithdrawBalancesAccount = ({
     },
   )
     .filter(({ token }) =>
-      shouldDisplayTokenInBalances(
-        token,
-        chainId,
-        tokenMetadata[token],
-        tokenWhitelist,
-      ),
+      shouldDisplayTokenInBalances(token, chainId, tokenMetadata[token]),
     )
     .map(({ token, amount, type, address, direction, paused }, index) => {
       const upstreamSelected =

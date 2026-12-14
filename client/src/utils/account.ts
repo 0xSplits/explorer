@@ -21,7 +21,6 @@ import {
   IUser,
   IAddress,
   IVestingModule,
-  BackendToken,
   IAccount,
 } from '~/types'
 import { GqlAccountType } from '~/types/gqlTypes'
@@ -92,19 +91,14 @@ export const getAccountBalances: (arg0: IAccountType) => IBalance = (
 export const fetchTransferredErc20s: (
   arg0: string[],
   arg1: SupportedChainId,
-  arg2: BackendToken[],
-) => Promise<{ [key: string]: string[] }> = async (
-  addressList,
-  chainId,
-  tokenWhitelist,
-) => {
+) => Promise<{ [key: string]: string[] }> = async (addressList, chainId) => {
   const rpcPublicClient = getReadPublicClient(chainId)
 
   // Should not be using this for alchemy
   if (isAlchemyPublicClient(rpcPublicClient))
     throw new Error('Dont need to fetch transferred erc20s with Alchemy')
 
-  const tokenList = getTokenList(chainId, tokenWhitelist)
+  const tokenList = getTokenList(chainId)
   return addressList.reduce(
     (acc, address) => {
       acc[address] = tokenList.slice()
@@ -116,7 +110,6 @@ export const fetchTransferredErc20s: (
 
 export const setAccountsBalancesMultichain = async (
   accounts: IAccountType[],
-  tokenWhitelist: BackendToken[],
 ) => {
   const accountsByChain: {
     [chainId: number]: IAccountType[]
@@ -139,7 +132,6 @@ export const setAccountsBalancesMultichain = async (
         await setAccountsBalances(
           accounts,
           parseInt(chainId) as SupportedChainId,
-          tokenWhitelist,
         )
       if (accountsWithTooManyTokensForChain.length > 0) {
         accountsWithTooManyBalances.push(...accountsWithTooManyTokensForChain)
@@ -153,7 +145,6 @@ export const setAccountsBalancesMultichain = async (
 const setAccountsBalances = async (
   accounts: IAccountType[],
   chainId: SupportedChainId,
-  tokenWhitelist: BackendToken[],
 ) => {
   const rpcPublicClient = getReadPublicClient(chainId)
   const accountsWithTooManyBalances: IAccount[] = []
@@ -164,7 +155,7 @@ const setAccountsBalances = async (
     .map((account) => account.address)
   const transferredERC20s = isAlchemyPublicClient(rpcPublicClient)
     ? {}
-    : await fetchTransferredErc20s(addresses, chainId, tokenWhitelist)
+    : await fetchTransferredErc20s(addresses, chainId)
   await Promise.all(
     accounts.map(async (account) => {
       // All balances for user come from subgraph, nothing to fetch
@@ -399,8 +390,8 @@ const processBalanceMulticallResponse: (
     if (token === ADDRESS_ZERO) {
       balances[ADDRESS_ZERO] = balance
     } else {
-      const { symbol, decimals } = tokenData[token]
-      if (symbol === undefined || decimals === undefined) return // ignore non erc20
+      // fetchTokenData leaves out anything without a symbol and decimals
+      if (!tokenData[token]) return // ignore non erc20
       balances[token] = balance
     }
   })

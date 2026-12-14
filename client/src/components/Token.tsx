@@ -9,11 +9,8 @@ import useParseTokens from '~/hooks/useParseTokens'
 import { useTokenMetadata } from '~/hooks/useTokens'
 import { IAddress } from '~/types'
 import { getExplorerAddressLinkChainId } from '~/utils/addresses'
-import {
-  displayBigNumber,
-  displayCurrency,
-  displayTokenAmount,
-} from '~/utils/display'
+import { displayBigNumber, displayTokenAmount } from '~/utils/display'
+import { displayUsdSuffix } from '~/utils/pricing'
 
 type TokenDisplayMetadata = {
   address: IAddress
@@ -89,9 +86,9 @@ const TokenLookup = ({
         <span>{resolvedMetadata?.symbol}</span>
       )}
       {displayUSD && (
-        <span>{` (${displayCurrency(
+        <span>{`${displayUsdSuffix(
           parseTokenToCurrency(address, amount ?? 0n, chainId),
-        )})`}</span>
+        )}`}</span>
       )}
     </div>
   )

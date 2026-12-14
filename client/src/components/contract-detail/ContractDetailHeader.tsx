@@ -1,23 +1,17 @@
 import React from 'react'
 
-import { PencilIcon } from '@heroicons/react/20/solid'
-
 import ChainLogo from '~/components/ChainLogo'
 import CopyableAddress from '~/components/CopyableAddress'
 import SplitsToggle from '~/components/SplitsToggle'
-import Tooltip from '~/components/Tooltip'
 import SponsorBadge from '~/components/account-detail/SponsorBadge'
-import EditLabel from '~/components/auth/LabelModal'
 import LargeCurrencySmallCents from '~/components/contract-detail/LargeCurrencySmallCents'
-import Button from '~/components/ui/button'
-import { useAppSelector } from '~/hooks/redux'
 import { useDisplayName } from '~/hooks/useENS'
 import useParseTokens from '~/hooks/useParseTokens'
 import { useMultiTokenMetadata } from '~/hooks/useTokens'
-import { selectLabeledAccountData } from '~/store/authSlice'
 import styles from '~/styles/components/contract-detail/ContractDetailHeader.module.scss'
 import { ISplit } from '~/types'
 import { isMobileDevice } from '~/utils/devices'
+import { SHOW_USD_VALUES } from '~/utils/pricing'
 import { isSplitSponsor } from '~/utils/splits'
 import { cn } from '~/utils/tailwind-utils'
 const ContractDetailHeader = ({
@@ -29,11 +23,8 @@ const ContractDetailHeader = ({
   isShowingTotalDistributions: boolean
   toggleShowingTotalDistributions: () => void
 }) => {
-  const { chainId, address, distributions } = split
+  const { distributions } = split
   const isMobile = isMobileDevice()
-  const labeledAccountData = useAppSelector((state) =>
-    selectLabeledAccountData(state, address, chainId),
-  )
   const { parseTokensToCurrency } = useParseTokens()
 
   const distributionTokenMetadata = useMultiTokenMetadata(
@@ -60,23 +51,7 @@ const ContractDetailHeader = ({
       <div className={styles['contract-header']}>
         <div className={styles['contract-title-wrap']}>
           <div className="mb-2 inline-block">{sponsorshipBadge}</div>
-          <h1 className={cn(styles['contract-title'])}>
-            {displayName}
-            <span>
-              &nbsp;
-              <Tooltip
-                className="inline-block"
-                position="bottom"
-                content={labeledAccountData ? 'Edit name' : 'Add name'}
-              >
-                <EditLabel address={address} chainId={chainId}>
-                  <Button variant="tertiary" size={'sm'} circle>
-                    <PencilIcon />
-                  </Button>
-                </EditLabel>
-              </Tooltip>
-            </span>
-          </h1>
+          <h1 className={cn(styles['contract-title'])}>{displayName}</h1>
         </div>
         <div className={styles['contract-header-left']}>
           <div className={styles['contract-metadata']}>
@@ -110,7 +85,7 @@ const ContractDetailHeader = ({
             <button onClick={toggleShowingTotalDistributions}>
               <div className={styles.label}>Total Distributed</div>
               <div className={cn(styles.amount)}>
-                {distributionPricesLoading ? (
+                {!SHOW_USD_VALUES ? null : distributionPricesLoading ? (
                   <div className="ml-auto h-8 w-28 animate-pulse rounded bg-black/5 dark:bg-white/5" />
                 ) : (
                   <LargeCurrencySmallCents amount={totalDistributed} />
@@ -125,11 +100,11 @@ const ContractDetailHeader = ({
                 />
               </div>
             </button>
-          ) : (
+          ) : !SHOW_USD_VALUES ? null : (
             <div>
               <div className={styles.label}>Total Distributed</div>
               <div className={cn(styles.amount)}>
-                {distributionPricesLoading ? (
+                {!SHOW_USD_VALUES ? null : distributionPricesLoading ? (
                   <div className="ml-auto h-8 w-28 animate-pulse rounded bg-black/5 dark:bg-white/5" />
                 ) : (
                   <LargeCurrencySmallCents amount={totalDistributed} />

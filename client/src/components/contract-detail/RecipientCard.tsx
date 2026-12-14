@@ -12,6 +12,7 @@ import { SupportedChainId } from '~/constants/chains'
 import styles from '~/styles/components/contract-detail/RecipientCard.module.scss'
 import { IAddress } from '~/types'
 import { displayPercentage } from '~/utils/display'
+import { SHOW_USD_VALUES } from '~/utils/pricing'
 import { cn } from '~/utils/tailwind-utils'
 
 const RecipientCard = ({
@@ -79,7 +80,7 @@ const RecipientCard = ({
       </div>
       <div>
         <div className={styles['recipient-card-right']}>
-          {showSimulatedResult || showAmount ? (
+          {SHOW_USD_VALUES && (showSimulatedResult || showAmount) ? (
             <div className={styles['recipient-currency-result']}>
               <CountUpNumber
                 number={resultUSD}

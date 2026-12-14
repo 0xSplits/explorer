@@ -44,7 +44,7 @@ import {
   getAccountBalances,
   getAccountEarnings,
 } from '~/utils/account'
-import { displayCurrency } from '~/utils/display'
+import { SHOW_USD_VALUES, displayUsd } from '~/utils/pricing'
 
 const PAGE_SIZE = 20
 
@@ -132,7 +132,6 @@ const ContractsTable = ({
             <AccountName
               account={ctx.row.original.account}
               parentAccountAddress={ctx.row.original.parentAddress}
-              index={ctx.row.original.index}
             />
           )
         },
@@ -166,7 +165,7 @@ const ContractsTable = ({
             .rows.reduce((acc, row) => acc + Number(row.getValue('total')), 0)
           return (
             <div className="text-right font-normal">
-              {displayCurrency(sumEarned)}
+              {displayUsd(sumEarned)}
             </div>
           )
         },
@@ -207,6 +206,8 @@ const ContractsTable = ({
       sorting,
       globalFilter,
       columnFilters,
+      // The total is a USD amount
+      columnVisibility: { total: SHOW_USD_VALUES },
     },
     initialState: {
       pagination: {

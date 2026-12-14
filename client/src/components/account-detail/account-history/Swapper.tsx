@@ -27,7 +27,8 @@ import {
   IUpdateSwapperBeneficiaryEvent,
   IUpdateSwapperTokenEvent,
 } from '~/types'
-import { displayBigNumber, displayCurrency } from '~/utils/display'
+import { displayBigNumber } from '~/utils/display'
+import { displayUsdSuffix } from '~/utils/pricing'
 
 export const HistoryEventCreateSwapper = ({
   event,
@@ -223,13 +224,13 @@ export const HistoryEventSwapFunds = ({
       text={`Swapped ${displayBigNumber({
         amount: event.inputAmount,
         tokenDecimals: inputTokenMetadata?.decimals,
-      })} ${inputTokenMetadata?.symbol} to ${outputTokenMetadata?.symbol} (${displayCurrency(
+      })} ${inputTokenMetadata?.symbol} to ${outputTokenMetadata?.symbol}${displayUsdSuffix(
         parseTokenToCurrency(
           event.inputToken,
           event.inputAmount,
           event.chainId,
         ),
-      )})`}
+      )}`}
       transactionId={event.transaction}
       timestamp={event.timestamp}
       subrows={
@@ -250,15 +251,14 @@ export const HistoryEventSwapFunds = ({
                     amount: event.outputAmount,
                     tokenDecimals: outputTokenMetadata?.decimals,
                   })}{' '}
-                  {outputTokenMetadata?.symbol} (
-                  {displayCurrency(
+                  {outputTokenMetadata?.symbol}
+                  {displayUsdSuffix(
                     parseTokenToCurrency(
                       event.outputToken,
                       event.outputAmount,
                       event.chainId,
                     ),
                   )}
-                  )
                 </span>
               </div>
             }
@@ -284,9 +284,9 @@ export const HistoryEventReceiveSwappedFunds = ({
       text={`Received ${displayBigNumber({
         amount: event.amount,
         tokenDecimals: tokenMetadata?.decimals,
-      })} ${tokenMetadata?.symbol} (${displayCurrency(
+      })} ${tokenMetadata?.symbol}${displayUsdSuffix(
         parseTokenToCurrency(event.token, event.amount, event.chainId),
-      )})`}
+      )}`}
       transactionId={event.transaction}
       timestamp={event.timestamp}
       subrows={

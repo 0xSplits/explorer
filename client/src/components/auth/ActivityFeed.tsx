@@ -15,24 +15,21 @@ import AddressLink from '~/components/AddressLink'
 import ChainLogo from '~/components/ChainLogo'
 import SplitsAvatar from '~/components/SplitsAvatar'
 import { SupportedChainId } from '~/constants/chains'
-import { useAppSelector } from '~/hooks/redux'
 import useParseTokens from '~/hooks/useParseTokens'
 import { useConnectedAccounts } from '~/hooks/utils'
-import { selectAllWatchedAccounts } from '~/store/authSlice'
 import { IAccountEvent, IWithdrawalEvent } from '~/types'
 import { customStringify } from '~/utils'
-import { displayCurrency } from '~/utils/display'
+import { SHOW_USD_VALUES, displayUsd } from '~/utils/pricing'
 
 const ActivityFeed = ({
   filters,
 }: {
   filters: AccountEventsFilter[]
 }): JSX.Element => {
-  const watchedAccounts = useAppSelector(selectAllWatchedAccounts)
   const connectedAccounts = useConnectedAccounts()
 
   const accountEventFilters = useMemo(() => {
-    const dashboardAccounts = [...watchedAccounts, ...connectedAccounts]
+    const dashboardAccounts = connectedAccounts
 
     const walletFilters = filters.filter(
       (f): f is WalletFilter => f.type === 'wallet',
@@ -50,7 +47,7 @@ const ActivityFeed = ({
       chainIdFilters: chainFilters.map(({ chainId }) => chainId),
       skip: accountFilters.length === 0,
     }
-  }, [connectedAccounts, filters, watchedAccounts])
+  }, [connectedAccounts, filters])
 
   return (
     <AccountEventsFeed
@@ -88,14 +85,14 @@ const FeedItem = ({ event }: { event: IAccountEvent }) => {
             />
           </div>
         </div>
-        {amount && (
+        {amount && SHOW_USD_VALUES && (
           <div
             className={`flex-shrink-0 font-medium ${
               amount.positive ? `` : `text-gray-500 dark:text-gray-400`
             }`}
           >
             {amount.positive ? '+' : ''}
-            {displayCurrency(amount.value)}
+            {displayUsd(amount.value)}
           </div>
         )}
       </div>

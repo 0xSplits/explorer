@@ -23,7 +23,8 @@ import {
   IWaterfallModuleNonWaterfallFundsRecoveredEvent,
   IWaterfallRecipientAddedEvent,
 } from '~/types'
-import { displayBigNumber, displayCurrency } from '~/utils/display'
+import { displayBigNumber } from '~/utils/display'
+import { displayUsdSuffix } from '~/utils/pricing'
 
 export const HistoryEventCreateWaterfall = ({
   event,
@@ -111,9 +112,9 @@ export const HistoryEventWaterfallDistributed = ({
       text={`Distributed ${displayBigNumber({
         amount: event.amount,
         tokenDecimals: tokenMetadata?.decimals,
-      })} ${tokenMetadata?.symbol} (${displayCurrency(
+      })} ${tokenMetadata?.symbol}${displayUsdSuffix(
         parseTokenToCurrency(event.token, event.amount, event.chainId),
-      )})`}
+      )}`}
       transactionId={event.transaction}
       timestamp={event.timestamp}
       subrows={
@@ -151,9 +152,9 @@ export const HistoryEventReceivedWaterfallDistribution = ({
       text={`Received ${displayBigNumber({
         amount: event.amount,
         tokenDecimals: tokenMetadata?.decimals,
-      })} ${tokenMetadata?.symbol} (${displayCurrency(
+      })} ${tokenMetadata?.symbol}${displayUsdSuffix(
         parseTokenToCurrency(event.token, event.amount, event.chainId),
-      )})`}
+      )}`}
       transactionId={event.transaction}
       timestamp={event.timestamp}
       subrows={
@@ -192,9 +193,9 @@ export const HistoryEventRecoverNonWaterfallFunds = ({
       text={`Recovered ${displayBigNumber({
         amount: event.amount,
         tokenDecimals: tokenMetadata?.decimals,
-      })} ${tokenMetadata?.symbol} (${displayCurrency(
+      })} ${tokenMetadata?.symbol}${displayUsdSuffix(
         parseTokenToCurrency(event.token, event.amount, event.chainId),
-      )})`}
+      )}`}
       transactionId={event.transaction}
       timestamp={event.timestamp}
       subrows={
@@ -231,9 +232,9 @@ export const HistoryEventReceivedNonWaterfallFunds = ({
       text={`Received ${displayBigNumber({
         amount: event.amount,
         tokenDecimals: tokenMetadata?.decimals,
-      })} ${tokenMetadata?.symbol} (${displayCurrency(
+      })} ${tokenMetadata?.symbol}${displayUsdSuffix(
         parseTokenToCurrency(event.token, event.amount, event.chainId),
-      )})`}
+      )}`}
       transactionId={event.transaction}
       timestamp={event.timestamp}
       subrows={

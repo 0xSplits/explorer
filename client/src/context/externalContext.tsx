@@ -23,16 +23,16 @@ import { merge } from 'lodash'
 import { Transport } from 'viem'
 import { WagmiProvider, http } from 'wagmi'
 
+import { SITE_URL, WALLETCONNECT_PROJECT_ID } from '~/config'
 import { CHAIN_INFO, FULL_CHAIN_SUPPORT_LIST } from '~/constants/chains'
 import { RPC_POLLING_RATE_MS } from '~/constants/splits'
-import { CLIENT_ORIGIN } from '~/utils/requests'
 import { sanitizeInjectedProviderAccounts } from '~/utils/sanitizeInjectedProviderAccounts'
-import { splitsConnectWallet } from '~/wallets/splitsConnectWallet'
 
-// This id should always exist, throw error otherwise
-const walletConnectProjectId = process.env.WALLETCONNECT_PROJECT_ID
-if (!walletConnectProjectId)
-  throw new Error('Walletconnect project id required')
+// These wallets connect through WalletConnect at least some of the time, and
+// RainbowKit throws when it builds them without a project id.
+const walletConnectWallets = WALLETCONNECT_PROJECT_ID
+  ? [metaMaskWallet, walletConnectWallet, rainbowWallet, phantomWallet]
+  : []
 
 sanitizeInjectedProviderAccounts()
 
@@ -41,24 +41,20 @@ const config = getDefaultConfig({
   appName: 'Protocol explorer',
   appDescription:
     'Create and manage Split, Waterfall, and Swapper contracts. Battle-tested, audited smart contracts for payment flows, widely available across the EVM.',
-  appUrl: CLIENT_ORIGIN,
-  appIcon: 'https://explorer.splits.org/favicon.ico',
+  appUrl: SITE_URL,
+  appIcon: `${SITE_URL}/favicon.ico`,
   wallets: [
     {
       groupName: 'Wallets',
       wallets: [
-        splitsConnectWallet,
         injectedWallet,
-        metaMaskWallet,
         coinbaseWallet,
-        walletConnectWallet,
-        rainbowWallet,
-        phantomWallet,
+        ...walletConnectWallets,
         safeWallet,
       ],
     },
   ],
-  projectId: walletConnectProjectId,
+  projectId: WALLETCONNECT_PROJECT_ID,
 
   // Wagmi settings
   ssr: true, // TODO: cookie storage? https://wagmi.sh/react/guides/ssr
@@ -96,11 +92,8 @@ const RainbowDisclaimer: DisclaimerComponent = ({
   return (
     <Text>
       <span>
-        <span className="font-semibold">Using a Gnosis Safe? </span> Use the{' '}
-        <Link href="https://gnosis-safe.io/app/eth:0x90A48D5CF7343B08dA12E067680B4C6dbfE551Be/apps">
-          0xSplits Gnosis app
-        </Link>{' '}
-        or connect using{' '}
+        <span className="font-semibold">Using a Safe? </span> Open this app
+        inside Safe{'{'}Wallet{'}'} as a custom app, or connect using{' '}
         <Link href="https://help.safe.global/en/articles/108235-how-to-connect-a-safe-to-a-dapp-using-walletconnect">
           WalletConnect
         </Link>

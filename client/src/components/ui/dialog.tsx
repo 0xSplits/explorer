@@ -27,9 +27,8 @@ import {
 } from '~/store/splitsSlice'
 import { isSupportedChainId } from '~/utils'
 import { isMobileDevice } from '~/utils/devices'
-import { displayCurrency } from '~/utils/display'
+import { displayUsd } from '~/utils/pricing'
 import { cn } from '~/utils/tailwind-utils'
-import { sendTrackingData } from '~/utils/tracking'
 
 const Dialog: React.FC<
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root>
@@ -88,12 +87,8 @@ const DialogContentBody = React.forwardRef<
     className?: string
     id?: string
   }
->(({ id, children, onBack }, ref) => {
+>(({ children, onBack }, ref) => {
   const isMobile = isMobileDevice()
-
-  const onCloseClick = () => {
-    sendTrackingData('closeDialog', { id })
-  }
 
   return (
     <>
@@ -111,18 +106,12 @@ const DialogContentBody = React.forwardRef<
         {children}
       </div>
       {isMobile ? (
-        <Drawer.Close
-          className="absolute right-3 top-3 rounded-full bg-gray-100 p-1 text-gray-500 ring-offset-white disabled:pointer-events-none data-[state=open]:bg-gray-100 dark:bg-gray-900 dark:ring-offset-gray-950 dark:focus:ring-gray-500 dark:data-[state=open]:bg-gray-800"
-          onClick={onCloseClick}
-        >
+        <Drawer.Close className="absolute right-3 top-3 rounded-full bg-gray-100 p-1 text-gray-500 ring-offset-white disabled:pointer-events-none data-[state=open]:bg-gray-100 dark:bg-gray-900 dark:ring-offset-gray-950 dark:focus:ring-gray-500 dark:data-[state=open]:bg-gray-800">
           <XMarkIcon className="h-4 w-4" strokeWidth={2} />
           <span className="sr-only">Close</span>
         </Drawer.Close>
       ) : (
-        <DialogPrimitive.Close
-          className="absolute right-3 top-3 rounded-lg p-0.5 text-gray-500 ring-offset-white hover:bg-gray-100 disabled:pointer-events-none data-[state=open]:bg-gray-100 dark:ring-offset-gray-950 dark:hover:bg-gray-900 dark:focus:ring-gray-500 dark:data-[state=open]:bg-gray-800"
-          onClick={onCloseClick}
-        >
+        <DialogPrimitive.Close className="absolute right-3 top-3 rounded-lg p-0.5 text-gray-500 ring-offset-white hover:bg-gray-100 disabled:pointer-events-none data-[state=open]:bg-gray-100 dark:ring-offset-gray-950 dark:hover:bg-gray-900 dark:focus:ring-gray-500 dark:data-[state=open]:bg-gray-800">
           <XMarkIcon className="h-5 w-5" strokeWidth={2} />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>
@@ -363,10 +352,8 @@ const SplitsDialogContentActions = ({
 }
 
 const SplitsDialogContentTransactionAction = ({
-  dialogId,
   transactionButton,
 }: {
-  dialogId: string
   transactionButton: ITransactionButtonProps
 }) => {
   const { gasEstimate, chainId, ...rest } = transactionButton
@@ -402,7 +389,7 @@ const SplitsDialogContentTransactionAction = ({
                 <div className="flex items-center space-x-1.5">
                   <GasIcon className="self-center" />
                   <div>
-                    {displayCurrency(
+                    {displayUsd(
                       parseTokenToCurrency(ADDRESS_ZERO, gasEstimate, chainId),
                     )}
                   </div>
@@ -425,7 +412,6 @@ const SplitsDialogContentTransactionAction = ({
         <TransactionButton
           fullWidth
           chainId={chainId}
-          eventProperties={{ location: `dialog/${dialogId}` }}
           {...rest}
           variant="default"
         >
@@ -434,12 +420,7 @@ const SplitsDialogContentTransactionAction = ({
       ) : (
         // TODO: handle rainbowkit dialog-on-dialog issue
         <DialogClose asChild>
-          <Button
-            onClick={openConnectModal}
-            eventProperties={{ location: `dialog/${dialogId}` }}
-            eventName={'openConnectWallet'}
-            fullWidth
-          >
+          <Button onClick={openConnectModal} fullWidth>
             <div>
               Connect<span className="hidden md:inline">&nbsp;Wallet</span>
             </div>
@@ -494,7 +475,6 @@ const SplitsDialogContent = ({
 
         {transactionButton && (
           <SplitsDialogContentTransactionAction
-            dialogId={id}
             transactionButton={transactionButton}
           />
         )}

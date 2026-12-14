@@ -12,18 +12,35 @@ import {
   Chain,
 } from 'viem/chains'
 
+import { ALCHEMY_API_KEY, RPC_URL_OVERRIDES } from '~/config'
 import { IAddress } from '~/types'
 
-// Mirrors @uniswap/smart-order-router's SwapType enum. Inlined so this module
-// isn't forced to import smart-order-router, which pulls Node built-ins
-// (http/https/path via tenderly-simulation-provider and brotli) that break the
-// edge-runtime bundle used by the OG image routes.
-export enum SwapType {
-  UNIVERSAL_ROUTER = 0,
-  SWAP_ROUTER_02 = 1,
-}
-
 type WagmiChainList = [Chain, ...Chain[]]
+
+// Picks the RPC for a chain: NEXT_PUBLIC_RPC_URL_<chainId> if set, then
+// Alchemy if NEXT_PUBLIC_ALCHEMY_API_KEY is set and Alchemy serves the chain,
+// then the public RPC that viem lists for the chain. Only Alchemy gets a
+// websocket; without one, new events are picked up by polling.
+const getRpcEndpoints = (
+  chain: Chain,
+  alchemyNetwork?: string,
+): { rpcUrls: string[]; websocketUrls: string[] } => {
+  const override = RPC_URL_OVERRIDES[chain.id]
+  if (override) return { rpcUrls: [override], websocketUrls: [] }
+
+  if (ALCHEMY_API_KEY && alchemyNetwork) {
+    return {
+      rpcUrls: [
+        `https://${alchemyNetwork}.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      ],
+      websocketUrls: [
+        `wss://${alchemyNetwork}.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
+      ],
+    }
+  }
+
+  return { rpcUrls: [...chain.rpcUrls.default.http], websocketUrls: [] }
+}
 
 const SupportedChainsList: WagmiChainList = [
   // prodnets (sorted by usage)
@@ -83,7 +100,6 @@ export interface L1ChainInfo {
   readonly supportsSwapper?: boolean
   readonly defaultDistributionThreshold?: number
   readonly gasPriceGwei?: number
-  readonly supportedRouter?: SwapType
   readonly jiffyscanName?: string
   readonly blockscoutURL?: string
 }
@@ -104,12 +120,7 @@ export const CHAIN_INFO: ChainInfo = {
     colors: {
       assetsBar: 'rgb(107, 138, 255)',
     },
-    rpcUrls: [
-      `https://eth-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`,
-    ],
-    websocketUrls: [
-      `wss://eth-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`,
-    ],
+    ...getRpcEndpoints(mainnet, 'eth-mainnet'),
     nativeCurrency: {
       name: 'ETH',
       symbol: 'ETH',
@@ -128,7 +139,6 @@ export const CHAIN_INFO: ChainInfo = {
     supportsLiquidSplits: true,
     defaultDistributionThreshold: 1,
     gasPriceGwei: 10,
-    supportedRouter: SwapType.SWAP_ROUTER_02,
     blockscoutURL: 'https://eth.blockscout.com/',
   },
   [sepolia.id]: {
@@ -141,12 +151,7 @@ export const CHAIN_INFO: ChainInfo = {
     colors: {
       assetsBar: 'rgb(120, 120, 120)',
     },
-    rpcUrls: [
-      `https://eth-sepolia.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`,
-    ],
-    websocketUrls: [
-      `wss://eth-sepolia.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`,
-    ],
+    ...getRpcEndpoints(sepolia, 'eth-sepolia'),
     nativeCurrency: {
       name: 'Sepolia ETH',
       symbol: 'ETH',
@@ -163,7 +168,6 @@ export const CHAIN_INFO: ChainInfo = {
     supportsSwapper: true,
     supportsWaterfall: true,
     supportsLiquidSplits: true,
-    supportedRouter: SwapType.SWAP_ROUTER_02,
     jiffyscanName: 'sepolia',
     blockscoutURL: 'https://eth-sepolia.blockscout.com/',
   },
@@ -177,12 +181,7 @@ export const CHAIN_INFO: ChainInfo = {
     colors: {
       assetsBar: 'rgb(149, 88, 255)',
     },
-    rpcUrls: [
-      `https://polygon-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`,
-    ],
-    websocketUrls: [
-      `wss://polygon-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`,
-    ],
+    ...getRpcEndpoints(polygon, 'polygon-mainnet'),
     nativeCurrency: {
       name: 'MATIC',
       symbol: 'MATIC',
@@ -201,7 +200,6 @@ export const CHAIN_INFO: ChainInfo = {
     supportsSwapper: true,
     supportsWaterfall: true,
     supportsLiquidSplits: true,
-    supportedRouter: SwapType.SWAP_ROUTER_02,
     jiffyscanName: 'matic',
   },
   [optimism.id]: {
@@ -214,12 +212,7 @@ export const CHAIN_INFO: ChainInfo = {
     colors: {
       assetsBar: 'rgb(255, 4, 32)',
     },
-    rpcUrls: [
-      `https://opt-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`,
-    ],
-    websocketUrls: [
-      `wss://opt-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`,
-    ],
+    ...getRpcEndpoints(optimism, 'opt-mainnet'),
     nativeCurrency: {
       name: 'ETH',
       symbol: 'ETH',
@@ -238,7 +231,6 @@ export const CHAIN_INFO: ChainInfo = {
     supportsSwapper: true,
     supportsWaterfall: true,
     supportsLiquidSplits: true,
-    supportedRouter: SwapType.SWAP_ROUTER_02,
     jiffyscanName: 'optimism',
     blockscoutURL: 'https://optimism.blockscout.com/',
   },
@@ -252,12 +244,7 @@ export const CHAIN_INFO: ChainInfo = {
     colors: {
       assetsBar: 'rgb(61, 71, 89)',
     },
-    rpcUrls: [
-      `https://arb-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`,
-    ],
-    websocketUrls: [
-      `wss://arb-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`,
-    ],
+    ...getRpcEndpoints(arbitrum, 'arb-mainnet'),
     nativeCurrency: {
       name: 'ETH',
       symbol: 'ETH',
@@ -276,7 +263,6 @@ export const CHAIN_INFO: ChainInfo = {
     supportsSwapper: true,
     supportsWaterfall: true,
     supportsLiquidSplits: true,
-    supportedRouter: SwapType.SWAP_ROUTER_02,
   },
   [gnosis.id]: {
     viemChain: gnosis,
@@ -288,12 +274,7 @@ export const CHAIN_INFO: ChainInfo = {
     colors: {
       assetsBar: 'rgb(72, 104, 88)',
     },
-    rpcUrls: [
-      `https://gnosis.example.invalid/${process.env.GNOSIS_QUICKNODE_API_KEY}/`,
-    ],
-    websocketUrls: [
-      `wss://gnosis.example.invalid/${process.env.GNOSIS_QUICKNODE_API_KEY}/`,
-    ],
+    ...getRpcEndpoints(gnosis),
     nativeCurrency: {
       name: 'xDai',
       symbol: 'xDai',
@@ -318,12 +299,7 @@ export const CHAIN_INFO: ChainInfo = {
     colors: {
       assetsBar: 'rgb(234, 178, 0)',
     },
-    rpcUrls: [
-      `https://bsc.example.invalid/${process.env.BSC_QUICKNODE_API_KEY}/`,
-    ],
-    websocketUrls: [
-      `wss://bsc.example.invalid/${process.env.BSC_QUICKNODE_API_KEY}/`,
-    ],
+    ...getRpcEndpoints(bsc),
     nativeCurrency: {
       name: 'BNB',
       symbol: 'BNB',
@@ -349,8 +325,7 @@ export const CHAIN_INFO: ChainInfo = {
     colors: {
       assetsBar: 'rgb(57, 77, 174)',
     },
-    rpcUrls: ['https://rpc.zora.energy/'],
-    websocketUrls: [],
+    ...getRpcEndpoints(zora),
     nativeCurrency: {
       name: 'ETH',
       symbol: 'ETH',
@@ -378,12 +353,7 @@ export const CHAIN_INFO: ChainInfo = {
     colors: {
       assetsBar: 'rgb(0, 82, 255)',
     },
-    rpcUrls: [
-      `https://base-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`,
-    ],
-    websocketUrls: [
-      `wss://base-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`,
-    ],
+    ...getRpcEndpoints(base, 'base-mainnet'),
     nativeCurrency: {
       name: 'ETH',
       symbol: 'ETH',
@@ -401,7 +371,6 @@ export const CHAIN_INFO: ChainInfo = {
     supportsWaterfall: true,
     supportsLiquidSplits: true,
     wrappedNativeTokenAddress: '0x4200000000000000000000000000000000000006',
-    supportedRouter: SwapType.UNIVERSAL_ROUTER,
     openseaName: 'base',
     jiffyscanName: 'base',
     blockscoutURL: 'https://base.blockscout.com/',
@@ -416,12 +385,7 @@ export const CHAIN_INFO: ChainInfo = {
     colors: {
       assetsBar: 'rgb(120, 120, 120)',
     },
-    rpcUrls: [
-      `https://base-sepolia.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`,
-    ],
-    websocketUrls: [
-      `wss://base-sepolia.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`,
-    ],
+    ...getRpcEndpoints(baseSepolia, 'base-sepolia'),
     nativeCurrency: {
       name: 'ETH',
       symbol: 'ETH',

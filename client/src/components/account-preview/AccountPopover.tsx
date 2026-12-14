@@ -1,9 +1,6 @@
 import React, { useEffect, useState } from 'react'
 
-import {
-  ArrowTopRightOnSquareIcon,
-  PencilIcon,
-} from '@heroicons/react/20/solid'
+import { ArrowTopRightOnSquareIcon } from '@heroicons/react/20/solid'
 import { Copy } from 'lucide-react'
 
 import Link from '~/components/Link'
@@ -15,8 +12,6 @@ import { SwapperEarnings } from '~/components/account-detail/account-earnings/Sw
 import { UserEarnings } from '~/components/account-detail/account-earnings/UserEarnings'
 import { VestingEarnings } from '~/components/account-detail/account-earnings/VestingEarnings'
 import WaterfallEarnings from '~/components/account-detail/account-earnings/WaterfallEarnings'
-import EditLabel from '~/components/auth/LabelModal'
-import Button from '~/components/ui/button'
 import {
   HoverCard,
   HoverCardContent,
@@ -26,7 +21,6 @@ import { CHAIN_INFO } from '~/constants/chains'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
 import { useDisplayName } from '~/hooks/useENS'
 import useParseTokens from '~/hooks/useParseTokens'
-import { selectTokenWhitelistTokens } from '~/store/authSlice'
 import {
   fetchAccountsById,
   selectAccount,
@@ -42,8 +36,8 @@ import {
   shortenAddress,
 } from '~/utils/addresses'
 import { copyToClipboard } from '~/utils/copyToClipboard'
-import { displayCurrency } from '~/utils/display'
 import { getSubtitle } from '~/utils/metadata'
+import { SHOW_USD_VALUES, displayUsd } from '~/utils/pricing'
 import { isSplit } from '~/utils/splits'
 
 const AccountPopover = ({
@@ -68,7 +62,6 @@ const AccountPopover = ({
 const AccountPopoverContent = ({ account }: { account: IAccount }) => {
   const { address, chainId } = account
   const dispatch = useAppDispatch()
-  const tokenWhitelist = useAppSelector(selectTokenWhitelistTokens)
 
   const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
   const isLoadingAccount = useAppSelector((state) =>
@@ -97,7 +90,6 @@ const AccountPopoverContent = ({ account }: { account: IAccount }) => {
         fetchAccountsById({
           accounts: [account],
           minBlockNumber: latestBlock,
-          tokenWhitelist,
           connectedAddress,
           allowMissing: false,
         }),
@@ -109,7 +101,6 @@ const AccountPopoverContent = ({ account }: { account: IAccount }) => {
     address,
     latestBlock,
     dispatch,
-    tokenWhitelist,
     account,
     isAccountFullyLoaded,
     chainId,
@@ -173,13 +164,6 @@ const AccountPopoverContentBody = ({
               <Copy className="w-3 text-primary-500" />
             </button>
           </div>
-          <div className="flex-shrink-0">
-            <EditLabel address={address} chainId={chainId}>
-              <Button circle variant="secondary" size="sm">
-                <PencilIcon className="h-3.5 w-3.5" />
-              </Button>
-            </EditLabel>
-          </div>
         </div>
         <div className="space-y-1">
           {explorerLink && (
@@ -213,7 +197,7 @@ const AccountPopoverContentBody = ({
             <div>{numUpstreamContracts} upstream contracts</div>
           )}
         </div>
-        {!isLoading && fullAccount ? (
+        {!SHOW_USD_VALUES ? null : !isLoading && fullAccount ? (
           <AccountPopoverEarnings
             account={fullAccount}
             render={(distributedText: string) => {
@@ -225,7 +209,7 @@ const AccountPopoverContentBody = ({
                   <div className="space-y-1">
                     <div className="text-gray-500">
                       <span className="font-medium text-black dark:text-white">
-                        {displayCurrency(
+                        {displayUsd(
                           parseTokensToCurrency(distributed, chainId),
                         )}
                       </span>{' '}
@@ -233,9 +217,7 @@ const AccountPopoverContentBody = ({
                     </div>
                     <div className="text-gray-500">
                       <span className="font-medium text-black dark:text-white">
-                        {displayCurrency(
-                          parseTokensToCurrency(balances, chainId),
-                        )}
+                        {displayUsd(parseTokensToCurrency(balances, chainId))}
                       </span>{' '}
                       balance
                     </div>

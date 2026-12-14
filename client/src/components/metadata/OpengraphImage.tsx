@@ -2,10 +2,8 @@ import React from 'react'
 
 import { ImageResponse } from 'next/og'
 
-import { CHAIN_INFO, SupportedChainId } from '~/constants/chains'
-import { BackendStatement } from '~/types'
+import { SITE_URL } from '~/config'
 import { OG_IMAGE_SIZE } from '~/utils/metadata'
-import { CLIENT_ORIGIN } from '~/utils/requests'
 
 // Throws if the fonts are not found, or if the image generation fails
 export async function generateImage(
@@ -81,7 +79,7 @@ export function Basic({ title }: { title: string }): React.ReactElement {
           }}
         >
           <img
-            src={`${CLIENT_ORIGIN}/splits_wordmark_dark.svg`}
+            src={`${SITE_URL}/splits_wordmark_dark.svg`}
             alt="splits wordmark"
             width={320}
           />
@@ -97,136 +95,6 @@ export function Basic({ title }: { title: string }): React.ReactElement {
               {title}
             </h1>
           </div>
-        </div>
-      </div>
-    </Background>
-  )
-}
-
-export function Statement({
-  statement,
-}: {
-  statement: BackendStatement | undefined
-}): React.ReactElement {
-  return (
-    <Background>
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          textAlign: 'center',
-          padding: '96px 96px 0px 96px',
-          width: '100%',
-          height: '100%',
-          fontFamily: 'InterRegular',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-          }}
-        >
-          <img
-            src={`${CLIENT_ORIGIN}/splits_wordmark_dark.svg`}
-            alt="splits wordmark"
-            width={260}
-          />
-          <div style={{ display: 'flex', marginTop: '6px' }}>
-            <h1
-              style={{
-                fontSize: 56,
-                marginLeft: 24,
-                color: '#94A3B8',
-              }}
-            >
-              Statements
-            </h1>
-          </div>
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignContent: 'flex-start',
-            backgroundColor: 'white',
-            borderRadius: '8px 8px 0px 0px',
-            padding: '56px 48px 40px 48px',
-            height: '384px',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <span style={{ color: '#6B7280', fontSize: 48 }}>
-              Earnings statement
-            </span>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  alignSelf: 'flex-end',
-                  flexDirection: 'row-reverse',
-                }}
-              >
-                {statement?.chains
-                  .slice(0, 3)
-                  .reverse()
-                  .map((chain, index) => {
-                    const chainInfo = CHAIN_INFO[chain as SupportedChainId]
-                    return (
-                      <img
-                        src={`${CLIENT_ORIGIN}/${chainInfo.logoUrl}`}
-                        key={index}
-                        style={{ marginRight: index === 0 ? 0 : -24 }}
-                        alt="chain logo"
-                        width={58}
-                        height={58}
-                      />
-                    )
-                  })}
-              </div>
-              {statement && statement.chains.length > 3 && (
-                <div
-                  style={{
-                    display: 'flex',
-                    marginLeft: 4,
-                  }}
-                >
-                  <span style={{ color: '#6B7280', fontSize: 24 }}>
-                    +{statement.chains.length - 3} more
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <span
-            style={{
-              marginTop: 32,
-              textAlign: 'left',
-              color: 'black',
-              fontFamily: 'InterMedium',
-              fontSize: 56,
-              maxHeight: '144px',
-              overflow: 'hidden',
-              wordBreak: 'break-all',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {statement ? statement.name : 'Statement not found'}
-          </span>
         </div>
       </div>
     </Background>
@@ -292,7 +160,7 @@ export function Account({
                 }}
               >
                 <img
-                  src={`${CLIENT_ORIGIN}/logo_dark.svg`}
+                  src={`${SITE_URL}/logo_dark.svg`}
                   alt="splits logo"
                   width={120}
                   height={120}
@@ -331,7 +199,7 @@ export function Account({
               </span>
             </div>
             <img
-              src={`${CLIENT_ORIGIN}/${chainLogoUrl}`}
+              src={`${SITE_URL}/${chainLogoUrl}`}
               alt="chain logo"
               style={{
                 alignSelf: 'flex-end',

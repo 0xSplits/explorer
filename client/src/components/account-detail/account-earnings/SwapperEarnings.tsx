@@ -1,18 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo } from 'react'
 
-import { getSplitMainAddress } from '@0xsplits/splits-sdk/constants'
 import { ArrowDownRightIcon } from '@heroicons/react/20/solid'
-import { InfoIcon } from 'lucide-react'
-import { useForm } from 'react-hook-form'
-import { toast } from 'sonner'
 
-import ConfirmationModal from '~/components/ConfirmationModal'
 import { ChildSegment, SecondarySegment } from '~/components/Segment'
 import SelectableList from '~/components/SelectableList'
 import TokenLogo from '~/components/TokenLogo'
 import Tooltip from '~/components/Tooltip'
-import NumberInput from '~/components/inputs/NumberInput'
-import { ADDRESS_ZERO, getSplitsWarehouseAddress } from '~/constants/addresses'
 import { SupportedChainId } from '~/constants/chains'
 import {
   MIN_TOKEN_BALANCE,
@@ -20,15 +13,7 @@ import {
   ZERO,
 } from '~/constants/splits'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
-import { useEventHandlers } from '~/hooks/useEventHandler'
-import { useMulticall } from '~/hooks/useMulticall'
 import useParseTokens from '~/hooks/useParseTokens'
-import { useContractWithdrawFunds } from '~/hooks/useSplitAction'
-import {
-  getCallsForUniversalSwap,
-  useOwnerTrade,
-  useUniversalFlashFunds,
-} from '~/hooks/useSwapperActions'
 import { useMultiTokenMetadata, useTokenMetadata } from '~/hooks/useTokens'
 import {
   fetchSwapperBalances,
@@ -37,16 +22,14 @@ import {
 } from '~/store/splitsSlice'
 import { IAccount, IBalance, ISwapper } from '~/types'
 import { checkForBalance, validateSwapper } from '~/utils/account'
-import { getAddress } from '~/utils/addresses'
-import { displayBigNumber, displayCurrency } from '~/utils/display'
+import { displayBigNumber } from '~/utils/display'
+import { SHOW_USD_VALUES, displayUsd } from '~/utils/pricing'
 import {
-  getOraclePoolFee,
   getSwapBalanceId,
   getSwapBalancesOutputTotal,
   getSwapBalanceTokens,
   getSwapperEarnings,
 } from '~/utils/swapper'
-import { sendTrackingData } from '~/utils/tracking'
 
 export const SwapperEarnings = ({
   swapper,
@@ -70,7 +53,7 @@ export const SwapperEarnings = ({
   return (
     <SecondarySegment
       title={'Earnings'}
-      count={displayCurrency(totalEarnings)}
+      count={displayUsd(totalEarnings)}
       body={
         <div className="space-y-6">
           {checkForBalance(swapper.balances) || checkForBalance(distributed) ? (
@@ -87,7 +70,7 @@ export const SwapperEarnings = ({
                   tooltip={
                     'These have been swapped and transferred to the beneficiary'
                   }
-                  count={displayCurrency(totalDistributed)}
+                  count={displayUsd(totalDistributed)}
                   body={
                     <div className="divide-y divide-dotted divide-gray-200 dark:divide-gray-700">
                       {Object.keys(swapper.swapBalances).map(
@@ -130,16 +113,9 @@ export const SwapperEarnings = ({
   )
 }
 
+// Read-only: swapping needs a swap router and price quotes, which the
+// self-hosted Explorer does not include.
 const SwapperBalances = ({ address, chainId }: IAccount): JSX.Element => {
-  const { control, watch, reset } = useForm({
-    mode: 'onChange',
-    defaultValues: {
-      slippage: 0.5,
-    },
-  })
-
-  const slippage = watch('slippage')
-
   const appDispatch = useAppDispatch()
   const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
   const swapper = validateSwapper(
@@ -150,19 +126,11 @@ const SwapperBalances = ({ address, chainId }: IAccount): JSX.Element => {
 
   const { parseTokenToCurrency, parseTokensToCurrency } = useParseTokens()
 
-  const [confirmingSwap, setConfirmingSwap] = useState(false)
-  const [swapTokenIds, setSwapTokenIds] = useState<string[]>([])
-
   const totalBalances = parseTokensToCurrency(
     getSwapBalancesOutputTotal(swapper.balanceQuoteAmounts),
     swapper.chainId,
   )
-  const isOwner =
-    !!connectedAddress &&
-    connectedAddress !== ADDRESS_ZERO &&
-    connectedAddress === swapper.owner
 
-  // Only want to refetch if owner status changes
   useEffect(() => {
     if (chainId) {
       appDispatch(
@@ -174,28 +142,11 @@ const SwapperBalances = ({ address, chainId }: IAccount): JSX.Element => {
       )
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOwner])
+  }, [])
 
-  const {
-    universalFlashFunds,
-    universalFlashFundsGasEstimate,
-    universalFlashFundsCallData,
-    isProcessing: isProcessingUniversalFlashFunds,
-  } = useUniversalFlashFunds()
-  const { ownerTrade, isProcessing: isProcessingOwnerTrade } = useOwnerTrade()
-  const { withdrawFundsCallData, withdrawFundsBytes } =
-    useContractWithdrawFunds()
-  const {
-    runMulticall,
-    runMulticallGasEstimate,
-    isProcessing: isProcessingMulticall,
-  } = useMulticall()
-  const { handleWithdrawal, handleWarehouseWithdrawal, handleFlashFunds } =
-    useEventHandlers()
+  const tooltipText = `Balances waiting to be swapped for the output token and sent to the beneficiary`
 
-  const tooltipText = `Anyone can swap these balances for the output token to the beneficiary`
-
-  // Loads prices so unquoted spam balances can be hidden by value
+  // Loads token metadata for the balances
   const balanceTokens = useMemo(
     () => Object.keys(swapper.balances),
     [swapper.balances],
@@ -205,9 +156,11 @@ const SwapperBalances = ({ address, chainId }: IAccount): JSX.Element => {
   const unsupportedTokens = balanceTokens.filter((token) => {
     if (!chainId) return false
     if (swapper.balances[token] <= MIN_TOKEN_BALANCE) return false
+    // With prices, low-value balances (usually spam) are hidden
     if (
+      SHOW_USD_VALUES &&
       parseTokenToCurrency(token, swapper.balances[token], chainId) <
-      OWNER_SWAP_MIN_VALUE_USD
+        OWNER_SWAP_MIN_VALUE_USD
     )
       return false
 
@@ -215,314 +168,70 @@ const SwapperBalances = ({ address, chainId }: IAccount): JSX.Element => {
     return !swapper.balanceQuoteAmounts[swapBalanceId]
   })
 
-  const swapFunction = useCallback(
-    async (tokenIds: string[]) => {
-      const inputAssets = tokenIds.map((token) => {
-        if (!isOwner)
-          if (swapper.oracle.type !== 'uniswapV3TWAP')
-            throw new Error(
-              `Cannot swap, unsupported oracle: ${swapper.oracle.address}`,
-            )
-
-        const swapBalanceId = getSwapBalanceId(
-          token,
-          swapper.tokenToBeneficiary,
-        )
-        const amountOutMin =
-          swapper.balanceQuoteAmounts[swapBalanceId].outputAmount
-
-        return {
-          token: getAddress(token),
-          poolFee: isOwner
-            ? 0 // Pool fee does not matter for owner, not used
-            : getOraclePoolFee(chainId, swapper, token),
-          amountIn: swapper.balances[token],
-          amountOutMin,
-        }
-      })
-
-      const {
-        splitmain: splitmainWithdrawBytes,
-        warehouse: warehouseWithdrawBytesList,
-      } = withdrawFundsBytes(swapper, tokenIds)
-      const hasInternalBalances =
-        splitmainWithdrawBytes || warehouseWithdrawBytesList
-
-      const notProfitableErrorMessage =
-        'Error - trade is not profitable at this time.'
-      let tradeNotProfitableError = false
-      if (hasInternalBalances) {
-        if (isOwner) {
-          await ownerTrade(
-            swapper,
-            inputAssets,
-            [
-              ...(splitmainWithdrawBytes
-                ? [
-                    {
-                      to: getSplitMainAddress(chainId),
-                      value: ZERO,
-                      data: splitmainWithdrawBytes,
-                    },
-                  ]
-                : []),
-              ...(warehouseWithdrawBytesList
-                ? warehouseWithdrawBytesList.map((bytes) => {
-                    return {
-                      to: getSplitsWarehouseAddress(),
-                      value: ZERO,
-                      data: bytes,
-                    }
-                  })
-                : []),
-            ],
-            slippage,
-          )
-          reset()
-        } else {
-          const calls = await getCallsForUniversalSwap(
-            swapper,
-            inputAssets.map((inputAsset) => {
-              return {
-                token: inputAsset.token,
-                poolFee: inputAsset.poolFee,
-                amountIn: inputAsset.amountIn - 1n, // minus 1 to account for the warehouse and split main leaving 1 token behind
-                amountOutMin: inputAsset.amountOutMin,
-              }
-            }),
-          )
-          const withdrawCalls = await withdrawFundsCallData(swapper, tokenIds)
-          const flashFundsCall = await universalFlashFundsCallData({
-            swapperId: swapper.address,
-            inputAssets,
-            calls,
-          })
-          const multicallActions = [...withdrawCalls, flashFundsCall]
-
-          // Transaction could potentially fail if current price is lower
-          // than TWAP * scale factor. Try gas estimate first to be more
-          // confident trade will go through
-          try {
-            await runMulticallGasEstimate(multicallActions)
-          } catch {
-            toast.error(notProfitableErrorMessage)
-            tradeNotProfitableError = true
-          }
-
-          if (!tradeNotProfitableError)
-            runMulticall(multicallActions, 'Swap', (events) => {
-              handleWithdrawal(events ?? [])
-              handleWarehouseWithdrawal(events ?? [])
-              handleFlashFunds(events ?? [])
-            })
-        }
-      } else {
-        if (isOwner) {
-          await ownerTrade(swapper, inputAssets, undefined, slippage)
-          reset()
-        } else {
-          const calls = await getCallsForUniversalSwap(swapper, inputAssets)
-          // Transaction could potentially fail if current price is lower
-          // than TWAP * scale factor. Try gas estimate first to be more
-          // confident trade will go through
-
-          try {
-            await universalFlashFundsGasEstimate({
-              swapperId: address,
-              inputAssets,
-              calls,
-            })
-          } catch {
-            toast.error(notProfitableErrorMessage)
-            tradeNotProfitableError = true
-          }
-
-          if (!tradeNotProfitableError)
-            universalFlashFunds({
-              swapperId: address,
-              outputToken: swapper.tokenToBeneficiary,
-              inputAssets,
-              calls,
-            })
-        }
-      }
-
-      sendTrackingData('clickedSwapTokens', {
-        swapperAddress: swapper.address,
-        tokenIds,
-        outputToken: swapper.tokenToBeneficiary,
-        tradeNotProfitableError,
-      })
-    },
-    [
-      withdrawFundsBytes,
-      swapper,
-      isOwner,
-      chainId,
-      ownerTrade,
-      slippage,
-      reset,
-      withdrawFundsCallData,
-      universalFlashFundsCallData,
-      runMulticall,
-      runMulticallGasEstimate,
-      handleWithdrawal,
-      handleWarehouseWithdrawal,
-      handleFlashFunds,
-      address,
-      universalFlashFunds,
-      universalFlashFundsGasEstimate,
-    ],
-  )
-
   return (
-    <>
-      <div className="flex-col items-center justify-between space-y-2 text-sm">
-        {isOwner && (
-          <div className="flex items-center justify-between space-x-2">
-            <div className="flex items-center space-x-2">
-              <h2>Swap Slippage:</h2>
-              <Tooltip content="Your transaction will revert if the price changes more than the slippage percentage.">
-                <InfoIcon className="h-4 w-4 text-gray-300 dark:text-gray-600" />
-              </Tooltip>
-            </div>
-            <div className="w-14">
-              <NumberInput
-                control={control}
-                inputName="slippage"
-                placeholder="Enter slippage"
-                unit="%"
-                unitClassName="p-2"
-                className="p-2"
-                decimalScale={2}
-                minVal={0}
-                maxVal={20}
-              />
-            </div>
-          </div>
-        )}
-        <SelectableList
-          title={'Balances'}
-          tooltip={tooltipText}
-          count={displayCurrency(totalBalances)}
-          listItems={Object.keys(swapper.balanceQuoteAmounts)
-            .concat(unsupportedTokens)
-            .map((swapBalanceId) => {
-              // swapBalanceId can be just a token if it's an unsupported token. Kinda hacky
-              // but unblocks us for now
-              if (unsupportedTokens.includes(swapBalanceId)) {
-                return {
-                  id: swapBalanceId,
-                  token: swapBalanceId,
-                  amount: ZERO,
-
-                  leftDisplay: () => {
-                    return (
-                      <Tooltip
-                        content={`This token is not supported by the Swapper's oracle`}
-                      >
-                        <SwapTokenBalanceDisplay
-                          isSelected={false}
-                          inputToken={swapBalanceId}
-                          inputAmount={swapper.balances[swapBalanceId]}
-                          outputToken={swapper.tokenToBeneficiary}
-                          outputAmount={ZERO}
-                        />
-                      </Tooltip>
-                    )
-                  },
-                  isSelectable: false,
-                }
-              }
-
-              const [inputToken, outputToken] =
-                getSwapBalanceTokens(swapBalanceId)
-              const inputAmount =
-                swapper.balanceQuoteAmounts[swapBalanceId].inputAmount
-              const outputAmount =
-                swapper.balanceQuoteAmounts[swapBalanceId].outputAmount
-
+    <div className="flex-col items-center justify-between space-y-2 text-sm">
+      <SelectableList
+        title={'Balances'}
+        tooltip={tooltipText}
+        count={displayUsd(totalBalances)}
+        listItems={Object.keys(swapper.balanceQuoteAmounts)
+          .concat(unsupportedTokens)
+          .map((swapBalanceId) => {
+            // swapBalanceId can be just a token if it's an unsupported token. Kinda hacky
+            // but unblocks us for now
+            if (unsupportedTokens.includes(swapBalanceId)) {
               return {
-                id: inputToken,
-                token: outputToken,
-                amount: outputAmount,
+                id: swapBalanceId,
+                token: swapBalanceId,
+                amount: ZERO,
 
-                leftDisplay: (isSelected: boolean) => {
+                leftDisplay: () => {
                   return (
-                    <SwapTokenBalanceDisplay
-                      isSelected={isSelected}
-                      inputToken={inputToken}
-                      inputAmount={inputAmount}
-                      outputToken={outputToken}
-                      outputAmount={outputAmount}
-                    />
+                    <Tooltip
+                      content={`This token is not supported by the Swapper's oracle`}
+                    >
+                      <SwapTokenBalanceDisplay
+                        isSelected={false}
+                        inputToken={swapBalanceId}
+                        inputAmount={swapper.balances[swapBalanceId]}
+                        outputToken={swapper.tokenToBeneficiary}
+                        outputAmount={ZERO}
+                      />
+                    </Tooltip>
                   )
                 },
+                isSelectable: false,
               }
-            })}
-          submitOptions={[
-            {
-              buttonFullText: 'Swap',
-              submitActionFn: async (tokenIds) => {
-                if (isOwner) {
-                  await swapFunction(tokenIds)
-                } else {
-                  if (swapper.paused) {
-                    toast.error(
-                      'Swapper is paused, only the owner can swap funds',
-                    )
-                    return
-                  }
+            }
 
-                  setSwapTokenIds(tokenIds)
-                  setConfirmingSwap(true)
-                }
+            const [inputToken, outputToken] =
+              getSwapBalanceTokens(swapBalanceId)
+            const inputAmount =
+              swapper.balanceQuoteAmounts[swapBalanceId].inputAmount
+            const outputAmount =
+              swapper.balanceQuoteAmounts[swapBalanceId].outputAmount
+
+            return {
+              id: inputToken,
+              token: outputToken,
+              amount: outputAmount,
+
+              leftDisplay: (isSelected: boolean) => {
+                return (
+                  <SwapTokenBalanceDisplay
+                    isSelected={isSelected}
+                    inputToken={inputToken}
+                    inputAmount={inputAmount}
+                    outputToken={outputToken}
+                    outputAmount={outputAmount}
+                  />
+                )
               },
-            },
-          ]}
-          isActionProcessing={
-            isProcessingMulticall ||
-            isProcessingOwnerTrade ||
-            isProcessingUniversalFlashFunds
-          }
-          chainId={chainId}
-        />
-      </div>
-      {confirmingSwap && (
-        <ConfirmationModal
-          onCancel={() => setConfirmingSwap(false)}
-          onConfirm={async () => {
-            setConfirmingSwap(false)
-            await swapFunction(swapTokenIds)
-          }}
-          text={
-            <div>
-              Swap transactions can revert if they are frontrun by bots. Your
-              funds are safe, but we recommend using a private RPC node like{' '}
-              <a
-                href="https://docs.flashbots.net/flashbots-protect/rpc/quick-start/"
-                className="text-blue-400 underline"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Flashbots
-              </a>
-              .{' '}
-              <a
-                href="https://splits.org/help/private-rpc/"
-                className="text-blue-400 underline"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Learn more.
-              </a>
-            </div>
-          }
-          confirmButtonText={'Perform swap'}
-          location={'Swapper'}
-        />
-      )}
-    </>
+            }
+          })}
+        chainId={chainId}
+      />
+    </div>
   )
 }
 
@@ -552,9 +261,7 @@ const SwapDistribution = ({
         outputAmount={outputAmount}
       />
       <div>
-        {displayCurrency(
-          parseTokenToCurrency(outputToken, outputAmount, chainId),
-        )}
+        {displayUsd(parseTokenToCurrency(outputToken, outputAmount, chainId))}
       </div>
     </div>
   )

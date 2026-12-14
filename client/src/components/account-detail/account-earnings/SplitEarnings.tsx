@@ -1,10 +1,7 @@
 import React, { useCallback } from 'react'
 
-import { InformationCircleIcon } from '@heroicons/react/20/solid'
 import { round } from 'lodash'
-import { usePathname } from 'next/navigation'
 
-import Link from '~/components/Link'
 import Message from '~/components/Message'
 import { SecondarySegment } from '~/components/Segment'
 import SelectableList from '~/components/SelectableList'
@@ -44,13 +41,11 @@ import {
   validateSplit,
 } from '~/utils/account'
 import { getAddress } from '~/utils/addresses'
-import { displayCurrency } from '~/utils/display'
+import { displayUsd } from '~/utils/pricing'
 import {
   getSplitEarnings,
   isDistributeAndWithdrawForAllChain,
 } from '~/utils/splits'
-import { usingTokenWhitelist } from '~/utils/tokens'
-import { sendTrackingData } from '~/utils/tracking'
 
 export const SplitEarnings = ({
   split,
@@ -74,7 +69,7 @@ export const SplitEarnings = ({
   return (
     <SecondarySegment
       title={'Total earned'}
-      count={displayCurrency(totalEarnings)}
+      count={displayUsd(totalEarnings)}
       body={
         <div className="space-y-6">
           {split.distributorFee > 0 && checkForBalance(split.balances) && (
@@ -102,7 +97,7 @@ export const SplitEarnings = ({
                 <SelectableList
                   title={'Distributed'}
                   tooltip={'These have been distributed to recipients'}
-                  count={displayCurrency(totalDistributed)}
+                  count={displayUsd(totalDistributed)}
                   listItems={Object.keys(split.distributions).map((token) => {
                     return {
                       id: token,
@@ -122,7 +117,6 @@ export const SplitEarnings = ({
               </div>
             </div>
           )}
-          <UpdateWhitelistLink />
         </div>
       }
     />
@@ -144,8 +138,6 @@ const SplitBalances = ({ account }: { account: IAccount }): JSX.Element => {
     throw new Error(`Address is neither split nor liquid split: ${address}`)
 
   const chain = useAppSelector(selectWeb3Chain)
-  const showUpdateWhitelist =
-    connectedAddress && chain && usingTokenWhitelist(chain.id)
 
   const isCurrentRecipient = split
     ? split.recipients.reduce((acc, recipient) => {
@@ -362,15 +354,8 @@ const SplitBalances = ({ account }: { account: IAccount }): JSX.Element => {
     <>
       <SelectableList
         title={'Balances'}
-        tooltip={
-          showUpdateWhitelist ? (
-            <UpdateWhitelistLink />
-          ) : (
-            'Anyone can distribute these balances'
-          )
-        }
-        showTooltipOnContentHover={!!showUpdateWhitelist}
-        count={displayCurrency(totalBalances)}
+        tooltip={'Anyone can distribute these balances'}
+        count={displayUsd(totalBalances)}
         listItems={Object.keys(displaySplit.balances)
           .map((token) => {
             return {
@@ -391,12 +376,6 @@ const SplitBalances = ({ account }: { account: IAccount }): JSX.Element => {
               } else {
                 splitDistribute(tokenIds)
               }
-
-              sendTrackingData('clickedDistributeFunds', {
-                splitAddress: displaySplit.address,
-                tokenIds,
-                isLiquidSplit: !!liquidSplit,
-              })
             },
           },
           ...(isCurrentRecipient &&
@@ -415,13 +394,6 @@ const SplitBalances = ({ account }: { account: IAccount }): JSX.Element => {
                     } else {
                       splitDistribute(tokenIds, withdrawOption)
                     }
-
-                    sendTrackingData('clickedDistributeFunds', {
-                      splitAddress: displaySplit.address,
-                      tokenIds,
-                      isLiquidSplit: !!liquidSplit,
-                      withdrawOption,
-                    })
                   },
                 },
               ]
@@ -450,13 +422,6 @@ const SplitBalances = ({ account }: { account: IAccount }): JSX.Element => {
                         splitDistribute(tokenIds, withdrawOption)
                       }
                     }
-
-                    sendTrackingData('clickedDistributeFunds', {
-                      splitAddress: displaySplit.address,
-                      tokenIds,
-                      isLiquidSplit: !!liquidSplit,
-                      withdrawOption,
-                    })
                   },
                 },
               ]
@@ -466,27 +431,5 @@ const SplitBalances = ({ account }: { account: IAccount }): JSX.Element => {
         chainId={chainId}
       />
     </>
-  )
-}
-
-export const UpdateWhitelistLink = () => {
-  const pathname = usePathname()
-
-  return (
-    <div className="flex items-center space-x-1 text-xs text-gray-500 dark:text-gray-400">
-      <InformationCircleIcon className="mr-1 w-3 opacity-50" />
-      Missing tokens?{' '}
-      <Link
-        path="/settings/#token-allowlist"
-        eventName="openAccountSettings"
-        eventProperties={{
-          location: 'whitelist',
-          page: pathname ?? 'unknown',
-        }}
-        className="cursor-pointer underline"
-      >
-        Edit your token allowlist
-      </Link>
-    </div>
   )
 }

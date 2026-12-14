@@ -23,7 +23,8 @@ import {
   selectWeb3ConnectedAddress,
 } from '~/store/splitsSlice'
 import { IBalance } from '~/types'
-import { displayBigNumber, displayCurrency } from '~/utils/display'
+import { displayBigNumber } from '~/utils/display'
+import { displayUsd } from '~/utils/pricing'
 import { cn } from '~/utils/tailwind-utils'
 
 const SelectableList = ({
@@ -406,9 +407,7 @@ export const SelectableListItem = ({
               </>
             )}
           </div>
-          <div>
-            {displayCurrency(parseTokensToCurrency(totalBalances, chainId))}
-          </div>
+          <div>{displayUsd(parseTokensToCurrency(totalBalances, chainId))}</div>
         </div>
         {bottomDisplay && (
           <div className="pl-6">{bottomDisplay(isSelected)}</div>

@@ -19,11 +19,8 @@ import { selectWeb3Chain } from '~/store/splitsSlice'
 import { IAddress } from '~/types'
 import { getExplorerTransactionLink } from '~/utils/addresses'
 import { copyToClipboard } from '~/utils/copyToClipboard'
-import {
-  displayBigNumber,
-  displayCurrency,
-  displayTimeSince,
-} from '~/utils/display'
+import { displayBigNumber, displayTimeSince } from '~/utils/display'
+import { displayUsdSuffix } from '~/utils/pricing'
 
 export const HistoryEventDistributionSubrow = ({
   address,
@@ -57,9 +54,9 @@ export const HistoryEventDistributionSubrow = ({
           />
           <span>{`${
             isDistributor ? ' (distributor) earned' : ' received'
-          } ${displayAmount} ${tokenMetadata?.symbol} (${displayCurrency(
+          } ${displayAmount} ${tokenMetadata?.symbol}${displayUsdSuffix(
             parseTokenToCurrency(token, amount, chainId),
-          )})`}</span>
+          )}`}</span>
         </div>
       }
     />

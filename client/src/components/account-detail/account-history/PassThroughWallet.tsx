@@ -25,7 +25,8 @@ import {
   IReceivePassThroughFundsEvent,
   IUpdatePassThroughAccountEvent,
 } from '~/types'
-import { displayBigNumber, displayCurrency } from '~/utils/display'
+import { displayBigNumber } from '~/utils/display'
+import { displayUsd, displayUsdSuffix } from '~/utils/pricing'
 
 export const HistoryEventCreatePassThroughWallet = ({
   event,
@@ -116,7 +117,7 @@ export const HistoryEventPassThroughFunds = ({
     <HistoryRowItem
       icon={<BanknotesIcon />}
       color={`text-purple-500`}
-      text={`Distributed ${displayCurrency(currencyAmount)}`}
+      text={`Distributed ${displayUsd(currencyAmount)}`.trim()}
       transactionId={event.transaction}
       timestamp={event.timestamp}
       subrows={
@@ -165,8 +166,8 @@ const HistoryEventPassThroughFundsSubrow = ({
             amount,
             tokenDecimals: tokenMetadata?.decimals,
           })}{' '}
-          {tokenMetadata?.symbol} (
-          {displayCurrency(parseTokenToCurrency(token, amount, chainId))})
+          {tokenMetadata?.symbol}
+          {displayUsdSuffix(parseTokenToCurrency(token, amount, chainId))}
         </div>
       }
     />
@@ -188,7 +189,7 @@ export const HistoryEventReceivePassThroughFunds = ({
     <HistoryRowItem
       icon={<BanknotesIcon />}
       color={`text-purple-500`}
-      text={`Received ${displayCurrency(currencyAmount)}`}
+      text={`Received ${displayUsd(currencyAmount)}`.trim()}
       transactionId={event.transaction}
       timestamp={event.timestamp}
       subrows={
@@ -232,8 +233,8 @@ const HistoryEventReceivePassThroughFundsSubrow = ({
             amount,
             tokenDecimals: tokenMetadata?.decimals,
           })}{' '}
-          {tokenMetadata?.symbol} (
-          {displayCurrency(parseTokenToCurrency(token, amount, chainId))})
+          {tokenMetadata?.symbol}
+          {displayUsdSuffix(parseTokenToCurrency(token, amount, chainId))}
           <span> from </span>
           <AddressLink
             address={passThroughWallet}
@@ -261,7 +262,7 @@ export const HistoryEventOwnerSwapDiversifierFunds = ({
     <HistoryRowItem
       icon={<BanknotesIcon />}
       color={`text-purple-500`}
-      text={`Owner distributed ${displayCurrency(currencyAmount)}`}
+      text={`Owner distributed ${displayUsd(currencyAmount)}`.trim()}
       transactionId={event.transaction}
       timestamp={event.timestamp}
       subrows={
@@ -302,8 +303,8 @@ const HistoryEventOwnerSwapFundsSubrow = ({
             amount,
             tokenDecimals: tokenMetadata?.decimals,
           })}{' '}
-          {tokenMetadata?.symbol} (
-          {displayCurrency(parseTokenToCurrency(token, amount, chainId))})
+          {tokenMetadata?.symbol}
+          {displayUsdSuffix(parseTokenToCurrency(token, amount, chainId))}
         </div>
       }
     />
@@ -325,7 +326,7 @@ export const HistoryEventReceiveOwnerSwappedDiversifierFunds = ({
     <HistoryRowItem
       icon={<BanknotesIcon />}
       color={`text-purple-500`}
-      text={`Received ${displayCurrency(currencyAmount)}`}
+      text={`Received ${displayUsd(currencyAmount)}`.trim()}
       transactionId={event.transaction}
       timestamp={event.timestamp}
       subrows={
@@ -369,8 +370,8 @@ const HistoryEventReceiveOwnerSwapFundsSubrow = ({
             amount,
             tokenDecimals: tokenMetadata?.decimals,
           })}{' '}
-          {tokenMetadata?.symbol} (
-          {displayCurrency(parseTokenToCurrency(token, amount, chainId))})
+          {tokenMetadata?.symbol}
+          {displayUsdSuffix(parseTokenToCurrency(token, amount, chainId))}
           <span> from </span>
           <AddressLink
             address={passThroughWallet}

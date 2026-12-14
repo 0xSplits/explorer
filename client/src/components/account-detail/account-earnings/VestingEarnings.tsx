@@ -12,12 +12,9 @@ import { useContractWithdrawFunds } from '~/hooks/useSplitAction'
 import { useTokenMetadata } from '~/hooks/useTokens'
 import { useReleaseFunds, useStartVest } from '~/hooks/useVestActions'
 import { IBalance, IVestingModule, IVestingStream } from '~/types'
-import {
-  displayBigNumber,
-  displayCurrency,
-  displayVestingPeriod,
-} from '~/utils/display'
+import { displayBigNumber, displayVestingPeriod } from '~/utils/display'
 import { getNumberFromBigNumber, roundToDecimals } from '~/utils/numbers'
+import { displayUsd } from '~/utils/pricing'
 import {
   getVestingModuleEarnings,
   getVestingModulePending,
@@ -77,7 +74,7 @@ export const VestingEarnings = ({
   return (
     <Segment
       title={'Vesting Streams'}
-      count={displayCurrency(totalEarnings)}
+      count={displayUsd(totalEarnings)}
       body={
         <div className="space-y-4">
           {/* <DepositCard address={vestingModule.address} /> */}
@@ -91,7 +88,7 @@ export const VestingEarnings = ({
           <SelectableList
             title={'Pending'}
             tooltip={'These streams have not yet started vesting'}
-            count={displayCurrency(totalPending)}
+            count={displayUsd(totalPending)}
             listItems={Object.keys(pendingEarnings).map((token) => {
               return {
                 id: token,
@@ -133,7 +130,7 @@ export const VestingEarnings = ({
             <SelectableList
               title={'Active'}
               tooltip={'These streams are actively vesting'}
-              count={displayCurrency(totalActive)}
+              count={displayUsd(totalActive)}
               listItems={activeStreams.map((stream) => {
                 return {
                   id: `${stream.streamId}`,
@@ -166,7 +163,7 @@ export const VestingEarnings = ({
               tooltip={
                 'These streams have vested & been sent to the beneficiary'
               }
-              count={displayCurrency(totalCompleted)}
+              count={displayUsd(totalCompleted)}
               body={
                 <div className="divide-y divide-dotted divide-gray-200 dark:divide-gray-700">
                   {completedStreams.map((stream, index) => (
@@ -277,7 +274,7 @@ const VestingStream = ({
         </div>
       </div>
       <div className={'text-gray-400 dark:text-gray-500'}>
-        {displayCurrency(
+        {displayUsd(
           parseTokenToCurrency(stream.token, stream.totalAmount, chainId),
         )}
       </div>

@@ -10,7 +10,6 @@ import Message from '~/components/Message'
 import SplitsToggle from '~/components/SplitsToggle'
 import TokenLogo from '~/components/TokenLogo'
 import Tooltip from '~/components/Tooltip'
-import { UpdateWhitelistLink } from '~/components/account-detail/account-earnings/SplitEarnings'
 import TransactionButton from '~/components/auth/TransactionButton'
 import LargeCurrencySmallCents from '~/components/contract-detail/LargeCurrencySmallCents'
 import CustomSplitIcon from '~/components/custom-icons/CustomSplitIcon'
@@ -24,19 +23,14 @@ import { useAppSelector } from '~/hooks/redux'
 import useParseTokens from '~/hooks/useParseTokens'
 import { useMultiTokenMetadata } from '~/hooks/useTokens'
 import { useSplitsShowZeroBalance } from '~/hooks/utils'
-import { selectTokenWhitelist } from '~/store/authSlice'
 import { selectWeb3ConnectedAddress } from '~/store/splitsSlice'
 import { ITokenMetadata } from '~/store/tokensSlice'
 import styles from '~/styles/components/contract-detail/BalanceCard.module.scss'
 import { IBalance, IAddress, SplitType } from '~/types'
-import {
-  displayBigNumberShorthand,
-  displayCurrency,
-  displayPercentage,
-} from '~/utils/display'
+import { displayBigNumberShorthand, displayPercentage } from '~/utils/display'
+import { SHOW_USD_VALUES, displayUsd } from '~/utils/pricing'
 import { cn } from '~/utils/tailwind-utils'
 import { shouldDisplayTokenInBalances } from '~/utils/tokens'
-import { sendTrackingData } from '~/utils/tracking'
 
 type BalanceBreakdownItem = {
   tokenMetadata: ITokenMetadata
@@ -45,10 +39,7 @@ type BalanceBreakdownItem = {
 }
 const scaleDownLargeNumber = (balance: number): number => {
   // Scale down 0.1 for every digit after the $100,000 place
-  return Math.max(
-    0.3,
-    Math.min(1, 1 - (displayCurrency(balance).length - 10) / 10),
-  )
+  return Math.max(0.3, Math.min(1, 1 - (displayUsd(balance).length - 10) / 10))
 }
 
 const BalanceBreakdown = ({
@@ -112,10 +103,14 @@ const BalanceBreakdown = ({
               </div>
               <div className={styles['balance-breakdown-right']}>
                 <div className={styles['balance-breakdown-usd']}>
-                  <LargeCurrencySmallCents
-                    amount={amountUSD}
-                    percent={60}
-                  ></LargeCurrencySmallCents>
+                  {SHOW_USD_VALUES ? (
+                    <LargeCurrencySmallCents amount={amountUSD} percent={60} />
+                  ) : (
+                    displayBigNumberShorthand({
+                      amount: tokenAmount,
+                      tokenDecimals: tokenMetadata?.decimals,
+                    })
+                  )}
                 </div>
                 {isClickable && (
                   <div className={styles.checkbox}>
@@ -176,7 +171,6 @@ const BalanceCard = ({
   totalOwnership: number
 }) => {
   const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
-  const tokenWhitelist = useAppSelector(selectTokenWhitelist)
   const { getShowZeroBalance, setShowZeroBalance } = useSplitsShowZeroBalance()
   const showZeroBalance = getShowZeroBalance(splitAddress, chainId)
 
@@ -210,8 +204,8 @@ const BalanceCard = ({
           tokenMetadata.address,
           chainId,
           tokenMetadata,
-          tokenWhitelist,
-          !showZeroBalance,
+          // Without prices every value is 0, so only hide by value with prices
+          SHOW_USD_VALUES && !showZeroBalance,
           amountUSD,
         )
         if (shouldDisplay) {
@@ -279,9 +273,6 @@ const BalanceCard = ({
                 isDisabled={depositDisabled}
                 onClick={() => {
                   if (!depositDisabled) {
-                    sendTrackingData('openDepositFundsModal', {
-                      address: splitAddress,
-                    })
                     setIsDepositFundsModalOpen(true)
                   }
                 }}
@@ -292,19 +283,21 @@ const BalanceCard = ({
           )}
         </div>
       )}
-      <h1
-        className={styles['balance']}
-        style={{
-          transform: `scale(${scaleDownLargeNumber(totalBalanceUSD)})`,
-        }}
-      >
-        {pricesLoading ? (
-          <div className="mx-auto h-10 w-32 animate-pulse rounded bg-black/5 dark:bg-white/5" />
-        ) : (
-          <LargeCurrencySmallCents amount={totalBalanceUSD} align="center" />
-        )}
-      </h1>
-      {!isEarnings && (
+      {SHOW_USD_VALUES && (
+        <h1
+          className={styles['balance']}
+          style={{
+            transform: `scale(${scaleDownLargeNumber(totalBalanceUSD)})`,
+          }}
+        >
+          {pricesLoading ? (
+            <div className="mx-auto h-10 w-32 animate-pulse rounded bg-black/5 dark:bg-white/5" />
+          ) : (
+            <LargeCurrencySmallCents amount={totalBalanceUSD} align="center" />
+          )}
+        </h1>
+      )}
+      {!isEarnings && SHOW_USD_VALUES && (
         <div className="my-2 flex items-center justify-end space-x-2 text-sm text-gray-500">
           <div>Show $0.00 balances</div>
           <SplitsToggle
@@ -330,11 +323,6 @@ const BalanceCard = ({
           )
         }}
       />
-      {!isEarnings && (
-        <div className={cn('mb-4', styles['update-whitelist'])}>
-          <UpdateWhitelistLink />
-        </div>
-      )}
       <div className="flex flex-col gap-4">
         {!!distributorFee && (
           <Message className="text-xs">
@@ -353,7 +341,6 @@ const BalanceCard = ({
         {!isEarnings && (
           <TransactionButton
             fullWidth
-            eventProperties={{ location: 'splitDistribute' }}
             chainId={chainId}
             isDisabled={!selectedTokens.length || cannotDistributePausedSplit}
             disabledReason={

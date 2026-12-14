@@ -3,6 +3,7 @@ import { requestPolicyExchange } from '@urql/exchange-request-policy'
 import { DocumentNode } from 'graphql'
 import { compact, isNil } from 'lodash'
 
+import { GRAPHQL_URL } from '~/config'
 import { SupportedChainId } from '~/constants/chains'
 import { MAX_RELATED_ACCOUNTS } from '~/constants/splits'
 import { ACCOUNT_EVENT_FRAGMENT, formatAccountEvents } from '~/subgraph/events'
@@ -60,16 +61,13 @@ import {
   GqlWaterfallModule,
 } from '~/types/gqlTypes'
 import { getAddress } from '~/utils/addresses'
-import { CLIENT_ORIGIN } from '~/utils/requests'
 
-// Specify application/json Accept header so that we get automatic compression from cloudfront.
-// Otherwise it may do an application/graphql type which cloudfront will not compress. Origin is
-// required server-side by the public-GraphQL CORS middleware when running on Vercel (no browser
-// Origin is available). These defaults must be re-applied in any per-request fetchOptions override
-// because urql's Client merges fetchOptions by shallow spread, which would drop them entirely.
+// Ask for application/json so a compressing proxy in front of the server can
+// compress responses. These defaults must be re-applied in any per-request
+// fetchOptions override because urql's Client merges fetchOptions by shallow
+// spread, which would drop them entirely.
 const DEFAULT_GQL_HEADERS = {
   Accept: 'application/json',
-  Origin: CLIENT_ORIGIN,
 } as const
 
 // 5s TTL pairs with the 8s retry interval in fetchAccountsById / fetchAccountEventsById:
@@ -78,10 +76,10 @@ const DEFAULT_GQL_HEADERS = {
 const GQL_CACHE_TTL_MS = 5_000
 
 const splitsGraphqlClient = createClient({
-  url: `${process.env.SERVER_ORIGIN}/api/public/graphql`,
+  url: GRAPHQL_URL,
   requestPolicy: 'cache-first',
   // urql v6 defaults to GET for short queries, which Apollo's default CSRF
-  // prevention rejects on /api/public/graphql. Force POST to restore v4 behavior.
+  // prevention rejects. Force POST to restore v4 behavior.
   preferGetMethod: false,
   exchanges: [
     requestPolicyExchange({ ttl: GQL_CACHE_TTL_MS }),

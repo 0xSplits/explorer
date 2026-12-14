@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react'
 
 import { Dictionary, sortBy } from 'lodash'
 
-import ConfirmationModal from '~/components/ConfirmationModal'
 import List from '~/components/List'
 import { ChildSegment } from '~/components/Segment'
 import { SelectableListItem } from '~/components/SelectableList'
@@ -11,106 +10,71 @@ import {
   AccountDialogContent,
   AccountDialogState,
   AccountListItem,
-  AddAccountDialogContent,
 } from '~/components/auth/AccountDialog'
 import WithdrawBalancesDialog from '~/components/auth/WithdrawBalancesDialog'
 import { MIN_TOKEN_BALANCE } from '~/constants/splits'
-import { useAuth } from '~/context/authContext'
 import { useAppSelector } from '~/hooks/redux'
 import { useDisplayName, useDisplayNames } from '~/hooks/useENS'
 import useParseTokens from '~/hooks/useParseTokens'
-import { useRemoveAccounts } from '~/hooks/useRequests'
-import { useUpstreamBalances, useWatchedAddresses } from '~/hooks/utils'
-import { selectAuthUser } from '~/store/authSlice'
+import { useUpstreamBalances } from '~/hooks/utils'
 import { selectWeb3ConnectedAddress } from '~/store/splitsSlice'
 import {
   BalanceType,
   DistributeDirection,
-  IAccount,
   IAccountType,
-  IAddress,
   IUser,
   UserBalance,
 } from '~/types'
 import { checkForBalance } from '~/utils/account'
-import { displayCurrency, displayPercentage } from '~/utils/display'
+import { displayPercentage } from '~/utils/display'
+import { displayUsd } from '~/utils/pricing'
 import { cn } from '~/utils/tailwind-utils'
 import { getUpstreamAccounts } from '~/utils/users'
 
-const WatchedAccountsList = (): JSX.Element => {
+// Lists the connected wallet. The hosted Explorer also listed wallets a
+// signed-in user chose to watch; that needed the Splits backend.
+const ConnectedWalletList = (): JSX.Element => {
   const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
-  const { setLoginModalState } = useAuth()
-  const authUser = useAppSelector(selectAuthUser)
 
-  const wallets = useWatchedAddresses({
-    includeConnectedWallet: true,
-  })
-
-  const [selectedWallet, setSelectedWallet] = useState<IAddress>()
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [dialogState, setDialogState] = useState<AccountDialogState>()
-  const [newWalletOpen, setNewWalletOpen] = useState<boolean>(false)
 
   return (
     <List
-      emptyListText="No wallets"
-      items={[
-        ...wallets.map((wallet) => {
-          return {
-            id: wallet,
-            content: (
-              <AccountListItem
-                isConnected={wallet === connectedAddress}
-                address={wallet}
-              />
-            ),
-            image: (
-              <SplitsAvatar
-                size={20}
-                address={wallet}
-                className="flex-shrink-0"
-              />
-            ),
-            onClick: () => setSelectedWallet(wallet),
-            dialog: {
-              content: (
-                <AccountDialogContent
-                  state={dialogState}
-                  setState={setDialogState}
-                  address={wallet}
-                  closeDialog={() => setSelectedWallet(undefined)}
-                />
-              ),
-              open: selectedWallet === wallet,
-              onOpenChange: (open: boolean) => {
-                setSelectedWallet(open ? wallet : undefined)
-                setDialogState(undefined)
-              },
-            },
-          }
-        }),
-        {
-          content: 'Add wallet',
-          dialog: authUser
-            ? {
+      emptyListText="No wallet connected"
+      items={
+        connectedAddress
+          ? [
+              {
                 content: (
-                  <AddAccountDialogContent
-                    onClose={() => setNewWalletOpen(false)}
+                  <AccountListItem isConnected address={connectedAddress} />
+                ),
+                image: (
+                  <SplitsAvatar
+                    size={20}
+                    address={connectedAddress}
+                    className="flex-shrink-0"
                   />
                 ),
-                open: newWalletOpen,
-                onOpenChange: setNewWalletOpen,
-              }
-            : undefined,
-          onClick: () => {
-            if (authUser) {
-              setNewWalletOpen(true)
-            } else {
-              setLoginModalState(true)
-            }
-          },
-          isCTA: true,
-        },
-      ]}
+                onClick: () => setIsDialogOpen(true),
+                dialog: {
+                  content: (
+                    <AccountDialogContent
+                      state={dialogState}
+                      setState={setDialogState}
+                      address={connectedAddress}
+                    />
+                  ),
+                  open: isDialogOpen,
+                  onOpenChange: (open: boolean) => {
+                    setIsDialogOpen(open)
+                    setDialogState(undefined)
+                  },
+                },
+              },
+            ]
+          : []
+      }
     />
   )
 }
@@ -120,9 +84,7 @@ const WatchedAccounts = ({
 }: {
   isLoading: boolean
 }): JSX.Element => {
-  const watchedAddresses = useWatchedAddresses({
-    includeConnectedWallet: true,
-  })
+  const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
 
   return (
     <div
@@ -130,19 +92,8 @@ const WatchedAccounts = ({
         'flex flex-col space-y-4 rounded-xl border border-gray-100 bg-white p-6 shadow-md shadow-gray-400/5 md:sticky md:top-8 dark:border-gray-900 dark:bg-black',
       )}
     >
-      {watchedAddresses.length > 0 ? (
-        <WithdrawBalancesDialog isLoading={isLoading} />
-      ) : (
-        <>
-          <div className="font-medium">Track your wallets</div>
-          <div className="text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-            Adding external wallets to your dashboard lets you see all their
-            balances and activity on the protocol across all the networks you
-            use.
-          </div>
-        </>
-      )}
-      <WatchedAccountsList />
+      {connectedAddress && <WithdrawBalancesDialog isLoading={isLoading} />}
+      <ConnectedWalletList />
     </div>
   )
 }
@@ -284,7 +235,7 @@ export const WithdrawBalancesAccount = ({
     <ChildSegment
       title={title ?? displayName}
       tooltip={tooltip}
-      count={displayCurrency(totalBalances)}
+      count={displayUsd(totalBalances)}
       titleButton={titleButton}
       body={
         <div className={className}>
@@ -387,35 +338,6 @@ export const WithdrawBalancesAccount = ({
           )}
         </div>
       }
-    />
-  )
-}
-
-export const RemoveAccountModal = ({
-  account,
-  onClose,
-}: {
-  account: IAccount
-  onClose: () => void
-}) => {
-  const { removeAccounts } = useRemoveAccounts()
-  return (
-    <ConfirmationModal
-      onCancel={onClose}
-      onConfirm={async () => {
-        await removeAccounts(account.address)
-        onClose()
-      }}
-      type="danger"
-      title={`Remove ${useDisplayName(
-        account.address,
-        account.chainId,
-      )} from your dashboard`}
-      text={`Removing this wallet means it will no longer count towards your total
-          earnings and current balance, and any contracts it's part of will
-          no longer show up on your dashboard.`}
-      confirmButtonText={'Remove'}
-      location={'removeAccountModal'}
     />
   )
 }

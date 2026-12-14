@@ -1,14 +1,5 @@
 import CryptoJS from 'crypto-js'
-import {
-  chunk,
-  compact,
-  debounce,
-  Dictionary,
-  groupBy,
-  mapKeys,
-  mapValues,
-  uniq,
-} from 'lodash'
+import { chunk, debounce, Dictionary, groupBy, mapValues, uniq } from 'lodash'
 import { usePromise } from 'react-use'
 import { PublicClient } from 'viem'
 
@@ -24,15 +15,10 @@ import SPLITS_ADDITIONAL_TOKENS from '~/constants/tokenList/SPLITS_ADDITIONAL_TO
 import UNISWAP_TOKENS from '~/constants/tokenList/UNISWAP_DEFAULT_TOKEN_LIST.json'
 import { CUSTOM_COLORS, CUSTOM_SYMBOL_OVERRIDES } from '~/constants/tokens'
 import { ITokenMetadata, tokensActions } from '~/store/tokensSlice'
-import { BackendToken, BackendTokenDict, IAddress, Multichain } from '~/types'
+import { IAddress } from '~/types'
 import { fetchTokenData } from '~/utils/account'
 import { getAddress } from '~/utils/addresses'
 import { getReadErc20Contract } from '~/utils/erc20'
-import {
-  getReadPublicClient,
-  isAlchemyPublicClient,
-  retryExponentialBackoff,
-} from '~/utils/requests'
 
 import type { AppDispatch } from '~/store/store'
 
@@ -60,17 +46,9 @@ SPLITS_ADDITIONAL_TOKENS.tokens.map((tokenData) => {
   }
 })
 
-export const getTokenList: (arg0: number, arg1: BackendToken[]) => string[] = (
-  chainId,
-  tokenWhitelist,
-) => {
+export const getTokenList = (chainId: number): string[] => {
   const defaultTokens = Object.keys(TOKENS_MAP[chainId] ?? {})
-  const whitelistedTokens = tokenWhitelist
-    .filter((token) => token.chainId === chainId)
-    .map((token) => token.address)
-
-  const allTokens = [...defaultTokens, ...whitelistedTokens]
-  return uniq(allTokens.map((token) => getAddress(token)))
+  return uniq(defaultTokens.map((token) => getAddress(token)))
 }
 
 type TokenData = { symbol: string; decimals: number }
@@ -177,28 +155,6 @@ const dividePendingCallsIntoChunks = (
   })
 }
 
-const buildFetchPricesURL = (pendingCalls: MultichainPendingCalls): string => {
-  const query = compact(
-    Object.entries(pendingCalls).map(([chainId, chainPendingCalls]) => {
-      const chainPendingCallKeys = Object.keys(chainPendingCalls)
-
-      if (chainPendingCallKeys.length === 0) {
-        return undefined
-      }
-
-      const tokenString = chainPendingCallKeys
-        .map((token) => getAddress(token))
-        .join(',')
-      return [chainId, tokenString].join(':')
-    }),
-  ).join('::')
-
-  const url = new URL(process.env.SERVER_ORIGIN!)
-  url.pathname = '/api/public/pricing'
-  url.searchParams.append('query', query)
-  return url.toString()
-}
-
 type TokenPrice = {
   token: string
   price: number
@@ -206,69 +162,27 @@ type TokenPrice = {
   decimals?: number
 }
 
-// Prices keyed by checksummed address. The server returns 0 for tokens it
-// cannot price and echoes addresses in mixed case.
-export const fetchTokenPrices = async (
-  chainId: SupportedChainId,
-  tokens: IAddress[],
-): Promise<Dictionary<number>> => {
-  const pricesPerChunk = await Promise.all(
-    chunk(tokens, PRICES_REQUEST_LENGTH).map(async (tokenChunk) => {
-      const pendingCalls = Object.fromEntries(
-        tokenChunk.map((token) => [token, true]),
-      )
-      const response = await retryExponentialBackoff(
-        fetch,
-        [buildFetchPricesURL({ [chainId]: pendingCalls })],
-        3,
-      )
-      const { prices }: TokenPricesResponse = await response.json()
-      return mapKeys(prices[chainId] ?? {}, (_price, address) =>
-        getAddress(address),
-      )
-    }),
-  )
-  return Object.assign({}, ...pricesPerChunk)
-}
-
+// No price feed ships with the self-hosted Explorer, so every token resolves
+// to a price of 0. Symbol and decimals still come from the chain. To show USD
+// values, look up real prices here and turn on SHOW_USD_VALUES in
+// utils/pricing.ts.
 const fetchPrices = async (
   mounted: ReturnType<typeof usePromise>,
   pendingCalls: MultichainPendingCalls,
 ): Promise<Dictionary<TokenPrice[]>> => {
-  const pricingURL = buildFetchPricesURL(pendingCalls)
-
-  const tokenPriceResponse = await mounted(
-    retryExponentialBackoff(fetch, [pricingURL], 3),
-  )
-  if (!tokenPriceResponse.ok) {
-    // eslint-disable-next-line no-console
-    console.error(
-      `Invalid coingecko response: ${tokenPriceResponse.status} - ${tokenPriceResponse.statusText}`,
-    )
-  }
-
-  const tokenPricesJSON: TokenPricesResponse = await tokenPriceResponse.json()
-
   const tokenDataPerChain = await Promise.all(
-    Object.entries(tokenPricesJSON.prices).map(
+    Object.entries(pendingCalls).map(
       async ([chainIdAsString, tokensObject]) => {
         const chainId = parseInt(chainIdAsString)
         const tokens = Object.keys(tokensObject) as IAddress[]
-        const tokenData = await fetchTokenData(tokens, chainId)
+        const tokenData = await mounted(fetchTokenData(tokens, chainId))
 
-        const tokenPrices = tokens.reduce<TokenPrice[]>((acc, token) => {
-          const tokenPrice = tokenPricesJSON.prices?.[chainId][token]
-          // Include here even if the price is 0. Will get filtered out by
-          // shouldDisplayTokenInBalances if it looks like spam
-          if (tokenPrice !== undefined)
-            acc.push({
-              token,
-              price: tokenPrice,
-              symbol: tokenData[token]?.symbol,
-              decimals: tokenData[token]?.decimals,
-            })
-          return acc
-        }, [])
+        const tokenPrices = tokens.map((token) => ({
+          token,
+          price: 0,
+          symbol: tokenData[token]?.symbol,
+          decimals: tokenData[token]?.decimals,
+        }))
 
         return { chainId, tokenPrices }
       },
@@ -314,11 +228,6 @@ const getTokenContractData = async (
   } catch {}
 }
 
-export const usingTokenWhitelist = (chainId: SupportedChainId): boolean => {
-  const rpcPublicClient = getReadPublicClient(chainId)
-  return !isAlchemyPublicClient(rpcPublicClient)
-}
-
 export const getPopularTokens = (
   chainId?: SupportedChainId,
 ): { address: IAddress; chainId: SupportedChainId }[] => {
@@ -338,23 +247,15 @@ export const getPopularTokens = (
         .flat()
 }
 
-type TokenPricesResponse = {
-  prices: Record<string, Record<string, number>>
-}
-
 const INVALID_TOKEN_SYMBOL_CHARACTERS = ['.', ':', '/']
 
 export const shouldDisplayTokenInBalances = (
   token: string,
   chainId: SupportedChainId,
   tokenMetadata: ITokenMetadata | undefined,
-  tokenWhitelist: Multichain<BackendTokenDict>,
   hideZeroValue: boolean = false,
   value?: number,
 ): boolean => {
-  // Anything whitelisted always gets displayed
-  if (isWhitelistedToken(token, chainId, tokenWhitelist)) return true
-
   if (!tokenMetadata || !tokenMetadata.symbol) return false
   if (!tokenMetadata.price) {
     if (tokenMetadata.price === undefined) return false // Still loading
@@ -372,14 +273,6 @@ export const shouldDisplayTokenInBalances = (
   }
 
   return true
-}
-
-export const isWhitelistedToken = (
-  token: string,
-  chainId: SupportedChainId,
-  tokenWhitelist: Multichain<BackendTokenDict>,
-): boolean => {
-  return tokenWhitelist[chainId]?.[getAddress(token)] ? true : false
 }
 
 export const unwrapToken = (token: IAddress): IAddress => {

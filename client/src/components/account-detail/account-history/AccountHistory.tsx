@@ -60,9 +60,7 @@ import {
 import Button from '~/components/ui/button'
 import { useAppSelector } from '~/hooks/redux'
 import useParseTokens from '~/hooks/useParseTokens'
-import { useWatchAccounts } from '~/hooks/useRequests'
 import { useTokenMetadata } from '~/hooks/useTokens'
-import { selectSubscribedAccountId } from '~/store/authSlice'
 import {
   selectAccountEvents,
   selectWeb3PublicClient,
@@ -86,18 +84,13 @@ import {
   IWarehouseWithdrawEvent,
 } from '~/types'
 import { CSV_HEADERS, getCsvFormattedHistory } from '~/utils/account'
-import { displayBigNumber, displayCurrency } from '~/utils/display'
+import { displayBigNumber } from '~/utils/display'
 import { getPercentFromBigNumbers } from '~/utils/numbers'
-import { sendTrackingData } from '~/utils/tracking'
+import { displayUsd, displayUsdSuffix } from '~/utils/pricing'
 const AccountHistory = ({ account }: { account: IAccount }): JSX.Element => {
   const { address, chainId } = account
   const publicClient = useAppSelector(selectWeb3PublicClient)
   const [csvData, setCsvData] = useState<IAccountEventCsv[]>([])
-  const subscribeToAccountsRequest = useWatchAccounts(address)
-
-  const subscribedAccountId = useAppSelector((state) =>
-    selectSubscribedAccountId(state, address, chainId),
-  )
   const accountEvents = useAppSelector((state) =>
     selectAccountEvents(state, address, chainId),
   )
@@ -126,12 +119,6 @@ const AccountHistory = ({ account }: { account: IAccount }): JSX.Element => {
                 data={csvData}
                 headers={CSV_HEADERS}
                 filename={`0xSplits--export--${address}--network_${chainId}--${new Date().toISOString()}.csv`}
-                onClick={() => {
-                  sendTrackingData('downloadActivityFeed', {
-                    address,
-                    feedLength: accountEvents.length,
-                  })
-                }}
                 target={'_blank'}
               >
                 <Button size={'xs'} variant={'secondary'}>
@@ -141,13 +128,6 @@ const AccountHistory = ({ account }: { account: IAccount }): JSX.Element => {
             ) : (
               <></>
             )}
-            <Button
-              size={'xs'}
-              variant={'secondary'}
-              onClick={() => subscribeToAccountsRequest(chainId)}
-            >
-              {subscribedAccountId ? 'Unsubscribe' : 'Subscribe'}
-            </Button>
           </div>
         ) : undefined}
       </div>
@@ -316,7 +296,7 @@ const HistoryEventWithdrawal = ({
     <HistoryRowItem
       icon={<ArrowDownTrayIcon />}
       color={`text-green-500`}
-      text={`Withdrew ${displayCurrency(currencyAmount)}`}
+      text={`Withdrew ${displayUsd(currencyAmount)}`.trim()}
       transactionId={event.transaction}
       timestamp={event.timestamp}
       subrows={
@@ -356,7 +336,7 @@ const HistoryEventWarehouseWithdraw = ({
     <HistoryRowItem
       icon={<ArrowDownTrayIcon />}
       color={`text-green-500`}
-      text={`Withdrew ${displayCurrency(currencyAmount)}`}
+      text={`Withdrew ${displayUsd(currencyAmount)}`.trim()}
       transactionId={event.transaction}
       timestamp={event.timestamp}
       subrows={
@@ -443,9 +423,9 @@ const HistoryEventReceiveDistribution = ({
       text={`Earned ${displayBigNumber({
         amount: event.amount,
         tokenDecimals: tokenMetadata?.decimals,
-      })} ${tokenMetadata?.symbol} (${displayCurrency(
+      })} ${tokenMetadata?.symbol}${displayUsdSuffix(
         parseTokenToCurrency(event.token, event.amount, event.chainId),
-      )})`}
+      )}`}
       transactionId={event.transaction}
       timestamp={event.timestamp}
       subrows={
