@@ -4,7 +4,7 @@
 // the dev server, so restart after changing one.
 
 export const GRAPHQL_URL =
-  process.env.NEXT_PUBLIC_GRAPHQL_URL || 'http://localhost:4000/graphql'
+  process.env.NEXT_PUBLIC_GRAPHQL_URL || 'http://localhost:8080/graphql'
 
 // The Splits SDK reads contract metadata from the same GraphQL server for some
 // transactions, such as distributions. The SDK sends apiKey as a bearer token;

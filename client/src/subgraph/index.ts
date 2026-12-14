@@ -20,6 +20,7 @@ import {
   formatGqlSplit,
   SPLIT_FIELDS_FRAGMENT,
 } from '~/subgraph/split'
+import { setGraphqlUnreachable } from '~/subgraph/status'
 import {
   formatGqlOracle,
   formatGqlSwapper,
@@ -302,6 +303,10 @@ const makeGqlRequest: <ResponseType>(
   const response = await splitsGraphqlClient
     .query(query, variables, context)
     .toPromise()
+
+  // A network error means the server could not be reached at all, as
+  // opposed to a GraphQL error in the response.
+  setGraphqlUnreachable(!!response.error?.networkError)
 
   if (response.error) {
     throw response.error

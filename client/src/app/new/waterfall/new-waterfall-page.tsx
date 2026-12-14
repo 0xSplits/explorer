@@ -95,7 +95,7 @@ export default function NewWaterfall(): JSX.Element {
               The Residual tranche receives all excess funds and non-target
               tokens.{' '}
               <SplitsLink
-                path={'https://splits.org/protocol/docs/core/waterfall'}
+                path={'https://github.com/0xSplits/protocol'}
                 underline
                 newTab
               >
@@ -272,7 +272,7 @@ const CreateWaterfallForm = (): JSX.Element => {
         <Group>
           <InputRow
             label="Target token"
-            link="https://splits.org/protocol/docs/core/waterfall"
+            link="https://github.com/0xSplits/protocol"
             tooltip="All other tokens will be sent to the residual tranche"
             input={
               <TokenInput

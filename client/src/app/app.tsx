@@ -2,7 +2,7 @@
 
 import '@rainbow-me/rainbowkit/styles.css'
 
-import React, { ReactNode, Suspense } from 'react'
+import React, { ReactNode, Suspense, useEffect, useState } from 'react'
 
 import { SplitsProvider as SdkProvider } from '@0xsplits/splits-sdk-react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -10,15 +10,21 @@ import dynamic from 'next/dynamic'
 import { Provider } from 'react-redux'
 import { Toaster } from 'sonner'
 
+import EmptyState from '~/components/EmptyState'
 import GlobalModal from '~/components/GlobalModal'
 import Layout from '~/components/Layout'
 import LoadingIndicator from '~/components/LoadingIndicator'
 import LoadingSpinner from '~/components/LoadingSpinner'
+import { GRAPHQL_URL } from '~/config'
 import AuthProvider from '~/context/authContext'
 import SplitsProvider from '~/context/splitsContext'
 import { useAppSelector } from '~/hooks/redux'
 import { selectWeb3Chain } from '~/store/splitsSlice'
 import { store } from '~/store/store'
+import {
+  getGraphqlUnreachable,
+  subscribeGraphqlUnreachable,
+} from '~/subgraph/status'
 
 // Dynamic imports with ssr: false to prevent indexedDB errors during build
 // WalletConnect and other Web3 dependencies use indexedDB which is not available on the server
@@ -87,14 +93,37 @@ export default function App({
   )
 }
 
+const useGraphqlUnreachable = (): boolean => {
+  const [isUnreachable, setIsUnreachable] = useState(getGraphqlUnreachable)
+  useEffect(
+    () =>
+      subscribeGraphqlUnreachable(() =>
+        setIsUnreachable(getGraphqlUnreachable()),
+      ),
+    [],
+  )
+  return isUnreachable
+}
+
 const AppContainer = ({ children }: { children: ReactNode }): JSX.Element => {
   const chain = useAppSelector(selectWeb3Chain)
+  const isGraphqlUnreachable = useGraphqlUnreachable()
 
   return (
     <Layout>
       <Suspense fallback={<LoadingIndicator />}>
         <GlobalModal />
-        {chain ? children : <LoadingIndicator />}
+        {isGraphqlUnreachable ? (
+          <EmptyState
+            title={`Can't reach the GraphQL server at ${GRAPHQL_URL}`}
+          >
+            Is it running? Start it, then refresh this page.
+          </EmptyState>
+        ) : chain ? (
+          children
+        ) : (
+          <LoadingIndicator />
+        )}
       </Suspense>
     </Layout>
   )

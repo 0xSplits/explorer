@@ -85,9 +85,7 @@ export default function NewSplit(): JSX.Element {
               {isLiquidSplit ? 'NFT' : 'ownership'} shares. Recipients can be
               any valid address, including other Splits contracts.{' '}
               <Link
-                path={`https://splits.org/protocol/docs/${
-                  isLiquidSplit ? `templates/liquid` : `core/split`
-                }`}
+                path={'https://github.com/0xSplits/protocol'}
                 underline
                 newTab
               >
@@ -138,7 +136,7 @@ const CreateSplitV2Form = () => {
     defaultValues: {
       ...FORM_DEFAULT_VALUES,
       distributionFee: defaultDistributionFee,
-      sponsorshipPercentage: 1,
+      sponsorshipPercentage: 0,
     },
   })
 
@@ -428,7 +426,7 @@ const CreateSplitForm = () => {
     defaultValues: {
       ...FORM_DEFAULT_VALUES,
       distributionFee: defaultDistributionFee,
-      sponsorshipPercentage: 1,
+      sponsorshipPercentage: 0,
     },
   })
 
@@ -741,7 +739,7 @@ const SponsorSelector = ({
   control: Control<SplitForm>
   setValue: UseFormSetValue<SplitForm>
 }): JSX.Element => {
-  const DEFAULT_SPONSORSHIP = 1
+  const DEFAULT_SPONSORSHIP = 0
 
   return (
     <NumberSelectInput

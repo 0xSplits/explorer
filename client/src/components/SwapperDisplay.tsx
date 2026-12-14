@@ -64,7 +64,7 @@ export const OracleRowDisplay = ({
             </Link>
             <InformationLinkTooltip
               tooltipContent={'Oracle docs'}
-              linkHref="https://splits.org/protocol/docs/core/oracle"
+              linkHref="https://github.com/0xSplits/protocol"
               iconSize="3.5"
             />
           </div>
@@ -156,7 +156,7 @@ export const OracleSelector = <FormType extends FieldValues>({
     <InputRow
       label="Oracle"
       tooltip="This contract provides token prices for the Swapper"
-      link="https://splits.org/protocol/docs/core/oracle"
+      link="https://github.com/0xSplits/protocol"
       input={
         <AddressSelectInput
           control={control}

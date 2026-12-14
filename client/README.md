@@ -7,7 +7,7 @@ chains through your RPC endpoints and your wallet.
 ## Run it
 
 Start the GraphQL server first (see its README). This app looks for it at
-`http://localhost:4000/graphql`; if yours runs elsewhere, set
+`http://localhost:8080/graphql`; if yours runs elsewhere, set
 `NEXT_PUBLIC_GRAPHQL_URL` (see below).
 
 From the repository root, with Node 22 and pnpm 10:
@@ -30,7 +30,7 @@ after changing one: Next.js reads them at startup.
 
 | Variable | Default | |
 |---|---|---|
-| `NEXT_PUBLIC_GRAPHQL_URL` | `http://localhost:4000/graphql` | The GraphQL server |
+| `NEXT_PUBLIC_GRAPHQL_URL` | `http://localhost:8080/graphql` | The GraphQL server |
 | `NEXT_PUBLIC_ALCHEMY_API_KEY` | none | Alchemy serves Ethereum, Sepolia, Polygon, Optimism, Arbitrum, Base and Base Sepolia, and finds every token an account holds |
 | `NEXT_PUBLIC_RPC_URL_<chainId>` | none | An RPC URL for one chain, for example `NEXT_PUBLIC_RPC_URL_1`. Takes precedence over Alchemy. |
 | `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | none | Enables WalletConnect wallets. Without it you can still use a browser wallet, Coinbase Wallet or Safe. |
