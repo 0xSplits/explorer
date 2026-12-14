@@ -6,8 +6,9 @@ chains through your RPC endpoints and your wallet.
 
 ## Run it
 
-Start the GraphQL server first (see its README). It listens on
-`http://localhost:4000/graphql` by default, which is where this app looks.
+Start the GraphQL server first (see its README). This app looks for it at
+`http://localhost:4000/graphql`; if yours runs elsewhere, set
+`NEXT_PUBLIC_GRAPHQL_URL` (see below).
 
 From the repository root, with Node 22 and pnpm 10:
 
