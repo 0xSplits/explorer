@@ -7,14 +7,15 @@ export const GRAPHQL_URL =
   process.env.NEXT_PUBLIC_GRAPHQL_URL || 'http://localhost:8080/graphql'
 
 // The Splits SDK reads contract metadata from the same GraphQL server for some
-// transactions, such as distributions. The SDK sends apiKey as a bearer token;
-// the self-hosted server does not check it, so it is left empty.
+// transactions, such as v1 and liquid split distributions. The SDK ignores
+// this config when apiKey is empty, so it needs a value. The self-hosted
+// server doesn't check it.
 export const SPLITS_SDK_API_CONFIG = {
-  apiKey: '',
+  apiKey: 'local',
   serverURL: GRAPHQL_URL,
 }
 
-// Where this app runs. Used for link previews and wallet metadata.
+// Where this app runs. Used for wallet metadata.
 export const SITE_URL = 'http://localhost:3000'
 
 // Without it, chains with no NEXT_PUBLIC_RPC_URL_<chainId> use the public RPC
