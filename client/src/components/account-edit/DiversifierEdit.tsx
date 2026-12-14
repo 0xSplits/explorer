@@ -21,10 +21,10 @@ import {
   PASS_THROUGH_TOKEN_ADDRESS,
 } from '~/components/SwapperDisplay'
 import Tooltip from '~/components/Tooltip'
-import TransactionButton from '~/components/auth/TransactionButton'
 import AddressInput from '~/components/inputs/AddressInput'
 import InputRow from '~/components/inputs/InputRow'
 import NumberInput from '~/components/inputs/NumberInput'
+import TransactionButton from '~/components/wallet/TransactionButton'
 import { ADDRESS_ZERO } from '~/constants/addresses'
 import {
   MAX_SPLIT_OWNERSHIP,

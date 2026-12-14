@@ -21,12 +21,7 @@ import {
   SPLIT_FIELDS_FRAGMENT,
 } from '~/subgraph/split'
 import { setGraphqlUnreachable } from '~/subgraph/status'
-import {
-  formatGqlOracle,
-  formatGqlSwapper,
-  ORACLE_FIELDS_FRAGMENT,
-  SWAPPER_FIELDS_FRAGMENT,
-} from '~/subgraph/swapper'
+import { formatGqlSwapper, SWAPPER_FIELDS_FRAGMENT } from '~/subgraph/swapper'
 import { USER_FIELDS_FRAGMENT, formatGqlUser } from '~/subgraph/user'
 import {
   formatGqlVestingModule,
@@ -42,7 +37,6 @@ import {
   IAccountType,
   IAddress,
   ILiquidSplit,
-  IOracle,
   IPassThroughWallet,
   ISplit,
   ISubgraphAccount,
@@ -54,7 +48,6 @@ import {
   GqlAccount,
   GqlAccountEvent,
   GqlLiquidSplit,
-  GqlOracle,
   GqlPassThroughWallet,
   GqlSplit,
   GqlSwapper,
@@ -266,16 +259,6 @@ const VESTING_MODULE_LOOKUP_QUERY = gql`
       id
     }
   }
-`
-
-const ORACLE_LOOKUP_QUERY = gql`
-  query loadOracle($oracleId: ID!, $chainId: String!) {
-    oracle(id: $oracleId, chainId: $chainId) {
-      ...OracleFieldsFragment
-    }
-  }
-
-  ${ORACLE_FIELDS_FRAGMENT}
 `
 
 const makeGqlRequest: <ResponseType>(
@@ -797,20 +780,4 @@ export const vestingModuleLookup: (
   if (!result.vestingModules || result.vestingModules.length === 0) return
 
   return getAddress(result.vestingModules[0].id)
-}
-
-export const loadOracle: (
-  arg0: string,
-  arg1: SupportedChainId,
-) => Promise<IOracle | undefined> = async (oracleId, chainId) => {
-  const result = await makeGqlRequest<{
-    oracle: GqlOracle
-  }>(ORACLE_LOOKUP_QUERY, {
-    oracleId: oracleId.toLowerCase(),
-    chainId: chainId.toString(),
-  })
-
-  if (!result.oracle) return
-
-  return formatGqlOracle(result.oracle)
 }

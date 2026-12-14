@@ -65,7 +65,12 @@ const nextConfig = {
       },
       {
         source: '/splits/',
-        destination: '/accounts',
+        destination: '/',
+        permanent: false,
+      },
+      {
+        source: '/accounts/',
+        destination: '/',
         permanent: false,
       },
       {

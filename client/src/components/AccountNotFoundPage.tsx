@@ -23,14 +23,14 @@ const AccountNotFoundPage = ({
   const explorerLink = chain && getExplorerAddressLink(address, chain)
 
   const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
-  const isConnectedOrWatchedAddress =
+  const isConnectedAddress =
     address && connectedAddress && connectedAddress === address
 
   const displayName = useDisplayName(address, chain?.id)
 
   return (
     <div className={'w-full space-y-5'}>
-      {isConnectedOrWatchedAddress ? (
+      {isConnectedAddress ? (
         <EmptyState
           title={
             <div className="text-xl">

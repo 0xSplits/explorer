@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { zeroAddress } from 'viem'
 import { mainnet } from 'viem/chains'
 
-import SplitsLink from '~/components/Link'
 import Message from '~/components/Message'
 import Modal from '~/components/Modal'
 import RelatedAccountsTable from '~/components/RelatedAccountsTable'
@@ -139,31 +138,11 @@ const SplitDetailView = ({
       {showUSDTIncompatibilityWarning &&
         (isImmutable ? (
           <Message variant="danger" className="mb-4">
-            <>
-              USDT is incompatible with this Split. Learn more{' '}
-              <SplitsLink
-                path="https://splits.org/blog/dont-send-mainnet-usdt-to-immutable-v2-1-splits/"
-                className="underline"
-                newTab
-              >
-                here
-              </SplitsLink>
-              .
-            </>
+            <>USDT is incompatible with this Split.</>
           </Message>
         ) : (
           <Message variant="warning" className="mb-4">
-            <>
-              USDT is currently incompatible with this Split. Refer to{' '}
-              <SplitsLink
-                path="https://splits.org/help/withdrawing-usdt-from-a-v2-split/"
-                className="underline"
-                newTab
-              >
-                this guide
-              </SplitsLink>{' '}
-              for more information.
-            </>
+            <>USDT is currently incompatible with this Split.</>
           </Message>
         ))}
       <div className={styles['controller-controls']}>

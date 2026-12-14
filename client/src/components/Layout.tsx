@@ -3,20 +3,18 @@ import React, { useCallback, useState } from 'react'
 import {
   HomeIcon,
   MagnifyingGlassIcon,
-  MapIcon,
   PencilSquareIcon,
 } from '@heroicons/react/24/outline'
 import { usePathname } from 'next/navigation'
 
 import Link from '~/components/Link'
 import { SearchModal } from '~/components/Search'
-import AccountMenu from '~/components/auth/AccountMenu'
-import { ConnectWalletMobile } from '~/components/auth/ConnectWallet'
+import AccountMenu from '~/components/wallet/AccountMenu'
+import { ConnectWalletMobile } from '~/components/wallet/ConnectWallet'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
 import useKeyup from '~/hooks/useKeyup'
 import { selectIsModalOpen } from '~/store/pageSlice'
 import { selectTestnetMode, settingsActions } from '~/store/settingsSlice'
-import { selectWeb3ConnectedAddress } from '~/store/splitsSlice'
 import { isMobileDevice } from '~/utils/devices'
 import { cn } from '~/utils/tailwind-utils'
 
@@ -233,7 +231,6 @@ const NavigationMenu = ({
   isSearchModalOpen: boolean
 }) => {
   const pathname = usePathname()
-  const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
   const isMobile = isMobileDevice()
 
   return (
@@ -248,14 +245,12 @@ const NavigationMenu = ({
           />
         </div>
       )}
-      {connectedAddress && (
-        <MenuItem
-          path={'/'}
-          icon={<HomeIcon className="w-5" />}
-          title={'Dashboard'}
-          isActive={pathname === '/'}
-        />
-      )}
+      <MenuItem
+        path={'/'}
+        icon={<HomeIcon className="w-5" />}
+        title={'Home'}
+        isActive={pathname === '/'}
+      />
       {isMobile && (
         <MenuButtonItem
           onClick={() => setIsSearchModalOpen(true)}
@@ -268,12 +263,6 @@ const NavigationMenu = ({
         icon={<PencilSquareIcon className="w-5" />}
         title={'New contract'}
         isActive={pathname.startsWith('/new/')}
-      />
-      <MenuItem
-        path={'/accounts'}
-        icon={<MapIcon className="w-5" />}
-        title={'Explore'}
-        isActive={pathname === '/accounts/'}
       />
       {isMobile && <ConnectWalletMobile />}
     </>

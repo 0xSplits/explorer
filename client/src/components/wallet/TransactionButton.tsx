@@ -2,8 +2,8 @@ import * as React from 'react'
 
 import { toast } from 'sonner'
 
-import ConnectWallet from '~/components/auth/ConnectWallet'
 import Button, { ButtonProps } from '~/components/ui/button'
+import ConnectWallet from '~/components/wallet/ConnectWallet'
 import { CHAIN_INFO, SupportedChainId } from '~/constants/chains'
 import { useAppSelector } from '~/hooks/redux'
 import { useSwitchConnectedNetwork } from '~/hooks/utils'

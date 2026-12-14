@@ -38,9 +38,8 @@ sanitizeInjectedProviderAccounts()
 
 const config = getDefaultConfig({
   // Rainbow settings
-  appName: 'Protocol explorer',
-  appDescription:
-    'Create and manage Split, Waterfall, and Swapper contracts. Battle-tested, audited smart contracts for payment flows, widely available across the EVM.',
+  appName: 'Splits Explorer (local)',
+  appDescription: 'View and manage Splits contracts',
   appUrl: SITE_URL,
   appIcon: `${SITE_URL}/favicon.ico`,
   wallets: [
@@ -140,7 +139,7 @@ export const RainbowProvider = ({ children }: { children: JSX.Element }) => {
         darkMode: customDarkTheme,
       }}
       appInfo={{
-        appName: 'Protocol explorer',
+        appName: 'Splits Explorer (local)',
         disclaimer: RainbowDisclaimer,
       }}
     >

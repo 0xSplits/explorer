@@ -1,10 +1,10 @@
 import React from 'react'
 
 import { Dialog } from '~/components/ui/dialog'
-import { useAuth } from '~/context/authContext'
+import { useWallet } from '~/context/walletContext'
 
 const GlobalModal = (): JSX.Element => {
-  const { globalModalState, setGlobalModalState } = useAuth()
+  const { globalModalState, setGlobalModalState } = useWallet()
   const { isOpen, content } = globalModalState
 
   return (

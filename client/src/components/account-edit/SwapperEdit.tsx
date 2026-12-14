@@ -18,11 +18,11 @@ import {
   PairName,
   ScaleFactorSelector,
 } from '~/components/SwapperDisplay'
-import TransactionButton from '~/components/auth/TransactionButton'
 import AddressInput from '~/components/inputs/AddressInput'
 import InputRow from '~/components/inputs/InputRow'
 import TokenInput from '~/components/inputs/custom/TokenInput'
 import Button from '~/components/ui/button'
+import TransactionButton from '~/components/wallet/TransactionButton'
 import { PERCENTAGE_SCALE } from '~/constants/splits'
 import { useAppSelector } from '~/hooks/redux'
 import { useUpdateSwapper } from '~/hooks/useSwapperActions'

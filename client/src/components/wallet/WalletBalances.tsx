@@ -10,8 +10,8 @@ import {
   AccountDialogContent,
   AccountDialogState,
   AccountListItem,
-} from '~/components/auth/AccountDialog'
-import WithdrawBalancesDialog from '~/components/auth/WithdrawBalancesDialog'
+} from '~/components/wallet/AccountDialog'
+import WithdrawBalancesDialog from '~/components/wallet/WithdrawBalancesDialog'
 import { MIN_TOKEN_BALANCE } from '~/constants/splits'
 import { useAppSelector } from '~/hooks/redux'
 import { useDisplayName, useDisplayNames } from '~/hooks/useENS'
@@ -79,11 +79,7 @@ const ConnectedWalletList = (): JSX.Element => {
   )
 }
 
-const WatchedAccounts = ({
-  isLoading,
-}: {
-  isLoading: boolean
-}): JSX.Element => {
+const WalletBalances = ({ isLoading }: { isLoading: boolean }): JSX.Element => {
   const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
 
   return (
@@ -342,4 +338,4 @@ export const WithdrawBalancesAccount = ({
   )
 }
 
-export default WatchedAccounts
+export default WalletBalances

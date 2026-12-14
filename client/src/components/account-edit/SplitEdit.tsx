@@ -5,10 +5,10 @@ import { useForm, useFieldArray } from 'react-hook-form'
 import { toast } from 'sonner'
 import { isAddress } from 'viem'
 
-import TransactionButton from '~/components/auth/TransactionButton'
 import InputRow from '~/components/inputs/InputRow'
 import DistributorFeeSection from '~/components/split-editor/DistributorFeeSection'
 import SplitRecipientsSetter from '~/components/split-editor/SplitRecipientsSetter'
+import TransactionButton from '~/components/wallet/TransactionButton'
 import {
   DISTRIBUTOR_FEE_MAX_DECIMALS,
   MIN_DISTRIBUTOR_FEE,
@@ -207,7 +207,6 @@ export default function SplitEdit({
               control={control}
             />
           }
-          link="https://splits.org/help/automate-distributions/"
         />
         <div className={'pt-2'}>
           <TransactionButton

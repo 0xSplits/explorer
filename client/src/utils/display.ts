@@ -2,37 +2,7 @@ import { formatUnits } from 'viem'
 
 import { CHAIN_INFO, SupportedChain } from '~/constants/chains'
 import { LIQUID_SPLIT_NFT_COUNT, PERCENTAGE_SCALE } from '~/constants/splits'
-import { IAccountType, IAddress } from '~/types'
-
-export function displayAccountType(
-  type: IAccountType['type'],
-  parentEntityType?: string,
-) {
-  switch (type) {
-    case 'user':
-      return 'User account'
-    case 'split':
-    case 'splitV2':
-    case 'splitV2o1':
-    case 'splitV2o2':
-      return 'Split contract'
-    case 'waterfall':
-      return 'Waterfall contract'
-    case 'swapper':
-      return 'Swapper contract'
-    case 'liquidSplit':
-      return 'Liquid Split contract'
-    case 'passThroughWallet': {
-      if (parentEntityType === 'diversifier') {
-        return 'Diversifier contract'
-      } else {
-        return 'Pass through wallet'
-      }
-    }
-    case 'vesting':
-      return 'Vesting contract'
-  }
-}
+import { IAccountType } from '~/types'
 
 export function displaySearchResultType(type: IAccountType['type']) {
   switch (type) {
@@ -58,12 +28,6 @@ export function displaySearchResultType(type: IAccountType['type']) {
 export function displayVestingPeriod(vestingPeriod: number) {
   const vestingNumDays = Math.floor(vestingPeriod / (60 * 60 * 24))
   return `${vestingNumDays} day${vestingNumDays !== 1 ? 's' : ''}`
-}
-
-export function getHslColor(address: IAddress, jump: number) {
-  const hue = BigInt(address) % 360n
-  const jumpedAlpha = ((99 - jump) % 100) / 100.0
-  return 'hsla(' + hue + ', 88%, 56%, ' + jumpedAlpha + ')'
 }
 
 export function displayTokenAmount(

@@ -10,10 +10,10 @@ import Message from '~/components/Message'
 import SplitsToggle from '~/components/SplitsToggle'
 import TokenLogo from '~/components/TokenLogo'
 import Tooltip from '~/components/Tooltip'
-import TransactionButton from '~/components/auth/TransactionButton'
 import LargeCurrencySmallCents from '~/components/contract-detail/LargeCurrencySmallCents'
 import CustomSplitIcon from '~/components/custom-icons/CustomSplitIcon'
 import Button from '~/components/ui/button'
+import TransactionButton from '~/components/wallet/TransactionButton'
 import { SupportedChainId } from '~/constants/chains'
 import {
   DISTRIBUTOR_FEE_MAX_DECIMALS,

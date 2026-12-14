@@ -31,12 +31,12 @@ import {
 } from '~/store/splitsSlice'
 import { IAccount, IAccountType, IBalance } from '~/types'
 import { getUpstreamContracts } from '~/utils/account'
+import { getSubtitle } from '~/utils/accountSubtitle'
 import {
   getExplorerAddressLinkChainId,
   shortenAddress,
 } from '~/utils/addresses'
 import { copyToClipboard } from '~/utils/copyToClipboard'
-import { getSubtitle } from '~/utils/metadata'
 import { SHOW_USD_VALUES, displayUsd } from '~/utils/pricing'
 import { isSplit } from '~/utils/splits'
 

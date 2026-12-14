@@ -12,7 +12,7 @@ import {
 } from 'viem/chains'
 
 import { SupportedChainId } from '~/constants/chains'
-import { IAccountType, IAddress } from '~/types'
+import { IAddress } from '~/types'
 
 export const ADDRESS_ZERO = '0x0000000000000000000000000000000000000000'
 export const WAREHOUSE_NATIVE_TOKEN =
@@ -55,9 +55,6 @@ export const SPLITS_DONATION_ADDRESS = // donations.0xsplits.eth
 export const SPLITS_ADDRESS = '0xEc8Bfc8637247cEe680444BA1E25fA5e151Ba342' // old splits.eth
 export const SPLITS_SAVINGS_ADDRESS =
   '0x99469Aa9C7B83F16349c77f5cc7B629fBc2617a1' // splits.eth
-
-export const PROTOCOL_GUILD_SPLIT_ADDRESS =
-  '0x84af3D5824F0390b9510440B6ABB5CC02BB68ea1'
 
 export const MAKER_ERC20_ADDRESS = '0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2'
 export const RETH_ERC20_ADDRESS = '0xae78736Cd615f374D3085123A210448E74Fc6393'
@@ -124,65 +121,3 @@ export const TOKEN_BLACKLIST: { [key: number]: string[] } = {
     '0x643695D282f6BA237afe27FFE0Acd89a86b50d3e',
   ],
 }
-
-export type FeaturedAccount = {
-  readonly address: IAddress
-  readonly chainId: SupportedChainId
-  readonly title: string
-  readonly image: string
-  readonly description: string
-  readonly url: string
-  readonly accountType: IAccountType['type']
-}
-
-export const FEATURED_ACCOUNTS: FeaturedAccount[] = [
-  {
-    address: '0x25941dC771bB64514Fc8abBce970307Fb9d477e9',
-    chainId: 1,
-    title: 'Fund public goods',
-    image: '/featured/protocolguild.png',
-    description:
-      'Protocol Guild has created a new public goods funding mechanism.',
-    url: 'https://splits.org/blog/protocol-guild/',
-    accountType: 'vesting',
-  },
-  {
-    address: '0xed650E40F7bd3812152D4BFA6740662F50e178DF',
-    chainId: 1,
-    title: 'Route platform fees',
-    image: '/featured/fxhash.png',
-    description:
-      'fxhash routes proceeds through the protocol on every NFT created on their platform.',
-    url: 'https://splits.org/blog/fxhash/',
-    accountType: 'user',
-  },
-  {
-    address: '0xaD30f7EEBD9Bd5150a256F47DA41d4403033CdF0',
-    chainId: 1,
-    title: 'Swap protocol fees',
-    image: '/featured/airswap.png',
-    description:
-      'AirSwap automatically splits & swaps their protocol fees into ETH.',
-    url: 'https://splits.org/blog/airswap-pushes/',
-    accountType: 'split',
-  },
-  {
-    address: '0xCF8AEFd3E895005C37BB7A901C1a8B253684A012',
-    chainId: 1,
-    title: 'Split DAO revenue',
-    image: '/featured/nouns.png',
-    description:
-      'Nouns splits NFT proceeds between their treasury and NFT producer.',
-    url: 'https://nouns.wtf/vote/190',
-    accountType: 'split',
-  },
-  {
-    address: '0x8427e46826a520b1264B55f31fCB5DDFDc31E349',
-    chainId: 1,
-    title: 'Fund a headless band',
-    image: '/featured/songcamp.png',
-    description: 'Songcamp brought together 78 musicians to create an album.',
-    url: 'https://splits.org/blog/songcamp/',
-    accountType: 'liquidSplit',
-  },
-]

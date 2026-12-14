@@ -3,7 +3,6 @@ import React, { useEffect, useState } from 'react'
 import { FunnelIcon, XMarkIcon } from '@heroicons/react/20/solid'
 import { isEqual } from 'lodash'
 
-import AccountType from '~/components/AccountType'
 import ChainLogo from '~/components/ChainLogo'
 import List from '~/components/List'
 import Button from '~/components/ui/button'
@@ -50,36 +49,6 @@ export const getChainFilter = (chainId: SupportedChainId): ChainFilter => {
     icon: <ChainLogo chainId={chainId} />,
   }
 }
-
-const ACCOUNT_TYPE_TO_FILTER_NAME: Record<IAccountType['type'], string> = {
-  user: 'User',
-  split: 'Split',
-  splitV2: 'Split',
-  splitV2o1: 'Split',
-  splitV2o2: 'Split',
-  waterfall: 'Waterfall',
-  liquidSplit: 'Liquid Split',
-  swapper: 'Swapper',
-  passThroughWallet: 'Diversifier',
-  vesting: 'Vesting',
-}
-
-export const ACCOUNT_TYPE_FILTERS: AccountEventsFilter[] = [
-  // 'user', // Not allowing user to filter by user account type
-  'split',
-  'swapper',
-  'waterfall',
-  'liquidSplit',
-  'passThroughWallet',
-  'vesting',
-].map((accountType) => ({
-  id: `accountType-${accountType}`,
-  type: 'accountType',
-  accountType: accountType as IAccountType['type'],
-  name: ACCOUNT_TYPE_TO_FILTER_NAME[accountType as IAccountType['type']],
-  icon: <AccountType type={accountType as IAccountType['type']} size={20} />,
-  selected: false,
-}))
 
 export const AccountEventsFilterDialog = ({
   allFilters,

@@ -7,8 +7,8 @@ import { mainnet } from 'viem/chains'
 
 import Card from '~/components/Card'
 import AccountHeader from '~/components/account-detail/AccountHeader'
-import Header from '~/components/auth/Header'
 import OneColumnLayout from '~/components/page-layouts/OneColumnLayout'
+import Header from '~/components/wallet/Header'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
 import {
   fetchAccountsById,

@@ -7,7 +7,6 @@ import '~/app/globals.css'
 import '~/styles/styles.scss'
 import 'react-datepicker/dist/react-datepicker.css'
 import LoadingIndicator from '~/components/LoadingIndicator'
-import { SITE_URL } from '~/config'
 
 export default function RootLayout({
   children,
@@ -26,14 +25,8 @@ export default function RootLayout({
 }
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Protocol explorer',
-    template: '%s | Protocol explorer',
-  },
-  openGraph: {
-    siteName: 'Protocol explorer',
-    type: 'website',
-    images: ['/api/og'],
+    default: 'Splits Explorer (local)',
+    template: '%s | Splits Explorer (local)',
   },
 }

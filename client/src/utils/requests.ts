@@ -116,7 +116,3 @@ export const hasBytecode = async (
   const bytecode = await publicClient.getBytecode({ address })
   return !!bytecode
 }
-
-export const replacer = (key: string, value: unknown) => {
-  return typeof value === 'bigint' ? value.toString() : value
-}

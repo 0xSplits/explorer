@@ -8,9 +8,9 @@ import { mainnet } from 'viem/chains'
 import LoadingIndicator from '~/components/LoadingIndicator'
 import Message from '~/components/Message'
 import { SecondarySegment } from '~/components/Segment'
-import Header from '~/components/auth/Header'
 import OneColumnLayout from '~/components/page-layouts/OneColumnLayout'
 import TwoColumnLayout from '~/components/page-layouts/TwoColumnLayout'
+import Header from '~/components/wallet/Header'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
 import {
   fetchAccountsById,

@@ -13,12 +13,10 @@ import {
 } from 'react-hook-form'
 import { getAddress, isAddress } from 'viem'
 
-import CreateContractDisclaimer from '~/components/CreateContractDisclaimer'
 import Group from '~/components/Group'
 import { SponsorLabel } from '~/components/Label'
 import Link from '~/components/Link'
 import NewContractHeader from '~/components/NewContractHeader'
-import TransactionButton from '~/components/auth/TransactionButton'
 import InputRow from '~/components/inputs/InputRow'
 import NumberSelectInput from '~/components/inputs/NumberSelectInput'
 import OneColumnLayout from '~/components/page-layouts/OneColumnLayout'
@@ -32,6 +30,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '~/components/ui/collapsible'
+import TransactionButton from '~/components/wallet/TransactionButton'
 import { ADDRESS_ZERO } from '~/constants/addresses'
 import { CHAIN_INFO, SupportedChainId } from '~/constants/chains'
 import {
@@ -100,9 +99,6 @@ export default function NewSplit(): JSX.Element {
           ) : (
             <CreateSplitForm />
           )}
-          <CreateContractDisclaimer
-            contractName={isLiquidSplit ? 'Liquid Split' : 'Split'}
-          />
         </div>
       </div>
     </OneColumnLayout>
@@ -354,7 +350,6 @@ const CreateSplitV2Form = () => {
                 className="rounded-tr-xl"
               />
             }
-            link="https://splits.org/help/split-contract/#controller"
           />
         )}
         <InputRow
@@ -370,7 +365,6 @@ const CreateSplitV2Form = () => {
               control={control}
             />
           }
-          link="https://splits.org/help/automate-distributions/"
         />
         <InputRow
           label="Sponsor the protocol"
@@ -643,7 +637,6 @@ const CreateSplitForm = () => {
                 control={control}
               />
             }
-            link="https://splits.org/help/automate-distributions/"
           />
           <InputRow
             label="Sponsor the protocol"

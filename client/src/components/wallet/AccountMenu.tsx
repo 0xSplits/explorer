@@ -12,19 +12,19 @@ import List from '~/components/List'
 import SplitsAvatar from '~/components/SplitsAvatar'
 import SplitsToggle from '~/components/SplitsToggle'
 import Tooltip from '~/components/Tooltip'
-import ConnectWallet from '~/components/auth/ConnectWallet'
 import CustomLogoutIcon from '~/components/custom-icons/CustomLogoutIcon'
 import {
   Dialog,
   DialogTrigger,
   SplitsDialogContent,
 } from '~/components/ui/dialog'
+import ConnectWallet from '~/components/wallet/ConnectWallet'
 import {
   SupportedChainId,
   CHAIN_INFO,
   SUPPORTED_CHAINS,
 } from '~/constants/chains'
-import { useAuth } from '~/context/authContext'
+import { useWallet } from '~/context/walletContext'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
 import { useDisplayName } from '~/hooks/useENS'
 import { useNavigation } from '~/hooks/useNavigation'
@@ -92,7 +92,7 @@ const ConnectedAccountDisplay = ({
   const [dialogOpen, setDialogOpen] = useState(false)
   const [isSwitchingNetwork, setIsSwitchingNetwork] = useState(false)
 
-  const { disconnectWallet } = useAuth()
+  const { disconnectWallet } = useWallet()
   const switchConnectedNetwork = useSwitchConnectedNetwork()
 
   const testnetMode = useAppSelector(selectTestnetMode)

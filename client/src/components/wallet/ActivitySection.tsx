@@ -11,7 +11,7 @@ import {
 } from '~/components/AccountEventsFilter'
 import { BasicSegment } from '~/components/Segment'
 import SplitsAvatar from '~/components/SplitsAvatar'
-import ActivityFeed from '~/components/auth/ActivityFeed'
+import ActivityFeed from '~/components/wallet/ActivityFeed'
 import { useDisplayNames } from '~/hooks/useENS'
 import { useAllChainIds } from '~/hooks/utils'
 import { IAddress } from '~/types'

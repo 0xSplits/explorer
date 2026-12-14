@@ -67,8 +67,7 @@ export default function NewContract(): JSX.Element {
           <div className="text-xl font-medium">New Contract</div>
           <div className="text-sm">
             Create a new smart contract that automatically routes onchain
-            payments to different destinations. All contracts are audited and
-            100% free to use.
+            payments to different destinations.
           </div>
         </div>
         <div className="space-y-2">

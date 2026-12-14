@@ -116,15 +116,6 @@ const CloneSplit = ({
             <div className="text-xs text-gray-400">
               This Split cannot be cloned
               {!isClonableOutsideApp ? ' within the app' : ''} because {reason}.
-              Visit our{' '}
-              <Link
-                path="https://splits.org/help/duplicating-split-new-chain/"
-                underline
-                newTab
-              >
-                Help Center
-              </Link>{' '}
-              for more details.
             </div>
           </DropdownMenuItem>
         )}

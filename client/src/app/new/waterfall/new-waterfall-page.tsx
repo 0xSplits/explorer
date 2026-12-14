@@ -18,12 +18,10 @@ import {
   useFormContext,
 } from 'react-hook-form'
 
-import CreateContractDisclaimer from '~/components/CreateContractDisclaimer'
 import Group, { GroupHeader, GroupButton } from '~/components/Group'
 import SplitsLink from '~/components/Link'
 import Message from '~/components/Message'
 import NewContractHeader from '~/components/NewContractHeader'
-import TransactionButton from '~/components/auth/TransactionButton'
 import AddressInput from '~/components/inputs/AddressInput'
 import InputRow from '~/components/inputs/InputRow'
 import NumberInput from '~/components/inputs/NumberInput'
@@ -37,6 +35,7 @@ import WaterfallSplitAddressEntry, {
   WaterfallForm,
   WaterfallFormTranche,
 } from '~/components/split-editor/WaterfallSplitAddressEntry'
+import TransactionButton from '~/components/wallet/TransactionButton'
 import { ADDRESS_ZERO } from '~/constants/addresses'
 import { CHAIN_INFO } from '~/constants/chains'
 import { SPLIT_RECIPIENT_MAX_DECIMALS } from '~/constants/splits'
@@ -45,10 +44,7 @@ import { useLookupImmutableSplits } from '~/hooks/useSplitAction'
 import { useCreateRecoup } from '~/hooks/useTemplateAction'
 import { useTokenMetadata } from '~/hooks/useTokens'
 import { useCreateWaterfallModule } from '~/hooks/useWaterfallActions'
-import {
-  selectWeb3Chain,
-  selectWeb3ConnectedAddress,
-} from '~/store/splitsSlice'
+import { selectWeb3Chain } from '~/store/splitsSlice'
 import { IRecipient } from '~/types'
 import { getDefaultDistributionFee } from '~/utils/splits'
 import {
@@ -122,7 +118,6 @@ const CreateWaterfallForm = (): JSX.Element => {
     trigger,
     formState: { errors },
   } = useFormContext<WaterfallForm>()
-  const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
   const { createRecoup, isProcessing: isCreatingRecoup } = useCreateRecoup()
   const { createWaterfallModule, isProcessing: isCreatingWaterfall } =
     useCreateWaterfallModule()
@@ -296,9 +291,6 @@ const CreateWaterfallForm = (): JSX.Element => {
         >
           Create Waterfall
         </TransactionButton>
-        {isValidWaterfallForm && connectedAddress && (
-          <CreateContractDisclaimer templateName={'Waterfall'} />
-        )}
       </div>
     </form>
   )
@@ -615,7 +607,6 @@ const TrancheSplitFooter = ({
                 setError={setError}
               />
             }
-            link="https://splits.org/help/split-contract/#controller"
           />
           <InputRow
             label="Distribution bounty"
@@ -629,7 +620,6 @@ const TrancheSplitFooter = ({
                 control={control}
               />
             }
-            link="https://splits.org/help/automate-distributions/"
           />
         </div>
       )}

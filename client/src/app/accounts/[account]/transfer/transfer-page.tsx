@@ -8,8 +8,8 @@ import EmptyState from '~/components/EmptyState'
 import LoadingSpinner from '~/components/LoadingSpinner'
 import AccountHeader from '~/components/account-detail/AccountHeader'
 import SplitTransfer from '~/components/account-edit/SplitTransfer'
-import Header from '~/components/auth/Header'
 import OneColumnLayout from '~/components/page-layouts/OneColumnLayout'
+import Header from '~/components/wallet/Header'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
 import {
   fetchAccountsById,

@@ -1,5 +1,5 @@
 {
-    "name": "0xSplits",
-    "description": "0xSplits is a decentralized protocol for trustlessly sharing onchain income",
-    "iconPath": "logo_light.svg"
+  "name": "Splits Explorer (local)",
+  "description": "View and manage Splits contracts",
+  "iconPath": "logo_light.svg"
 }

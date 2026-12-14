@@ -11,7 +11,7 @@ import React, {
 
 import { useSplitsClient } from '@0xsplits/splits-sdk-react'
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline'
-import { usePathname, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { useLocalStorage } from 'react-use'
 import {
   useAccount,
@@ -25,12 +25,11 @@ import { mainnet } from 'wagmi/chains'
 
 import EmptyState from '~/components/EmptyState'
 import LoadingIndicator from '~/components/LoadingIndicator'
-import { NetworkDropdown } from '~/components/auth/AccountMenu'
+import { NetworkDropdown } from '~/components/wallet/AccountMenu'
 import { SPLITS_SDK_API_CONFIG } from '~/config'
 import { CHAIN_INFO, SupportedChain } from '~/constants/chains'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
 import { useAutoConnect } from '~/hooks/useAutoConnect'
-import { useNavigation } from '~/hooks/useNavigation'
 import { useNetworkMatch } from '~/hooks/useNetworkMatch'
 import { selectTestnetModeInit, settingsActions } from '~/store/settingsSlice'
 import {
@@ -45,7 +44,7 @@ import { isSupportedChainId } from '~/utils'
 
 type GlobalModalState = { isOpen: boolean; content: ReactNode }
 
-type IAuthContext = {
+type IWalletContext = {
   globalModalState: GlobalModalState
   setGlobalModalState: (state: GlobalModalState) => void
   disconnectWallet: () => void
@@ -53,9 +52,11 @@ type IAuthContext = {
   setHasAttemptedAutoConnect: (hasAttempted: boolean) => void
 }
 
-export const AuthContext = createContext<IAuthContext | undefined>(undefined)
+export const WalletContext = createContext<IWalletContext | undefined>(
+  undefined,
+)
 
-export default function AuthContextComp({
+export default function WalletContextComp({
   children,
 }: {
   children: ReactNode
@@ -94,8 +95,6 @@ export default function AuthContextComp({
   const connectedChain = useAppSelector(selectWeb3ConnectedChain)
   const walletClient = useAppSelector(selectWeb3WalletClient)
   const savedSplitsClient = useAppSelector(selectWeb3SplitsClient)
-  const navigate = useNavigation()
-  const pathname = usePathname()
   const testnetMode = useAppSelector(selectTestnetModeInit)
   const [testnetModeLocal, setTestnetModeLocal] = useLocalStorage<boolean>(
     'splits.testnetMode',
@@ -187,9 +186,6 @@ export default function AuthContextComp({
             walletClient: wagmiWalletClient ? wagmiWalletClient : undefined,
           }),
         )
-        if (wagmiAccount && pathname === '/accounts/') {
-          navigate('/')
-        }
       } else if (connectedChain?.id !== wagmiChain?.id) {
         appDispatch(splitsActions.updateConnectedChain(wagmiChain))
       }
@@ -212,8 +208,6 @@ export default function AuthContextComp({
     savedSplitsClient?._walletClient,
     wagmiWalletClient,
     abortAutoConnect,
-    navigate,
-    pathname,
   ])
 
   if (!routerChain) {
@@ -239,7 +233,7 @@ export default function AuthContextComp({
   if (testnetMode === undefined) return <LoadingIndicator />
 
   return (
-    <AuthContext.Provider
+    <WalletContext.Provider
       value={{
         hasAttemptedAutoConnect,
         disconnectWallet,
@@ -249,13 +243,13 @@ export default function AuthContextComp({
       }}
     >
       {children}
-    </AuthContext.Provider>
+    </WalletContext.Provider>
   )
 }
 
-export const useAuth: () => IAuthContext = () => {
-  const context = useContext(AuthContext)
-  if (!context) throw new Error('useAuth must be within AuthProvider')
+export const useWallet: () => IWalletContext = () => {
+  const context = useContext(WalletContext)
+  if (!context) throw new Error('useWallet must be within WalletProvider')
 
   return context
 }

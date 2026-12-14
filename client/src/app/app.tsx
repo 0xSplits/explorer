@@ -16,8 +16,8 @@ import Layout from '~/components/Layout'
 import LoadingIndicator from '~/components/LoadingIndicator'
 import LoadingSpinner from '~/components/LoadingSpinner'
 import { GRAPHQL_URL } from '~/config'
-import AuthProvider from '~/context/authContext'
 import SplitsProvider from '~/context/splitsContext'
+import WalletProvider from '~/context/walletContext'
 import { useAppSelector } from '~/hooks/redux'
 import { selectWeb3Chain } from '~/store/splitsSlice'
 import { store } from '~/store/store'
@@ -78,12 +78,12 @@ export default function App({
           <RainbowProvider>
             <SdkProvider>
               <Provider store={store}>
-                <AuthProvider>
+                <WalletProvider>
                   {toasterElement}
                   <SplitsProvider>
                     <AppContainer>{children}</AppContainer>
                   </SplitsProvider>
-                </AuthProvider>
+                </WalletProvider>
               </Provider>
             </SdkProvider>
           </RainbowProvider>

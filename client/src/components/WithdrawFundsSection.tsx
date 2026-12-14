@@ -1,8 +1,8 @@
 import React from 'react'
 
 import Tooltip from '~/components/Tooltip'
-import TransactionButton from '~/components/auth/TransactionButton'
-import { WithdrawBalancesAccount } from '~/components/auth/WatchedAccounts'
+import TransactionButton from '~/components/wallet/TransactionButton'
+import { WithdrawBalancesAccount } from '~/components/wallet/WalletBalances'
 import { useAppSelector } from '~/hooks/redux'
 import { useWithdrawBalances } from '~/hooks/useWithdrawBalances'
 import {

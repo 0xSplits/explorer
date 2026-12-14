@@ -50,17 +50,19 @@ sidebar to see testnets.
 
 ## What it does
 
-- Explore accounts and view any Split, Waterfall, vesting module, liquid split,
-  Swapper or pass-through wallet: recipients, balances, earnings and activity.
-- With a wallet connected: a dashboard for that wallet, and the contract
-  actions: distribute, withdraw (including from the Warehouse), vesting
-  releases, waterfall and pass-through actions, editing and transferring
-  control, and creating Splits, liquid Splits and Waterfalls.
+- Search by address or ENS name and view any Split, Waterfall, vesting module,
+  liquid split, Swapper or pass-through wallet: recipients, balances, earnings
+  and activity.
+- With a wallet connected: the wallet's balances and activity on the home
+  page, and the contract actions: distribute, withdraw (including from the
+  Warehouse), vesting releases, waterfall and pass-through actions, editing
+  and transferring control, and creating Splits, liquid Splits and Waterfalls.
 
 The hosted Explorer had more. This copy leaves out sign-in, teams, saved
-labels and the address book, watched wallets, statements, the admin pages, and
-creating Swappers and Diversifiers or swapping their balances. Swappers and
-Diversifiers still display, with balances quoted by their oracle.
+labels and the address book, watched wallets, statements, the admin pages,
+featured accounts, link-preview images, and creating Swappers and Diversifiers
+or swapping their balances. Swappers and Diversifiers still display, with
+balances quoted by their oracle.
 
 There is no token price feed, so the app shows token amounts and no USD
 values. To add one, return prices from `fetchPrices` in
