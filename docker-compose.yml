@@ -45,18 +45,5 @@ services:
       postgres:
         condition: service_healthy
 
-  # client:
-  #   build:
-  #     context: .
-  #     dockerfile: client/Dockerfile
-  #   environment:
-  #     # Point the Explorer at the GraphQL server above (variable name: see
-  #     # client/README.md).
-  #     GRAPHQL_URL: http://localhost:8080/graphql
-  #   ports:
-  #     - "3000:3000"
-  #   depends_on:
-  #     - server
-
 volumes:
   postgres-data:
