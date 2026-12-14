@@ -1,0 +1,18 @@
+.menu-button-item {
+  border-radius: 2.5rem;
+}
+.searchbar {
+  padding-top: 4.5rem;
+}
+.sidebar {
+  width: 17.5rem;
+}
+.content {
+  width: 100%;
+  &.with-sidebar {
+    margin-left: 0;
+    @include md {
+      margin-left: 17.5rem;
+    }
+  }
+}
