@@ -42,6 +42,7 @@ The API is at `POST /graphql`. Introspection is on, so any GraphQL client can lo
 | `PORT` | `8080` | HTTP port |
 | `CORS_ORIGINS` | `*` | Comma-separated origins allowed to call `/graphql` from a browser |
 | `RATE_LIMIT_PER_MINUTE` | `300` | Requests per minute per client IP on `/graphql`. `0` turns it off. The count is in memory, so each server process counts on its own. |
+| `MAX_QUERY_DEPTH` | `12` | Deepest field nesting a query may have. The Explorer's and the SDK's deepest queries are 9. |
 | `TRUST_PROXY` | `0` | Number of proxies in front of the server. Set it behind a load balancer so the rate limit sees client IPs. |
 | `LOG_LEVEL` | `info` | `debug` logs every SQL query; queries over 1 second log at `warn` |
 
@@ -55,6 +56,7 @@ The API is at `POST /graphql`. Introspection is on, so any GraphQL client can lo
 - `splits(filter:)` and `accounts(filter:)` return at most 1,000 rows per request, ordered by id. Pass `first` (1 to 1,000) for a smaller page and `after: <last id>` for the next page.
 - `relatedAccounts` returns at most 1,000 entries per list.
 - `accountEvents` returns at most 1,000 events per request.
+- Queries nested deeper than `MAX_QUERY_DEPTH` (default 12) are rejected before they run. A top-level field such as `account` is depth 1; fragments add no depth; introspection fields are not counted.
 - Request bodies are capped at 100 KB.
 
 ## The database

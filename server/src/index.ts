@@ -14,6 +14,7 @@ import { getApolloServerContext } from './graphql'
 import { graphqlDb, pool } from './graphql/db/database'
 import resolvers from './graphql/resolvers'
 import config from './lib/config'
+import { depthLimitRule } from './lib/depth_limit'
 import { logger } from './lib/logger'
 
 const typeDefs = fs.readFileSync(
@@ -32,6 +33,7 @@ const main = async () => {
     typeDefs,
     resolvers,
     introspection: true,
+    validationRules: [depthLimitRule(config.MAX_QUERY_DEPTH)],
     stopOnTerminationSignals: false,
     plugins: [ApolloServerPluginDrainHttpServer({ httpServer })],
   })

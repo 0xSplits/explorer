@@ -46,6 +46,8 @@ const config = {
   // Set when the server runs behind a proxy or load balancer, so the rate
   // limit sees the client IP instead of the proxy's.
   TRUST_PROXY: readInt('TRUST_PROXY', 0),
+  // Deepest field nesting a query may have. The Explorer's deepest query is 9.
+  MAX_QUERY_DEPTH: readInt('MAX_QUERY_DEPTH', 12),
   LOG_LEVEL: process.env.LOG_LEVEL ?? 'info',
 }
 
