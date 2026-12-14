@@ -2,7 +2,9 @@
 
 The GraphQL API the Splits Explorer reads from: splits, waterfalls, vesting modules, liquid splits, swappers, pass-through wallets, their balances and earnings, and their activity history, on every chain the Splits indexer covered.
 
-It reads a Postgres database in the layout the Splits indexer wrote (a Goldsky mirror of the Splits subgraph). The server never writes to it.
+It reads a Postgres database in the layout the Splits indexer wrote (a Goldsky mirror of the Splits subgraph). The server never writes to it. It is meant to run on your own machine, for you.
+
+**No data is provided yet.** There is no database dump and no indexer in this repository, so the database starts empty. A dump of the indexer database will be published as a release asset when the Splits indexer stops. Until then, the only data is the synthetic seed below, which is made up.
 
 ## Run it
 
@@ -13,7 +15,7 @@ docker compose up --build
 curl localhost:8080/health
 ```
 
-This starts Postgres with [`db/schema.sql`](db/schema.sql) loaded, and the server on port 8080. The database starts empty. To load a small synthetic data set:
+This starts Postgres with [`db/schema.sql`](db/schema.sql) loaded, and the server on port 8080. Postgres listens on 127.0.0.1 only. The database starts empty. To load the synthetic data set:
 
 ```sh
 pnpm install
@@ -41,9 +43,6 @@ The API is at `POST /graphql`. Introspection is on, so any GraphQL client can lo
 | `DB_POOL_MAX` | `20` | Most Postgres connections the server opens |
 | `PORT` | `8080` | HTTP port |
 | `CORS_ORIGINS` | `*` | Comma-separated origins allowed to call `/graphql` from a browser |
-| `RATE_LIMIT_PER_MINUTE` | `300` | Requests per minute per client IP on `/graphql`. `0` turns it off. The count is in memory, so each server process counts on its own. |
-| `MAX_QUERY_DEPTH` | `12` | Deepest field nesting a query may have. The Explorer's and the SDK's deepest queries are 9. |
-| `TRUST_PROXY` | `0` | Number of proxies in front of the server. Set it behind a load balancer so the rate limit sees client IPs. |
 | `LOG_LEVEL` | `info` | `debug` logs every SQL query; queries over 1 second log at `warn` |
 
 ## Routes
@@ -54,14 +53,12 @@ The API is at `POST /graphql`. Introspection is on, so any GraphQL client can lo
 ## Limits
 
 - `splits(filter:)` and `accounts(filter:)` return at most 1,000 rows per request, ordered by id. Pass `first` (1 to 1,000) for a smaller page and `after: <last id>` for the next page.
-- `relatedAccounts` returns at most 1,000 entries per list.
+- `relatedAccounts` returns 1 to 1,000 entries per list (default 1,000).
 - `accountEvents` returns at most 1,000 events per request.
-- Queries nested deeper than `MAX_QUERY_DEPTH` (default 12) are rejected before they run. A top-level field such as `account` is depth 1; fragments add no depth; introspection fields are not counted.
-- Request bodies are capped at 100 KB.
 
 ## The database
 
-[`db/schema.sql`](db/schema.sql) is reconstructed from the subgraph schema and the server's queries, not copied from production. Read the header of that file for what is known and what is guessed. All addresses are stored lowercase, and the `_gs_chain` column holds the network name (`mainnet`, `base`, `matic`, `xdai`, `arbitrum-one`, ...), not the chain id.
+[`db/schema.sql`](db/schema.sql) is the final production schema of the Splits indexer database, plus two indexes for filter paging, marked as additions at the end. All addresses are stored lowercase, and the `_gs_chain` column holds the network name (`mainnet`, `base`, `matic`, `xdai`, `arbitrum-one`, ...), not the chain id.
 
 [`scripts/seed.ts`](scripts/seed.ts) loads made-up data: a v1 split with recipients, a v2 split, a waterfall, a vesting module, a swapper with an oracle, balances and an activity feed on mainnet and Base, plus 1,205 filler splits that exercise the filter cap. `pnpm seed --reset` empties every table first.
 

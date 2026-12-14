@@ -48,6 +48,17 @@ const USDC = 10n ** 6n
 
 type Row = Record<string, unknown>
 
+// Goldsky gives immutable entities a `block` column instead of `block_range`.
+const IMMUTABLE_TABLES = new Set([
+  'tokens',
+  'transactions',
+  'calls',
+  'pass_through_funds_balances',
+  'swap_diversifier_funds_balances',
+])
+
+let nextVid = 1
+
 const insert = async (
   client: Client,
   table: string,
@@ -56,6 +67,8 @@ const insert = async (
 ) => {
   for (const row of rows) {
     const full: Row = {
+      vid: nextVid++,
+      ...(IMMUTABLE_TABLES.has(table) ? { block: 0 } : { block_range: '[0,)' }),
       ...row,
       _gs_chain: chain,
       _gs_gid: `${chain}:${row.id}`,
@@ -441,8 +454,8 @@ const seedFillerSplits = async (client: Client) => {
       SELECT n, '0xf' || lpad(to_hex(n), 39, '0') AS id
       FROM generate_series(1, $1::int) AS n
     )
-    INSERT INTO accounts (id, type, created_block, latest_block, latest_activity, _gs_chain, _gs_gid)
-    SELECT id, 'split', 20000000 + n, 20000000 + n, 1700000000 + n, $2, $2 || ':' || id FROM ids
+    INSERT INTO accounts (vid, block_range, id, type, created_block, latest_block, latest_activity, _gs_chain, _gs_gid)
+    SELECT 100000 + n, '[0,)', id, 'split', 20000000 + n, 20000000 + n, 1700000000 + n, $2, $2 || ':' || id FROM ids
     `,
     [FILLER_SPLITS, MAINNET],
   )
@@ -452,9 +465,9 @@ const seedFillerSplits = async (client: Client) => {
       SELECT n, '0xf' || lpad(to_hex(n), 39, '0') AS id
       FROM generate_series(1, $1::int) AS n
     )
-    INSERT INTO splits (id, account, controller, distributor_fee, new_potential_controller,
+    INSERT INTO splits (vid, block_range, id, account, controller, distributor_fee, new_potential_controller,
       distributions_paused, distribute_direction, creator, _gs_chain, _gs_gid)
-    SELECT id, id, $3, CASE WHEN n % 3 = 0 THEN 5000 ELSE 0 END, $3,
+    SELECT 100000 + n, '[0,)', id, id, $3, CASE WHEN n % 3 = 0 THEN 5000 ELSE 0 END, $3,
       false, 'pull', $4, $2, $2 || ':' || id FROM ids
     `,
     [FILLER_SPLITS, MAINNET, ZERO, USER_D],
