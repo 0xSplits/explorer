@@ -43,7 +43,8 @@ type SplitsQueryArgs = {
   filter?: SplitsFilterArgs
 }
 
-// Per-list cap for relatedAccounts. A larger `limit` is lowered to this.
+// Per-list cap for relatedAccounts. A larger `limit` is lowered to this; a
+// limit below 1 is an error.
 const MAX_RELATED_ACCOUNTS = 1000
 
 type RelatedAccountsQueryArgs = AccountArgs & {
@@ -154,13 +155,16 @@ const resolvers = {
     relatedAccounts: async (_parent: never, args: RelatedAccountsQueryArgs) => {
       if (args.id && args.chainId) {
         const chainName = CHAIN_ID_TO_NAME[parseInt(args.chainId)]
+        const limit = args.limit ?? MAX_RELATED_ACCOUNTS
+        if (!Number.isInteger(limit) || limit < 1) {
+          throw new Error(
+            `limit must be between 1 and ${MAX_RELATED_ACCOUNTS}`,
+          )
+        }
         return fetchRelatedAccounts({
           chainName,
           accountId: args.id,
-          limit: Math.min(
-            args.limit ?? MAX_RELATED_ACCOUNTS,
-            MAX_RELATED_ACCOUNTS,
-          ),
+          limit: Math.min(limit, MAX_RELATED_ACCOUNTS),
         })
       }
 

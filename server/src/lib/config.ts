@@ -41,13 +41,6 @@ const config = {
   PORT: readInt('PORT', 8080),
   // "*" allows every origin.
   CORS_ORIGINS: readList('CORS_ORIGINS', ['*']),
-  // Requests per minute per client IP on /graphql. 0 turns the limit off.
-  RATE_LIMIT_PER_MINUTE: readInt('RATE_LIMIT_PER_MINUTE', 300),
-  // Set when the server runs behind a proxy or load balancer, so the rate
-  // limit sees the client IP instead of the proxy's.
-  TRUST_PROXY: readInt('TRUST_PROXY', 0),
-  // Deepest field nesting a query may have. The Explorer's deepest query is 9.
-  MAX_QUERY_DEPTH: readInt('MAX_QUERY_DEPTH', 12),
   LOG_LEVEL: process.env.LOG_LEVEL ?? 'info',
 }
 

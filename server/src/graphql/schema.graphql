@@ -57,7 +57,7 @@ type Query {
   user(id: ID!, chainId: String!): User
   account(id: ID!, chainId: String!): Account
   accounts(accounts: [AccountInput!], filter: AccountsFilterInput): [Account]
-  "Accounts linked to this one. `limit` applies to each list; defaults to and is capped at 1000."
+  "Accounts linked to this one. `limit` applies to each list: 1 to 1000, default 1000. A larger value is lowered to 1000."
   relatedAccounts(id: ID!, chainId: String!, limit: Int): RelatedAccounts
   accountEvents(
     accountFilters: [AccountInput!]

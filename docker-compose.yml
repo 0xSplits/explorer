@@ -1,4 +1,4 @@
-# Local stack: Postgres with the reconstructed schema, and the GraphQL server.
+# Local stack: Postgres with the indexer schema, and the GraphQL server.
 #
 #   docker compose up --build
 #   curl localhost:8080/health
@@ -17,8 +17,9 @@ services:
       POSTGRES_USER: explorer
       POSTGRES_PASSWORD: explorer
       POSTGRES_DB: explorer
+    # Reachable from this machine only; the password above is public.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./server/db/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
@@ -37,7 +38,6 @@ services:
       DATABASE_SSL: "false"
       PORT: "8080"
       CORS_ORIGINS: "*"
-      RATE_LIMIT_PER_MINUTE: "300"
       DB_POOL_MAX: "20"
     ports:
       - "8080:8080"

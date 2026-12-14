@@ -319,7 +319,7 @@ export const fetchRelatedAccounts = async ({
 }: {
   chainName: string
   accountId: string
-  limit?: number
+  limit: number
 }) => {
   const controllingSplitsQuery = graphqlDb
     .selectFrom('splits')
@@ -430,7 +430,7 @@ export const fetchRelatedAccounts = async ({
   const execute = async <DB, TB extends keyof DB, O>(
     query: SelectQueryBuilder<DB, TB, O>,
   ) => {
-    if (limit) query = query.limit(limit)
+    query = query.limit(limit)
     return query.execute()
   }
 

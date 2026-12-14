@@ -7,14 +7,12 @@ import { ApolloServerPluginDrainHttpServer } from '@apollo/server/plugin/drainHt
 import { expressMiddleware } from '@as-integrations/express4'
 import cors from 'cors'
 import express from 'express'
-import { rateLimit } from 'express-rate-limit'
 import { sql } from 'kysely'
 
 import { getApolloServerContext } from './graphql'
 import { graphqlDb, pool } from './graphql/db/database'
 import resolvers from './graphql/resolvers'
 import config from './lib/config'
-import { depthLimitRule } from './lib/depth_limit'
 import { logger } from './lib/logger'
 
 const typeDefs = fs.readFileSync(
@@ -25,7 +23,6 @@ const typeDefs = fs.readFileSync(
 const main = async () => {
   const app = express()
   app.disable('x-powered-by')
-  app.set('trust proxy', config.TRUST_PROXY)
 
   const httpServer = http.createServer(app)
 
@@ -33,7 +30,6 @@ const main = async () => {
     typeDefs,
     resolvers,
     introspection: true,
-    validationRules: [depthLimitRule(config.MAX_QUERY_DEPTH)],
     stopOnTerminationSignals: false,
     plugins: [ApolloServerPluginDrainHttpServer({ httpServer })],
   })
@@ -55,24 +51,12 @@ const main = async () => {
     ? '*'
     : config.CORS_ORIGINS
 
-  const graphqlMiddleware: express.RequestHandler[] = [
+  app.use(
+    '/graphql',
     cors<cors.CorsRequest>({ origin: corsOrigin }),
-  ]
-  if (config.RATE_LIMIT_PER_MINUTE > 0) {
-    graphqlMiddleware.push(
-      rateLimit({
-        windowMs: 60 * 1000,
-        limit: config.RATE_LIMIT_PER_MINUTE,
-        standardHeaders: 'draft-8',
-        legacyHeaders: false,
-      }),
-    )
-  }
-  graphqlMiddleware.push(
     express.json(),
     expressMiddleware(apolloServer, { context: getApolloServerContext }),
   )
-  app.use('/graphql', ...graphqlMiddleware)
 
   await new Promise<void>((resolve) =>
     httpServer.listen({ port: config.PORT }, resolve),
