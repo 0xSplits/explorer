@@ -1,0 +1,9 @@
+{
+  "name": "splits-explorer-workspace",
+  "private": true,
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": "22.x",
+    "pnpm": "10.x"
+  }
+}
