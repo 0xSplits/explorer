@@ -14,7 +14,6 @@ import { useLookupENS, hasENSDomain } from '~/hooks/useENS'
 import { IRecipient } from '~/types'
 import { getAddress, shortenAddress, shortenENS } from '~/utils/addresses'
 import { countDecimals } from '~/utils/numbers'
-import { sendTrackingData } from '~/utils/tracking'
 
 type BulkUploadRecipientsForm = {
   bulkData: string
@@ -38,7 +37,6 @@ const BulkSetRecipients = ({
 }): JSX.Element => {
   const closeModal = () => {
     setIsModalOpen(false)
-    sendTrackingData('closeBulkUploadModal')
   }
   const inputRef = useRef(null)
 
@@ -242,7 +240,6 @@ const BulkSetRecipients = ({
           isDisabled: isValidating,
           isLoading: isValidating,
           onClick: validateData,
-          eventName: 'validateBulkUpload',
         }}
         footer={
           <div className="space-y-3">
@@ -275,16 +272,9 @@ const BulkSetRecipients = ({
         }
       >
         <p className="text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-          Paste or upload a CSV. Ownership must add to 100.{' '}
-          <a
-            href={
-              'https://docs.google.com/spreadsheets/d/1r_DYuqhRGC7U3L5yMmKmrRsgTvYoswX6cciOPyY4xpg/edit'
-            }
-            target={'blank'}
-            className={'text-blue-500 transition hover:underline'}
-          >
-            View template
-          </a>
+          Paste or upload a CSV with one recipient per line and no header row:
+          an address or ENS name, a comma, then the recipient&apos;s percent,
+          for example <code>0x1234…abcd,12.5</code>. Ownership must add to 100.
         </p>
         <div className={'space-y-3'}>
           <div className={'space-y-2'}>

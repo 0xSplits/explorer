@@ -5,7 +5,7 @@
  * @walletconnect/keyvaluestorage's ESM build is bundled into Next.js server
  * chunks (via @rainbow-me/rainbowkit → walletconnect), its module-level
  * references to idb-keyval cause "indexedDB is not defined" errors at runtime
- * in Vercel server functions.
+ * in server functions.
  *
  * This stub replaces idb-keyval on the server so that the WalletConnect
  * storage constructor fails synchronously, triggering its built-in

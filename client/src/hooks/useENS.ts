@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo } from 'react'
 
-import { chunk, debounce, endsWith, some, zipWith } from 'lodash'
+import { debounce, endsWith, zipWith } from 'lodash'
 import { usePromise } from 'react-use'
 import { toast } from 'sonner'
 import { isAddress } from 'viem'
@@ -10,17 +10,11 @@ import { mainnet } from 'wagmi/chains'
 import { CHAIN_INFO, SupportedChainId } from '~/constants/chains'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
 import {
-  selectLabeledAccountListData,
-  selectLabel as selectOrgLabel,
-} from '~/store/authSlice'
-import {
   PendingCalls,
   ensActions,
   selectEns,
   selectEnsCache,
-  selectLabel as selectEnsLabel,
   selectEnsList,
-  selectLabelList,
 } from '~/store/ensSlice'
 import { selectWeb3Chain, selectWeb3PublicClient } from '~/store/splitsSlice'
 import { IAccount, IAddress } from '~/types'
@@ -47,12 +41,6 @@ export function useDisplayName(
 ) {
   const appDispatch = useAppDispatch()
   const ens = useAppSelector((state) => selectEns(state, address, chainId))
-  const globalLabel = useAppSelector((state) =>
-    selectEnsLabel(state, address, chainId),
-  )
-  const orgLabel = useAppSelector((state) =>
-    selectOrgLabel(state, address, chainId),
-  )
 
   const account = useMemo(
     () => (address ? { address, chainId } : undefined),
@@ -61,19 +49,10 @@ export function useDisplayName(
   useEffect(() => {
     if (account) {
       appDispatch(ensActions.addEnsCall(account))
-      appDispatch(ensActions.addLabelCall(account))
     }
   }, [appDispatch, account])
 
   if (!address) return ''
-
-  const manualEnsName = account
-    ? orgLabel
-      ? orgLabel
-      : globalLabel
-    : undefined
-
-  if (manualEnsName) return manualEnsName
 
   if (shouldShorten) {
     return shortenENS(ens) ?? shortenAddress(address)
@@ -91,34 +70,16 @@ export function useDisplayNames(accounts: IAccount[], shouldShorten = true) {
   const ensList = useAppSelector((state) =>
     selectEnsList(state, memoizedAccounts),
   )
-  const globalLabelList = useAppSelector((state) =>
-    selectLabelList(state, memoizedAccounts),
-  )
-  const labeledAccountListData = useAppSelector((state) =>
-    selectLabeledAccountListData(state, memoizedAccounts),
-  )
 
   useEffect(() => {
     memoizedAccounts.forEach((account) => {
       if (account.address) {
         appDispatch(ensActions.addEnsCall(account))
-        appDispatch(ensActions.addLabelCall(account))
       }
     })
   }, [appDispatch, memoizedAccounts])
 
   const displayNames = memoizedAccounts.map((account, index) => {
-    const labeledAccountData = labeledAccountListData[index]
-    const globalLabel = globalLabelList[index]
-
-    const manualEnsName = account
-      ? labeledAccountData?.label
-        ? labeledAccountData.label
-        : globalLabel
-      : undefined
-
-    if (manualEnsName) return manualEnsName
-
     return account.address
       ? shouldShorten
         ? (shortenENS(ensList[index]) ?? shortenAddress(account.address))
@@ -225,39 +186,6 @@ export const useLookupENS: (
     [publicClient, chain, mounted, toastError],
   )
 }
-
-const LABELS_REQUEST_LENGTH = 100
-export const debouncedLabelLookup = (
-  appDispatch: AppDispatch,
-  pendingCalls: PendingCalls,
-  getGlobalLabels: (
-    accounts: IAccount[],
-  ) => Promise<{ account: IAccount; label: string }[]>,
-): ReturnType<typeof debounce> =>
-  debounce(async () => {
-    if (!reverseRecords) return
-    const accounts = getAccountsFromPendingCalls(pendingCalls)
-
-    const results = await Promise.all(
-      chunk(accounts, LABELS_REQUEST_LENGTH).map((accounts) =>
-        getGlobalLabels(accounts),
-      ),
-    )
-    const globalLabels = results.flat()
-    const missingLabelAddreses = accounts.filter(
-      (account) => !some(globalLabels, { account }),
-    )
-    const missingLabels = missingLabelAddreses.map((account) => ({
-      account: account,
-      label: '',
-    }))
-
-    // Pass in an empty label for the missing addresses so we know we've tried to fetch it and don't repeat
-    // the request
-    appDispatch(
-      ensActions.resolveLabelCall([...globalLabels, ...missingLabels]),
-    )
-  }, 500)
 
 export const debouncedReverseENSLookup = (
   mounted: ReturnType<typeof usePromise>,

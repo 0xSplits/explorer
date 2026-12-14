@@ -1,6 +1,5 @@
 import { UniV3FlashSwapConfig } from '@0xsplits/splits-sdk'
 import { swapperAbi, uniV3OracleAbi } from '@0xsplits/splits-sdk/constants/abi'
-import { UniversalSwapConfig } from '@0xsplits/splits-sdk/types'
 import { mergeWith } from 'lodash'
 import { encodeFunctionData, isAddress } from 'viem'
 
@@ -11,7 +10,6 @@ import { IAddress, IBalance, IOracle, ISwapBalance, ISwapper } from '~/types'
 import { getReadPublicClient } from '~/utils/requests'
 
 export const DEFAULT_SCALED_OFFER_FACTOR = 1
-export const DEFAULT_SCALED_OFFER_FACTOR_SAME_TOKEN = 0.1
 export const FALLBACK_DEFAULT_SCALED_OFFER_FACTOR = 100
 export const SCALED_FACTOR_OPTIONS = [0, 0.1, 1, 2.5]
 
@@ -172,17 +170,6 @@ export const getFormattedFlashInputAssets = (
   return flashInputAssets
 }
 
-export const getInputAssets = (
-  inputAssets: FlashInputAsset[],
-): UniversalSwapConfig['inputAssets'] => {
-  return inputAssets.map((inputAsset) => {
-    return {
-      token: inputAsset.token,
-      amountIn: inputAsset.amountIn,
-    }
-  })
-}
-
 export const getScaledAmount = (
   swapper: ISwapper,
   inputToken: string,
@@ -194,60 +181,6 @@ export const getScaledAmount = (
     swapper.defaultScaledOfferFactor
 
   return (outputQuoteAmount * BigInt(scaledOfferFactor)) / PERCENTAGE_SCALE
-}
-
-export const getOraclePoolFee = (
-  chainId: SupportedChainId,
-  swapper: ISwapper,
-  inputToken: string,
-): number => {
-  const wrappedNativeTokenAddress =
-    CHAIN_INFO[chainId].wrappedNativeTokenAddress
-  if (!wrappedNativeTokenAddress) throw new Error('Unsupported network')
-  if (swapper.oracle.type !== 'uniswapV3TWAP') throw new Error('Unknown oracle')
-
-  // Handle eth/weth as both input and output
-  if (inputToken === swapper.tokenToBeneficiary) return 0
-  if (
-    inputToken === ADDRESS_ZERO &&
-    swapper.tokenToBeneficiary === wrappedNativeTokenAddress
-  )
-    return 0
-  if (
-    inputToken === wrappedNativeTokenAddress &&
-    swapper.tokenToBeneficiary === ADDRESS_ZERO
-  )
-    return 0
-
-  let pairId = getSwapBalanceId(inputToken, swapper.tokenToBeneficiary)
-
-  if (swapper.oracle.pairDetails[pairId])
-    return swapper.oracle.pairDetails[pairId].fee
-
-  if (inputToken === ADDRESS_ZERO) {
-    pairId = getSwapBalanceId(
-      wrappedNativeTokenAddress,
-      swapper.tokenToBeneficiary,
-    )
-    if (swapper.oracle.pairDetails[pairId])
-      return swapper.oracle.pairDetails[pairId].fee
-  } else if (inputToken === wrappedNativeTokenAddress) {
-    pairId = getSwapBalanceId(ADDRESS_ZERO, swapper.tokenToBeneficiary)
-    if (swapper.oracle.pairDetails[pairId])
-      return swapper.oracle.pairDetails[pairId].fee
-  } else if (swapper.tokenToBeneficiary === ADDRESS_ZERO) {
-    pairId = getSwapBalanceId(inputToken, wrappedNativeTokenAddress)
-    if (swapper.oracle.pairDetails[pairId])
-      return swapper.oracle.pairDetails[pairId].fee
-  } else if (swapper.tokenToBeneficiary === wrappedNativeTokenAddress) {
-    pairId = getSwapBalanceId(inputToken, ADDRESS_ZERO)
-    if (swapper.oracle.pairDetails[pairId])
-      return swapper.oracle.pairDetails[pairId].fee
-  }
-
-  throw new Error(
-    `Unsupported token pair. Input - ${inputToken}. Output - ${swapper.tokenToBeneficiary}. Oracle - ${swapper.oracle.address}`,
-  )
 }
 
 export const getSupportedOracleInputTokens = (

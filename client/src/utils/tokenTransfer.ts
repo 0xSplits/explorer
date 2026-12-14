@@ -2,27 +2,6 @@ import { Hex, encodeFunctionData, erc20Abi, erc721Abi, zeroAddress } from 'viem'
 
 import { ERC1155ABI } from '~/constants/tokens'
 import { Call, IAddress } from '~/types'
-import { getAddress } from '~/utils/addresses'
-import { wethAbi } from '~/utils/iweth'
-
-export const getWethDepositBytes = (): Hex => {
-  const calldata = encodeFunctionData({
-    abi: wethAbi,
-    functionName: 'deposit',
-  })
-
-  return calldata
-}
-
-export const getWethWithdrawalBytes = (amount: bigint): Hex => {
-  const calldata = encodeFunctionData({
-    abi: wethAbi,
-    functionName: 'withdraw',
-    args: [amount],
-  })
-
-  return calldata
-}
 
 export const getTokenTransferBytes = (
   recipient: IAddress,
@@ -97,22 +76,6 @@ export const getERC1155TokenTransferBytes = (
     abi: ERC1155ABI,
     functionName: 'safeTransferFrom',
     args: [sender, recipient, tokenId, amount, '0x'],
-  })
-
-  return calldata
-}
-
-export const getTokenTransferApprovalBytes = (
-  approveAddress: string,
-  tokenData: {
-    decimals?: number
-    amount: bigint
-  },
-): Hex => {
-  const calldata = encodeFunctionData({
-    abi: erc20Abi,
-    functionName: 'approve',
-    args: [getAddress(approveAddress), tokenData.amount],
   })
 
   return calldata

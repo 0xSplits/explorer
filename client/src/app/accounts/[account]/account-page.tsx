@@ -12,7 +12,6 @@ import Header from '~/components/auth/Header'
 import OneColumnLayout from '~/components/page-layouts/OneColumnLayout'
 import TwoColumnLayout from '~/components/page-layouts/TwoColumnLayout'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
-import { selectTokenWhitelistTokens } from '~/store/authSlice'
 import {
   fetchAccountsById,
   selectAccountEvents,
@@ -77,7 +76,6 @@ const DynamicAccountNotFound = dynamic(
 
 function Account({ params }: { params: { account: string } }) {
   const dispatch = useAppDispatch()
-  const tokenWhitelist = useAppSelector(selectTokenWhitelistTokens)
 
   let address: IAddress
   try {
@@ -123,7 +121,6 @@ function Account({ params }: { params: { account: string } }) {
         fetchAccountsById({
           accounts: [account],
           minBlockNumber: latestBlock,
-          tokenWhitelist,
           connectedAddress,
           allowMissing: false,
           // TODO: Paginate account events
@@ -137,7 +134,6 @@ function Account({ params }: { params: { account: string } }) {
     isLoadingAccount,
     latestBlock,
     dispatch,
-    tokenWhitelist,
     account,
     address,
   ])
@@ -157,17 +153,7 @@ function Account({ params }: { params: { account: string } }) {
                   <div className="space-y-4">
                     <p className={'text-xs'}>
                       Your changes were saved, but it may take a few minutes for
-                      them to appear. If this persists, try refreshing the page
-                      or reach out in{' '}
-                      <a
-                        href="https://chat.splits.org/"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-blue-500 transition hover:underline"
-                      >
-                        Discord
-                      </a>
-                      .
+                      them to appear. If this persists, try refreshing the page.
                     </p>
                     <div
                       style={{ borderTopColor: 'transparent' }}
@@ -239,16 +225,7 @@ const SubgraphUpdatingMessage = () => {
       <p>
         The subgraph is indexing your changes. Your changes were saved, but it
         may take a few minutes for them to appear. If this persists, try
-        refreshing the page or get in touch on{' '}
-        <a
-          href="https://chat.splits.org/"
-          target="_blank"
-          rel="noreferrer"
-          className="text-blue-500 transition hover:underline"
-        >
-          Discord
-        </a>
-        .
+        refreshing the page.
       </p>
       <div
         style={{ borderTopColor: 'transparent' }}

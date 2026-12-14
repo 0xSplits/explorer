@@ -281,11 +281,6 @@ export const getNativeTokenSymbol: (arg0?: SupportedChain) => string = (
   return CHAIN_INFO[chain.id].nativeCurrency.symbol
 }
 
-export function capitalizeFirstLetter(input: string): string {
-  if (!input) return input
-  return input.charAt(0).toUpperCase() + input.slice(1).toLowerCase()
-}
-
 export function lowercaseFirstLetter(str: string): string {
   if (!str) return str
   return str.charAt(0).toLowerCase() + str.slice(1)

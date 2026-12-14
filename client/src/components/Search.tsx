@@ -6,7 +6,6 @@ import {
   MagnifyingGlassIcon,
   XMarkIcon,
 } from '@heroicons/react/20/solid'
-import { usePathname } from 'next/navigation'
 import { useForm, SubmitHandler } from 'react-hook-form'
 
 import AccountType from '~/components/AccountType'
@@ -23,7 +22,6 @@ import useSearchHistory from '~/hooks/useSearchHistory'
 import { SearchResult, useInstantSearch, useSearchAddress } from '~/hooks/utils'
 import { getAddress } from '~/utils/addresses'
 import { cn } from '~/utils/tailwind-utils'
-import { sendTrackingData } from '~/utils/tracking'
 
 type SearchForm = {
   searchText: string
@@ -42,18 +40,12 @@ export const SearchModal = ({
 }: {
   onClose: () => void
 }): JSX.Element => {
-  const pathname = usePathname()
   const navigate = useNavigation()
   const { searchAddress, isLoading } = useSearchAddress()
 
   const onSubmit: SubmitHandler<SearchForm> = useCallback(
     async ({ searchText }) => {
       if (isLoading) return
-
-      sendTrackingData('search', {
-        currentPage: pathname ?? 'unknown',
-        searchText,
-      })
 
       const { address } = await searchAddress(searchText)
       if (address) {
@@ -63,7 +55,7 @@ export const SearchModal = ({
       }
       onClose()
     },
-    [isLoading, pathname, searchAddress, onClose, navigate],
+    [isLoading, searchAddress, onClose, navigate],
   )
 
   return (
@@ -372,9 +364,7 @@ export const SearchEntry = ({
               fallbackType={result.type}
               size={18}
             />
-            <div className="shrink-0">
-              {result.globalLabel ?? result.orgLabel ?? displayName}
-            </div>
+            <div className="shrink-0">{displayName}</div>
           </div>
           {result.chainId && <ChainLogo chainId={result.chainId} />}
         </>

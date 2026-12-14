@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 
 import {
-  PencilIcon,
   Square2StackIcon,
   ArrowTopRightOnSquareIcon,
 } from '@heroicons/react/20/solid'
@@ -11,11 +10,9 @@ import Link from '~/components/Link'
 import SplitsAvatar from '~/components/SplitsAvatar'
 import Tooltip from '~/components/Tooltip'
 import DepositButton from '~/components/account-detail/DepositButton'
-import EditLabel from '~/components/auth/LabelModal'
 import { CHAIN_INFO } from '~/constants/chains'
 import { useAppSelector } from '~/hooks/redux'
 import { useDisplayName } from '~/hooks/useENS'
-import { selectLabeledAccountData } from '~/store/authSlice'
 import {
   selectIsChainMismatch,
   selectWeb3Chain,
@@ -28,28 +25,12 @@ import { copyToClipboard } from '~/utils/copyToClipboard'
 const WalletActions = ({ account }: { account: IAccount }): JSX.Element => {
   const { address, chainId } = account
 
-  const labeledAccountData = useAppSelector((state) =>
-    selectLabeledAccountData(state, address, chainId),
-  )
-
   const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
   const isChainMismatch = useAppSelector(selectIsChainMismatch)
 
   return (
     <>
       <div className="flex items-center space-x-4 pl-3">
-        <Tooltip
-          position="bottom"
-          content={labeledAccountData ? 'Edit name' : 'Add name'}
-        >
-          <EditLabel address={address} chainId={chainId}>
-            <button className="focus:outline-none">
-              <PencilIcon
-                className={`w-4 text-gray-500 transition hover:text-black dark:hover:text-white`}
-              />
-            </button>
-          </EditLabel>
-        </Tooltip>
         <Tooltip
           position="bottom"
           content={

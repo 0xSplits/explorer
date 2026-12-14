@@ -117,7 +117,6 @@ const NumberInput = <FormType extends FieldValues>({
             value={field.value}
             autoFocus={autoFocus}
             onClearInput={onClearInput}
-            clearEventName={'clearedNumberInput'}
             isLoading={isLoading}
             secondaryDisplay={
               <div className="shrink-0">

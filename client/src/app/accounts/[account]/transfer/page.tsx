@@ -3,7 +3,7 @@ import React from 'react'
 import { Metadata } from 'next'
 
 import PageComponent from '~/app/accounts/[account]/transfer/transfer-page'
-import { generateAccountPageMetadata } from '~/utils/metadata.server'
+import { generateAccountPageMetadata } from '~/utils/metadata'
 
 async function Page({ params }: { params: Promise<{ account: string }> }) {
   return <PageComponent params={await params} />

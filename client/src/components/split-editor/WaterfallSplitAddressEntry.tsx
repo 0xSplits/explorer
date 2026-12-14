@@ -14,7 +14,6 @@ import { useAppSelector } from '~/hooks/redux'
 import { validateAddress } from '~/hooks/useENS'
 import { SplitForm } from '~/hooks/useSplitAction'
 import { selectWeb3Chain } from '~/store/splitsSlice'
-import { ILabel } from '~/types'
 
 export type WaterfallFormTranche = {
   size?: number
@@ -26,7 +25,6 @@ export type WaterfallFormTranche = {
 export type WaterfallForm = FieldValues & {
   token: string
   tranches: WaterfallFormTranche[]
-  label: ILabel
 }
 
 const WaterfallSplitAddressEntry = ({

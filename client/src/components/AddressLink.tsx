@@ -1,7 +1,5 @@
 import React from 'react'
 
-import { usePathname } from 'next/navigation'
-
 import Link from '~/components/Link'
 import AccountPopover from '~/components/account-preview/AccountPopover'
 import { SupportedChainId } from '~/constants/chains'
@@ -16,7 +14,6 @@ const AddressLink = ({
   multichain,
   shouldShortenAddress,
   linkCss,
-  index,
   align = 'center',
 }: {
   address: IAddress
@@ -25,21 +22,12 @@ const AddressLink = ({
   multichain?: boolean
   shouldShortenAddress?: boolean
   linkCss?: string
-  index?: number
   align?: 'start' | 'center' | 'end'
 }): JSX.Element => {
-  const pathname = usePathname()
-
   return (
     <AccountPopover account={{ address, chainId }} align={align}>
       <Link
         path={`/accounts/${address}?chainId=${chainId}`}
-        eventName="selectAccountName"
-        eventProperties={{
-          address: address,
-          position: index !== undefined ? index + 1 : undefined,
-          source: pathname ?? 'unknown',
-        }}
         className={`hover:underline ${linkCss}`}
       >
         {multichain ? (

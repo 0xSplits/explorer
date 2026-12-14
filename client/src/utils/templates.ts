@@ -81,13 +81,11 @@ export const getDiversifierQuoteAmounts: (
   arg1: IBalance,
   arg2: ISplit,
   arg3: ISwapper[],
-  arg4?: boolean,
 ) => Promise<IDiversifierSwapBalance> = async (
   chainId,
   passThroughWalletBalances,
   split,
   swappers,
-  isOwner,
 ) => {
   const swapperAddresses = swappers.map((swapper) => swapper.address)
   const nonSwapperRecipientAddresses = split.recipients
@@ -151,7 +149,6 @@ export const getDiversifierQuoteAmounts: (
           chainId,
           swapper,
           combinedBalancesPerRecipient[accountAddress],
-          isOwner,
         )
 
         Object.keys(quoteAmounts).map((swapBalanceId) => {

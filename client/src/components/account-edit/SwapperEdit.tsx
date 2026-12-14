@@ -108,12 +108,6 @@ const TokenToBeneficiaryEdit = ({
       <div className="flex justify-end">
         <TransactionButton
           chainId={swapper.chainId}
-          eventName={'clickedEditSwapperToken'}
-          eventProperties={{
-            location: 'swapperEdit',
-            address: swapper.address,
-            tokenToBeneficiary,
-          }}
           variant={'default'}
           isDisabled={
             !connectedAddress ||
@@ -181,12 +175,6 @@ const BeneficiaryEdit = ({ swapper }: { swapper: ISwapper }): JSX.Element => {
       <div className="flex justify-end">
         <TransactionButton
           chainId={swapper.chainId}
-          eventName={'clickedEditSwapperBeneficiary'}
-          eventProperties={{
-            location: 'swapperEdit',
-            address: swapper.address,
-            beneficiary,
-          }}
           variant={'default'}
           isDisabled={
             !connectedAddress ||
@@ -247,12 +235,6 @@ const OracleEdit = ({ swapper }: { swapper: ISwapper }): JSX.Element => {
       <div className="flex justify-end">
         <TransactionButton
           chainId={swapper.chainId}
-          eventName={'clickedEditSwapperOracle'}
-          eventProperties={{
-            location: 'swapperEdit',
-            address: swapper.address,
-            oracle,
-          }}
           variant={'default'}
           isDisabled={
             !connectedAddress ||
@@ -324,12 +306,6 @@ const DefaultScaledOfferFactorEdit = ({
       <div className="flex justify-end">
         <TransactionButton
           chainId={swapper.chainId}
-          eventName={'clickedEditSwapperDefaultScaledOfferFactor'}
-          eventProperties={{
-            location: 'swapperEdit',
-            address: swapper.address,
-            defaultScaledOfferFactor,
-          }}
           variant={'default'}
           isDisabled={
             !connectedAddress ||
@@ -452,12 +428,6 @@ const PairOverridesEdit = ({ swapper }: { swapper: ISwapper }): JSX.Element => {
       <div className="flex justify-end">
         <TransactionButton
           chainId={swapper.chainId}
-          eventName={'clickedEditSwapperScaledOfferFactorOverrides'}
-          eventProperties={{
-            location: 'swapperEdit',
-            address: swapper.address,
-            numPairOverrides: pairOverrideFields.length,
-          }}
           variant={'default'}
           isDisabled={!connectedAddress || !!errors.pairOverrides}
           isLoading={isUpdatingPairOverrides}
@@ -568,7 +538,6 @@ const CustomOverrides = ({
                       type="button"
                       circle
                       onClick={() => removePairOverride(index)}
-                      eventName={'clearedPairOverride'}
                       size="xs"
                       variant="gray"
                     >
@@ -595,7 +564,6 @@ const CustomOverrides = ({
               type="button"
               circle
               onClick={() => setIsAddingPairOverride(false)}
-              eventName={'clearedPairOverride'}
               size="xs"
               variant="gray"
             >

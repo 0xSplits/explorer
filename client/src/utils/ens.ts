@@ -1,19 +1,16 @@
-import { isEmpty, sortBy, zipWith } from 'lodash'
+import { isEmpty, zipWith } from 'lodash'
 import { createPublicClient, getAddress, http } from 'viem'
 import { mainnet } from 'viem/chains'
 import { normalize } from 'viem/ens'
 
 import { CHAIN_INFO, SupportedChainId } from '~/constants/chains'
 import { PendingCalls } from '~/store/ensSlice'
-import { BackendAccount, IAccount } from '~/types'
-import { getChainIdRank } from '~/utils'
+import { IAccount } from '~/types'
 import { getReadReverseRecordsContract } from '~/utils/reverseRecords'
 
 export const ensPublicClient = createPublicClient({
   chain: mainnet,
-  transport: http(
-    `https://eth-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`,
-  ),
+  transport: http(CHAIN_INFO[mainnet.id].rpcUrls[0]),
 })
 export const reverseRecords = getReadReverseRecordsContract({
   publicClient: ensPublicClient,
@@ -96,20 +93,4 @@ export const getAccountsFromPendingCalls = (
   )
 
   return accounts
-}
-
-export const getHighestPriorityLabel = (
-  accounts: BackendAccount[],
-): string | undefined => {
-  if (accounts.length === 0) {
-    return undefined
-  }
-
-  if (new Set(accounts.map((a) => a.address)).size !== 1) {
-    throw new Error('All accounts must have the same address')
-  }
-
-  const sorted = sortBy(accounts, (a) => getChainIdRank(a.chainId))
-  const label = sorted.find((a) => a.label)?.label
-  return label ?? ''
 }

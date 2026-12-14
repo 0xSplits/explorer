@@ -213,7 +213,6 @@ export default function SplitEdit({
           <TransactionButton
             chainId={account.chainId}
             fullWidth
-            eventProperties={{ location: 'splitEdit' }}
             variant={'default'}
             isDisabled={!validSplit}
             isLoading={isProcessing || isProcessingV2}

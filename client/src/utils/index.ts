@@ -13,7 +13,6 @@ import {
   FULL_CHAIN_SUPPORT_LIST,
   L2_CHAINS,
 } from '~/constants/chains'
-import { addSentryBreadcrumb } from '~/utils/errors'
 
 export const isSupportedChainId = (
   chainId: number | undefined | null,
@@ -72,7 +71,6 @@ export const parseChainId = (chainId: string): SupportedChainId => {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const customStringify = (val: any): string => {
-  addSentryBreadcrumb('custom stringify')
   return JSON.stringify(val, (_, value) =>
     typeof value === 'bigint' ? value.toString() : value,
   )

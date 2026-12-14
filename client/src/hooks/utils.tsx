@@ -1,12 +1,4 @@
-import React, {
-  Dispatch,
-  SetStateAction,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   compact,
@@ -28,17 +20,11 @@ import { ZERO } from '~/constants/splits'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
 import { useLookupENS } from '~/hooks/useENS'
 import useParseTokens from '~/hooks/useParseTokens'
-import { useServerRequests } from '~/hooks/useRequests'
-import {
-  selectAllWatchedAccounts,
-  selectTestnetMode,
-  selectWatchedAddresses,
-} from '~/store/authSlice'
+import { selectTestnetMode } from '~/store/settingsSlice'
 import {
   selectAccounts,
   selectWeb3Chain,
   selectWeb3ConnectedAddress,
-  selectWeb3ConnectedChain,
   selectWeb3WalletClient,
 } from '~/store/splitsSlice'
 import { tokensActions } from '~/store/tokensSlice'
@@ -51,10 +37,8 @@ import {
   IBalance,
   IUser,
 } from '~/types'
-import { GqlAccountType } from '~/types/gqlTypes'
 import { getAllChainIds, parseChainId } from '~/utils'
 import {
-  dedupAccounts,
   getAccountBalances,
   getAccountOwner,
   getLoadedAccountTokensList,
@@ -70,7 +54,6 @@ import {
   ownershipOf,
   ownershipOfLiquidSplit,
 } from '~/utils/splits'
-import { sendTrackingData } from '~/utils/tracking'
 import { getUpstreamAccounts } from '~/utils/users'
 
 export function useTransactionPending({
@@ -206,30 +189,19 @@ export function useAllChainIds(): SupportedChainId[] {
 export type SearchResult = {
   address: IAddress
   type: IAccountType['type']
-  globalLabel: string | null
-  orgLabel?: string | null
   chainId: SupportedChainId
 }
 
-type SearchResultResponse = Omit<SearchResult, 'type' | 'chainId'> & {
-  type: GqlAccountType
-  chainId: string
-}
-
 const CHECK_EXACT_MATCH_TIMEOUT = 250
-const FETCH_RESULTS_TIMEOUT = 250
 
 export function useInstantSearch(query: string): {
   results: SearchResult[]
   isLoading: boolean
 } {
-  const { serverGetRequest } = useServerRequests()
   const { searchAddress } = useSearchAddress()
 
   // Need to custom handle loading state due to debounce functions
-  const [isLoadingExactMatch, setIsLoadingExactMatch] = useState(false)
-  const [isLoadingSearch, setIsLoadingSearch] = useState(false)
-  const isLoading = isLoadingExactMatch || isLoadingSearch
+  const [isLoading, setIsLoadingExactMatch] = useState(false)
 
   // Track latest query to make sure we're only setting latest results (i.e. if
   // a previous request is slow to complete, make sure we ignore it and do not
@@ -239,7 +211,6 @@ export function useInstantSearch(query: string): {
     latestQueryRef.current = query
   }, [query])
 
-  const [searchResults, setSearchResults] = useState<SearchResult[]>([])
   const [exactMatch, setExactMatch] = useState<SearchResult[]>([])
 
   const chainIds = useAllChainIds()
@@ -262,7 +233,6 @@ export function useInstantSearch(query: string): {
             const results = accountData.chainIds.map((chainId) => ({
               address: accountData.address,
               type: gqlAccountTypeToIAccountType(accountData.type),
-              globalLabel: null,
               chainId: parseChainId(chainId),
             }))
             setIsLoadingExactMatch(false)
@@ -286,47 +256,8 @@ export function useInstantSearch(query: string): {
     checkExactMatch(trimmedQuery)
   }, [trimmedQuery, checkExactMatch])
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const fetchResults = useCallback(
-    debounce(async (query: string) => {
-      if (!query) {
-        setSearchResults([])
-        setIsLoadingSearch(false)
-        return
-      }
-
-      const response = await serverGetRequest<{
-        results: SearchResultResponse[]
-      }>({
-        path: `/api/public/search`,
-        params: {
-          query: query,
-          chainIds: chainIds.join(','),
-        },
-      })
-
-      if (response) {
-        if (query === latestQueryRef.current) {
-          const results = response.data.results.map((result) => ({
-            ...result,
-            type: gqlAccountTypeToIAccountType(result.type),
-            chainId: parseInt(result.chainId) as SupportedChainId,
-          }))
-          setIsLoadingSearch(false)
-          setSearchResults(results)
-        }
-      }
-    }, FETCH_RESULTS_TIMEOUT),
-    [serverGetRequest, setSearchResults],
-  )
-
-  useEffect(() => {
-    if (trimmedQuery !== '') setIsLoadingSearch(true)
-    fetchResults(trimmedQuery)
-  }, [trimmedQuery, fetchResults])
-
   return {
-    results: dedupAccounts([...exactMatch, ...searchResults]),
+    results: exactMatch,
     isLoading,
   }
 }
@@ -336,7 +267,6 @@ export function useSwitchConnectedNetwork(): (
   onSuccess?: () => void,
 ) => Promise<void> {
   const { switchChainAsync } = useSwitchChain()
-  const connectedChain = useAppSelector(selectWeb3ConnectedChain)
   const walletClient = useAppSelector(selectWeb3WalletClient)
 
   const switchNetwork = useCallback(
@@ -344,10 +274,6 @@ export function useSwitchConnectedNetwork(): (
       if (!value) return
 
       if (walletClient && switchChainAsync) {
-        sendTrackingData('updateConnectedChain', {
-          newNetwork: value,
-          currentChainId: connectedChain?.id,
-        })
         try {
           await switchChainAsync({ chainId: value })
         } catch (error) {
@@ -372,27 +298,10 @@ export function useSwitchConnectedNetwork(): (
         if (onSuccess) onSuccess()
       }
     },
-    [connectedChain?.id, walletClient, switchChainAsync],
+    [walletClient, switchChainAsync],
   )
 
   return switchNetwork
-}
-
-export function useWatchedAddresses({
-  includeConnectedWallet,
-}: {
-  includeConnectedWallet: boolean
-}): IAddress[] {
-  const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
-  const watchedAddresses = useAppSelector(selectWatchedAddresses)
-
-  const filteredWatchedAddresses = includeConnectedWallet
-    ? (connectedAddress ? [connectedAddress] : []).concat(
-        watchedAddresses.filter((address) => address !== connectedAddress),
-      )
-    : watchedAddresses
-
-  return filteredWatchedAddresses
 }
 
 export function useConnectedAccounts(): IAccount[] {
@@ -418,16 +327,9 @@ export function useDashboardAccounts(chainId?: SupportedChainId): IAccount[] {
       }))
     : []
 
-  const watchedBackendAccounts = useAppSelector(selectAllWatchedAccounts)
-
-  const allAccounts = dedupAccounts([
-    ...watchedBackendAccounts,
-    ...connectedAccounts,
-  ])
-
   return chainId
-    ? allAccounts.filter((account) => account.chainId === chainId)
-    : allAccounts
+    ? connectedAccounts.filter((account) => account.chainId === chainId)
+    : connectedAccounts
 }
 
 export function useWatchedBalances(): {
@@ -648,18 +550,6 @@ export function useWatchedEarnings(): {
   }
 }
 
-export function useGlobalToggle(): {
-  globalToggle: boolean | undefined
-  setGlobalToggle: Dispatch<SetStateAction<boolean | undefined>>
-} {
-  const [globalToggle, setGlobalToggle] = useLocalStorage<boolean>(
-    'splits.globalToggle',
-    false,
-  )
-
-  return { globalToggle, setGlobalToggle }
-}
-
 export function useSplitsShowZeroBalance(): {
   getShowZeroBalance: (address: IAddress, chainId: SupportedChainId) => boolean
   setShowZeroBalance: (
@@ -697,5 +587,3 @@ export function useSplitsShowZeroBalance(): {
 
   return { getShowZeroBalance, setShowZeroBalance }
 }
-
-// TODO: Move it so all active org related hooks are together?

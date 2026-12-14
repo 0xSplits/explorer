@@ -10,7 +10,6 @@ import {
   DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu'
 import { cn } from '~/utils/tailwind-utils'
-import { sendTrackingData, TrackingProperties } from '~/utils/tracking'
 
 export type DropdownButtonItem = {
   description: string
@@ -18,8 +17,6 @@ export type DropdownButtonItem = {
   onClick: () => void
   default?: boolean
   icon?: React.ReactNode
-  eventName?: string
-  eventProperties?: TrackingProperties
 }
 
 export type DropdownButtonProps = ButtonProps & {
@@ -62,9 +59,6 @@ const DropdownButton = React.forwardRef<HTMLButtonElement, DropdownButtonProps>(
                 key={index}
                 onClick={() => {
                   item.onClick()
-                  if (item.eventName) {
-                    sendTrackingData(item.eventName, item.eventProperties)
-                  }
                 }}
               >
                 <div className="flex space-x-3">

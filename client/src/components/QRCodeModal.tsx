@@ -8,7 +8,6 @@ import Modal from '~/components/Modal'
 import SplitsAvatar from '~/components/SplitsAvatar'
 import { useDisplayName } from '~/hooks/useENS'
 import { IAddress } from '~/types'
-import { sendTrackingData } from '~/utils/tracking'
 
 const QRCodeModal = ({
   id,
@@ -21,9 +20,6 @@ const QRCodeModal = ({
 
   const closeModal = () => {
     setIsModalOpen(false)
-    sendTrackingData('closeQRCodeModal', {
-      id,
-    })
   }
 
   const cancelButtonRef = useRef(null)

@@ -2,8 +2,6 @@ import React from 'react'
 
 import { Menu } from '@headlessui/react'
 
-import { sendTrackingData } from '~/utils/tracking'
-
 interface MenuItem {
   title: string
   icon?: JSX.Element
@@ -45,10 +43,6 @@ const DropdownMenu = ({
               {({ active }) => (
                 <button
                   onClick={() => {
-                    sendTrackingData('menuOptionSelect', {
-                      name: item.title,
-                      menuTitle,
-                    })
                     item.onClick()
                   }}
                   className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-white focus:outline-none ${

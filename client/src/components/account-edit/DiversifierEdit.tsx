@@ -273,12 +273,6 @@ export default function EditDiversifier({
           isDisabled={!isValidDiversifier}
           onClick={() => handleSubmit(onSubmit)}
           type={'submit'}
-          eventName={'clickedEditDiversifier'}
-          eventProperties={{
-            location: 'editDiversifier',
-            address: passThroughWallet.address,
-            numRecipients: recipientFields.length,
-          }}
           isLoading={isProcessing}
         >
           Update Diversifier
@@ -321,7 +315,6 @@ const DiversifierRecipients = ({
               isRemovable={index !== 0}
               buttonProps={{
                 onClick: () => removeRecipient(index),
-                eventName: 'clearedDiversifierRecipient',
               }}
             >
               <>Destination {index + 1}</>

@@ -5,7 +5,6 @@ import { isAddress } from 'viem'
 import { ADDRESS_ZERO } from '~/constants/addresses'
 import { SupportedChainId } from '~/constants/chains'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
-import { selectTokenWhitelist } from '~/store/authSlice'
 import { selectWeb3Chain, selectWeb3PublicClient } from '~/store/splitsSlice'
 import {
   selectToken,
@@ -246,12 +245,6 @@ export const useShouldDisplayTokenInBalances: (
   chainId: SupportedChainId,
 ) => boolean = (token, chainId) => {
   const tokenMetadata = useTokenMetadata(token, chainId)
-  const tokenWhitelist = useAppSelector(selectTokenWhitelist)
 
-  return shouldDisplayTokenInBalances(
-    token,
-    chainId,
-    tokenMetadata,
-    tokenWhitelist,
-  )
+  return shouldDisplayTokenInBalances(token, chainId, tokenMetadata)
 }

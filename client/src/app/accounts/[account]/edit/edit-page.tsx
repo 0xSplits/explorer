@@ -10,7 +10,6 @@ import AccountHeader from '~/components/account-detail/AccountHeader'
 import Header from '~/components/auth/Header'
 import OneColumnLayout from '~/components/page-layouts/OneColumnLayout'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
-import { selectTokenWhitelistTokens } from '~/store/authSlice'
 import {
   fetchAccountsById,
   selectAccount,
@@ -53,7 +52,6 @@ const SUPPORTED_EDIT_TYPES = [
 function EditPage({ params }: { params: { account: string } }) {
   const dispatch = useAppDispatch()
   const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
-  const tokenWhitelist = useAppSelector(selectTokenWhitelistTokens)
 
   const chain = useAppSelector(selectWeb3Chain)
   const chainId = chain?.id ?? mainnet.id
@@ -78,7 +76,6 @@ function EditPage({ params }: { params: { account: string } }) {
       dispatch(
         fetchAccountsById({
           accounts: [account],
-          tokenWhitelist,
           connectedAddress,
           allowMissing: true,
         }),
@@ -90,7 +87,6 @@ function EditPage({ params }: { params: { account: string } }) {
     isAccountFullyLoaded,
     isLoadingAccount,
     account,
-    tokenWhitelist,
     dispatch,
   ])
 

@@ -99,16 +99,6 @@ export const shortenENS: (arg0?: string) => string | undefined = (ens) => {
     : ens
 }
 
-export const isEthOrWrappedEth = (
-  chainId: SupportedChainId,
-  token: string,
-): boolean => {
-  return (
-    token === ADDRESS_ZERO ||
-    token === CHAIN_INFO[chainId].wrappedNativeTokenAddress
-  )
-}
-
 export const isContract = async (
   address: IAddress,
 ): Promise<boolean | undefined> => {

@@ -18,7 +18,6 @@ import { ADDRESS_ZERO, CHAOS_LIQUID_SPLIT_ADDRESS } from '~/constants/addresses'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
 import { useEventHandlers } from '~/hooks/useEventHandler'
 import { useNavigation } from '~/hooks/useNavigation'
-import { useSetLabel } from '~/hooks/useRequests'
 import { useTransactionError, useTransactionPending } from '~/hooks/utils'
 import {
   selectWeb3Chain,
@@ -26,18 +25,16 @@ import {
   selectWeb3SplitsClient,
   splitsActions,
 } from '~/store/splitsSlice'
-import { IAddress, ILiquidSplit, IRecipient, ILabel } from '~/types'
+import { IAddress, ILiquidSplit, IRecipient } from '~/types'
 import { lowercaseFirstLetter } from '~/utils/display'
 import { captureException } from '~/utils/errors'
 import { chaosLiquidSplitAbi } from '~/utils/liquidSplit'
 import { getTransactionOverrides } from '~/utils/requests'
-import { sendTrackingData } from '~/utils/tracking'
 
 export const useCreateLiquidSplit = (): {
   createLiquidSplit: (
     holders: IRecipient[],
     splitDistributorFee: number,
-    label: ILabel | undefined,
   ) => Promise<void>
   isProcessing: boolean
 } => {
@@ -45,7 +42,6 @@ export const useCreateLiquidSplit = (): {
   const appDispatch = useAppDispatch()
   const [isProcessing, setIsProcessing] = useState(false)
   const { data: walletClient } = useWalletClient()
-  const chain = useAppSelector(selectWeb3Chain)
 
   const isCanceled = useRef<boolean>(false)
   useEffect(() => {
@@ -73,14 +69,8 @@ export const useCreateLiquidSplit = (): {
     isProcessing,
   })
 
-  const { setLabel } = useSetLabel()
-
   const createLiquidSplit = useCallback(
-    async (
-      holders: IRecipient[],
-      splitDistributorFee: number,
-      label: ILabel | undefined,
-    ) => {
+    async (holders: IRecipient[], splitDistributorFee: number) => {
       if (!walletClient) return
 
       toastId.current = toast.loading(
@@ -109,12 +99,6 @@ export const useCreateLiquidSplit = (): {
         const liquidSplitId = decodedLog?.args?.ls
 
         if (event?.blockNumber && liquidSplitId) {
-          sendTrackingData('createdLiquidSplit', {
-            liquidSplitId,
-            numHolders: holders.length,
-            distributorFee: splitDistributorFee,
-          })
-
           toast.success('Liquid Split created!', {
             id: toastId.current,
           })
@@ -126,14 +110,6 @@ export const useCreateLiquidSplit = (): {
             }),
           )
 
-          if (label && label.name.length > 0 && chain) {
-            setLabel(
-              { address: liquidSplitId, chainId: chain.id },
-              label.name,
-              label.isGlobal,
-            )
-          }
-
           navigate(`/accounts/${liquidSplitId}`)
         } else {
           toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
@@ -144,14 +120,7 @@ export const useCreateLiquidSplit = (): {
         if (!isCanceled.current) setIsProcessing(false)
       }
     },
-    [
-      walletClient,
-      sdkCreateLiquidSplit,
-      appDispatch,
-      chain,
-      navigate,
-      setLabel,
-    ],
+    [walletClient, sdkCreateLiquidSplit, appDispatch, navigate],
   )
 
   return { createLiquidSplit, isProcessing }
@@ -278,10 +247,6 @@ export function useDistributeFunds(split: ILiquidSplit | undefined): {
             hash: txHash,
           })
           if (transaction.status === 'success') {
-            sendTrackingData('ranDistributeLiquidSplit', {
-              address,
-              numHolders: accounts.length,
-            })
             toast.success('Balance distributed!', {
               id: toastId.current,
             })
@@ -315,11 +280,6 @@ export function useDistributeFunds(split: ILiquidSplit | undefined): {
         })
         const event = result?.[0]
         if (event) {
-          sendTrackingData('ranDistributeLiquidSplit', {
-            address,
-            numHolders: accounts.length,
-          })
-
           handleDistributeToken(event as unknown as Log)
 
           toast.success('Balance distributed!', {

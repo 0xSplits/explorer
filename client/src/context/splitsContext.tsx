@@ -21,20 +21,12 @@ import { ADDRESS_ZERO } from '~/constants/addresses'
 import { CHAIN_INFO } from '~/constants/chains'
 import { ZERO } from '~/constants/splits'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
-import { debouncedReverseENSLookup, debouncedLabelLookup } from '~/hooks/useENS'
+import { debouncedReverseENSLookup } from '~/hooks/useENS'
 import { useEventHandlers } from '~/hooks/useEventHandler'
-import { useGlobalLabels } from '~/hooks/useRequests'
 import { useAllChainIds } from '~/hooks/utils'
-import {
-  selectTestnetMode,
-  selectTokenWhitelistTokens,
-} from '~/store/authSlice'
-import {
-  ensActions,
-  selectPendingEnsCalls,
-  selectPendingLabelCalls,
-} from '~/store/ensSlice'
+import { ensActions, selectPendingEnsCalls } from '~/store/ensSlice'
 import { selectProcessedEvents, eventsActions } from '~/store/eventsSlice'
+import { selectTestnetMode } from '~/store/settingsSlice'
 import {
   splitsActions,
   fetchAccountsById,
@@ -75,8 +67,6 @@ export default function SplitsContextComp({
   const chain = useAppSelector(selectWeb3Chain)
   const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
 
-  const tokenWhitelist = useAppSelector(selectTokenWhitelistTokens)
-
   // Need to create our own websocket public client instead of useWebsocketPublicClient
   // due to bug in Viem
   const publicClient = useAppSelector(selectWeb3PublicClient)
@@ -112,9 +102,6 @@ export default function SplitsContextComp({
   const tokensPendingCalls = useAppSelector((state) =>
     selectPendingTokensCalls(state),
   )
-
-  const labelPendingCalls = useAppSelector(selectPendingLabelCalls)
-  const { getGlobalLabels } = useGlobalLabels()
 
   const {
     handleCreateOrUpdateSplit,
@@ -170,19 +157,6 @@ export default function SplitsContextComp({
   }, [appDispatch, mounted, chain, ensPendingCalls])
 
   useEffect(() => {
-    let debouncedFn: ReturnType<typeof debouncedLabelLookup>
-    if (!isEmpty(labelPendingCalls)) {
-      debouncedFn = debouncedLabelLookup(
-        appDispatch,
-        labelPendingCalls,
-        getGlobalLabels,
-      )
-      debouncedFn()
-    }
-    return () => debouncedFn?.cancel()
-  }, [labelPendingCalls, appDispatch, getGlobalLabels])
-
-  useEffect(() => {
     let debouncedFn: ReturnType<typeof debouncedPriceLookup> | undefined =
       undefined
 
@@ -223,11 +197,7 @@ export default function SplitsContextComp({
           } else {
             const [ethBalance, erc20TokenMap] = await Promise.all([
               rpcPublicClient.getBalance({ address: connectedAddress }),
-              fetchTransferredErc20s(
-                [connectedAddress],
-                chain.id,
-                tokenWhitelist,
-              ),
+              fetchTransferredErc20s([connectedAddress], chain.id),
             ])
             if (isCanceled) return
 
@@ -279,7 +249,6 @@ export default function SplitsContextComp({
     return () => {
       isCanceled = true
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connectedAddress, chain, appDispatch])
 
   const allChainIds = useAllChainIds()
@@ -297,7 +266,6 @@ export default function SplitsContextComp({
                 chainId,
                 address: connectedAddress,
               })),
-              tokenWhitelist,
               connectedAddress,
               allowMissing: true,
             }),

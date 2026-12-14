@@ -7,7 +7,6 @@ import React, { ReactNode, Suspense } from 'react'
 import { SplitsProvider as SdkProvider } from '@0xsplits/splits-sdk-react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import dynamic from 'next/dynamic'
-import { usePathname } from 'next/navigation'
 import { Provider } from 'react-redux'
 import { Toaster } from 'sonner'
 
@@ -15,13 +14,11 @@ import GlobalModal from '~/components/GlobalModal'
 import Layout from '~/components/Layout'
 import LoadingIndicator from '~/components/LoadingIndicator'
 import LoadingSpinner from '~/components/LoadingSpinner'
-import LoginModal from '~/components/LoginModal'
 import AuthProvider from '~/context/authContext'
 import SplitsProvider from '~/context/splitsContext'
 import { useAppSelector } from '~/hooks/redux'
 import { selectWeb3Chain } from '~/store/splitsSlice'
 import { store } from '~/store/store'
-import { initTracking, sendTrackingData } from '~/utils/tracking'
 
 // Dynamic imports with ssr: false to prevent indexedDB errors during build
 // WalletConnect and other Web3 dependencies use indexedDB which is not available on the server
@@ -35,12 +32,6 @@ const RainbowProvider = dynamic(
   { ssr: false },
 )
 
-const isClientSide = typeof window !== 'undefined'
-
-if (isClientSide) {
-  initTracking()
-}
-
 const queryClient = new QueryClient()
 
 export default function App({
@@ -48,15 +39,6 @@ export default function App({
 }: {
   children: ReactNode
 }): JSX.Element {
-  const pathname = usePathname()
-  React.useEffect(() => {
-    if (pathname) {
-      sendTrackingData('pageview', {
-        pathname,
-      })
-    }
-  }, [pathname])
-
   const toasterElement = (
     <Toaster
       toastOptions={{
@@ -105,24 +87,12 @@ export default function App({
   )
 }
 
-const shouldShowSidebar = (pathname = ''): boolean => {
-  if (/\/statements\/[^/]*\/share\//.test(pathname)) {
-    //hide sidebar on the statement share page
-    return false
-  }
-  return true
-}
-
 const AppContainer = ({ children }: { children: ReactNode }): JSX.Element => {
-  const pathname = usePathname()
-
   const chain = useAppSelector(selectWeb3Chain)
 
-  const displaySidebar = shouldShowSidebar(pathname)
   return (
-    <Layout displaySidebar={displaySidebar}>
+    <Layout>
       <Suspense fallback={<LoadingIndicator />}>
-        <LoginModal />
         <GlobalModal />
         {chain ? children : <LoadingIndicator />}
       </Suspense>

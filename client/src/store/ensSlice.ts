@@ -12,26 +12,17 @@ type IResolveEnsCallPayload = {
   account: IAccount
 }[]
 
-type IResolveLabelCallPayload = {
-  label: string
-  account: IAccount
-}[]
-
 export type PendingCalls = NumericDictionary<Dictionary<boolean>>
 export type ResolvedCalls = NumericDictionary<Dictionary<string | undefined>>
 
 interface EnsState {
   pendingEnsCalls: PendingCalls
   ensCache: ResolvedCalls
-  pendingLabelCalls: PendingCalls
-  labelsCache: ResolvedCalls
 }
 
 const initialState: EnsState = {
   pendingEnsCalls: {},
   ensCache: {},
-  pendingLabelCalls: {},
-  labelsCache: {},
 }
 
 export const ensSlice = createSlice({
@@ -59,28 +50,6 @@ export const ensSlice = createSlice({
         state.ensCache[chainId] = state.ensCache[chainId] ?? {}
         state.ensCache[chainId][address] = ensCall.ens
         delete state.pendingEnsCalls[chainId]?.[address]
-      })
-    },
-    addLabelCall: (state, action: PayloadAction<IAccount>) => {
-      const { address, chainId } = action.payload
-      state.labelsCache[chainId] = state.labelsCache[chainId] ?? {}
-      state.pendingLabelCalls[chainId] = state.pendingLabelCalls[chainId] ?? {}
-      if (
-        address in state.labelsCache[chainId] ||
-        state.pendingLabelCalls[chainId][address]
-      )
-        return
-      state.pendingLabelCalls[chainId][address] = true
-    },
-    resolveLabelCall: (
-      state,
-      action: PayloadAction<IResolveLabelCallPayload>,
-    ) => {
-      each(action.payload, (labelCall) => {
-        const { address, chainId } = labelCall.account
-        state.labelsCache[chainId] = state.labelsCache[chainId] ?? {}
-        state.labelsCache[chainId][address] = labelCall.label
-        delete state.pendingLabelCalls[chainId]?.[address]
       })
     },
   },
@@ -130,36 +99,6 @@ export const selectEnsList = createSelector(
   (ensCache, accounts) => {
     return accounts.map(
       ({ address, chainId }) => ensCache[chainId]?.[getAddress(address)],
-    )
-  },
-)
-
-export const selectPendingLabelCalls = (state: RootState): PendingCalls =>
-  state.ens.pendingLabelCalls
-
-const selectEnsLabels = (state: RootState): ResolvedCalls =>
-  state.ens.labelsCache
-
-export const selectLabel = createSelector(
-  selectEnsLabels,
-  (_: RootState, address?: IAddress, chainId?: SupportedChainId) => ({
-    address,
-    chainId,
-  }),
-  (ensLabels, account) => {
-    const { address, chainId } = account
-    if (!address) return
-    if (!chainId) return
-
-    return ensLabels[chainId]?.[getAddress(address)]
-  },
-)
-export const selectLabelList = createSelector(
-  selectEnsLabels,
-  (_: RootState, accounts: IAccount[]) => accounts,
-  (ensLabels, accounts) => {
-    return accounts.map(
-      ({ address, chainId }) => ensLabels[chainId]?.[getAddress(address)],
     )
   },
 )

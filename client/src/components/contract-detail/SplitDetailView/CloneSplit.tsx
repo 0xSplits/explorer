@@ -20,7 +20,6 @@ import { useLookupSplitV2Clonable } from '~/hooks/useSplitAction'
 import { useAllChainIds } from '~/hooks/utils'
 import { ISplit, IAddress } from '~/types'
 import { getSplitRouterParams } from '~/utils/splits'
-import { sendTrackingData } from '~/utils/tracking'
 
 const CloneSplit = ({
   split,
@@ -42,11 +41,6 @@ const CloneSplit = ({
       filename: `0xSplits--recipient-export--${split.address}--network_${split.chainId}.csv`,
     })
     const csv = generateCsv(csvConfig)(csvData)
-    sendTrackingData('downloadSplitRecipients', {
-      address: split.address,
-      numRecipients: sortedRecipients.length,
-      type: split.type,
-    })
     download(csvConfig)(csv)
   }
 
@@ -111,12 +105,6 @@ const CloneSplit = ({
                     split,
                     viewingAsAddress,
                   )}&chainId=${chainId}`}
-                  eventName="duplicateSplit"
-                  eventProperties={{
-                    address: split.address,
-                    numRecipients: sortedRecipients.length,
-                    type: 'split',
-                  }}
                   newTab
                 >
                   {dropdownItem}

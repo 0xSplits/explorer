@@ -1,4 +1,3 @@
-import { Dictionary } from 'lodash'
 import {
   Address,
   createPublicClient,
@@ -106,41 +105,6 @@ export const getTransactionOverrides = () => {
   return {
     value: BigInt(0),
   }
-}
-
-// These origins are only used in vercel server-side edge's runtime.
-// They're needed because there's no browser origin in there to achieve CORS validation.
-const CLIENT_ORIGIN_MAPPING: Dictionary<string> = {
-  development: 'http://localhost:3000',
-  dev: 'https://explorer.testing.splits.org',
-  staging: 'https://explorer.staging.splits.org',
-  production: 'https://explorer.splits.org',
-}
-
-export const CLIENT_ORIGIN =
-  CLIENT_ORIGIN_MAPPING[process.env.APP_ENV ?? 'development']
-
-export const AXIOS_CONFIG = {
-  baseURL: process.env.SERVER_ORIGIN,
-  ...(process.env.APP_ENV === 'development'
-    ? {
-        proxy: {
-          protocol: 'http',
-          host: '127.0.0.1',
-          port: 8080,
-        },
-      }
-    : {}),
-}
-
-export const getPathWithParams = (
-  path: string,
-  params: { [key: string]: string | boolean | number },
-) => {
-  const paramsString = Object.keys(params)
-    .map((key) => `${key}=${encodeURIComponent(params[key])}`)
-    .join('&')
-  return `${path}${paramsString ? `?${paramsString}` : ''}`
 }
 
 export const hasBytecode = async (

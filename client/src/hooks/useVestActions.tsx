@@ -24,7 +24,6 @@ import {
 } from '~/store/splitsSlice'
 import { lowercaseFirstLetter } from '~/utils/display'
 import { getTransactionOverrides } from '~/utils/requests'
-import { sendTrackingData } from '~/utils/tracking'
 
 export const useCreateVestingModule = (): {
   createVestingModule: (
@@ -89,11 +88,6 @@ export const useCreateVestingModule = (): {
         const vestingModuleId = decodedLog?.args?.vestingModule
 
         if (event?.blockNumber && vestingModuleId) {
-          sendTrackingData('createdVestingModule', {
-            beneficiary,
-            vestingPeriod: vestingPeriodSeconds,
-          })
-
           appDispatch(
             splitsActions.loadingAccount({
               address: vestingModuleId,
@@ -176,11 +170,6 @@ export const useStartVest = (
           transactionOverrides: getTransactionOverrides(),
         })
         if (events) {
-          sendTrackingData('startedVest', {
-            vestingModuleId,
-            tokens,
-          })
-
           handleCreateVestingStream(events)
 
           toast.success('Vest started!', {
@@ -277,11 +266,6 @@ export const useReleaseFunds = (): {
           transactionOverrides: getTransactionOverrides(),
         })
         if (events) {
-          sendTrackingData('startedFundsRelease', {
-            vestingModuleId,
-            streamIds,
-          })
-
           handleVestingReleaseFunds(events)
 
           toast.success('Funds released!', {

@@ -104,7 +104,6 @@ export default function SplitTransfer({
 
                 <TransactionButton
                   fullWidth
-                  eventProperties={{ location: 'splitTransfer' }}
                   chainId={account.chainId}
                   isDisabled={!validSplit}
                   isLoading={isTransferring || isTransferringV2}

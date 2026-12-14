@@ -40,8 +40,6 @@ export const DEFAULT_GAS_PRICE_GWEI = 50
 
 export const SPONSORSHIP_THRESHOLD = 0.1
 
-export const WATCHED_ACCOUNTS_CUSTOM_KEY = 'watchedAccounts'
-
 export const DEFAULT_DISTRIBUTION_THRESHOLD: number = 1
 
 export const MAX_RELATED_ACCOUNTS = 1000

@@ -28,7 +28,6 @@ import {
 } from '~/store/splitsSlice'
 import { DistributeDirection, IAddress } from '~/types'
 import { customStringify } from '~/utils'
-import { sendTrackingData } from '~/utils/tracking'
 
 export const useWithdrawBalances = (
   chainId: SupportedChainId | undefined,
@@ -364,24 +363,10 @@ export const useWithdrawBalances = (
 
         if (!canWithdraw) {
           return toast.error(
-            'Please refresh the page and try again, your tokens may have already been withdrawn. If the issue persists, please reach out at support@splits.org',
+            'Please refresh the page and try again, your tokens may have already been withdrawn.',
           )
         }
       }
-
-      sendTrackingData('withdrawBalances', {
-        user: connectedAddress,
-        withdraws: Object.entries(withdraws).flatMap(([address, tokenIds]) =>
-          tokenIds.map((token) => `${address}-${token}`),
-        ),
-        warehouseWithdraws: Object.entries(warehouseWithdraws).flatMap(
-          ([address, tokenIds]) =>
-            tokenIds.map((token) => `${address}-${token}`),
-        ),
-        distributions: distributions.map(
-          ([upstreamAccount, token]) => `${upstreamAccount}-${token}`,
-        ),
-      })
 
       const singleSplitMainWithdraw =
         Object.keys(withdraws).length === 1 &&

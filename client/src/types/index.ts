@@ -3,8 +3,6 @@ import { Hex } from 'viem'
 
 import { SupportedChainId } from '~/constants/chains'
 
-export * from './statement'
-
 export type IAddress = `0x${string}`
 export type IBalance = Dictionary<bigint>
 export type ISplitType = 'immutable' | 'mutable' | 'liquid'
@@ -548,138 +546,9 @@ export type IAccountEventCsv = {
   allocatedTo?: string
 }
 
-export type OrgPasskey = BackendPasskey & {
-  displayName: string
-  user: {
-    id: string
-    email: string
-  }
-}
-
-export enum OrgMemberRole {
-  Owner = 'OWNER',
-  Member = 'MEMBER',
-}
-
-export type OrgMember = {
-  id: string
-  role: OrgMemberRole
-  email: string
-  createdAt: string
-}
-
-export type OrgInvitation = {
-  id: string
-  email: string
-  role: OrgMemberRole
-  createdAt: string
-}
-
-export type AuthOrg = {
-  id: string
-  createdAt: string
-  name: string
-  isPersonal: boolean
-  betaAccess: boolean
-  members: OrgMember[]
-  passkeys: OrgPasskey[]
-  invitations: OrgInvitation[]
-}
-
-export type AuthUserOrg = Pick<
-  AuthOrg,
-  'id' | 'name' | 'createdAt' | 'isPersonal' | 'betaAccess'
-> & {
-  role: OrgMemberRole
-}
-
-export type AuthUser = {
-  id: string
-  email: string
-  notificationsEnabled: boolean
-  createdAt: string
-  lastSeen: string
-  isSplitsAdmin?: boolean
-  isBetaUser?: boolean
-  orgs: AuthUserOrg[]
-  personalOrg: AuthUserOrg
-}
-
-// TODO: figure out better name? Just used bc server sends chainId as string
-type StoredAccount = {
-  address: IAddress
-  chainId: string
-}
-
-export type BackendAccountMultichain = StoredAccount & {
-  accountId: string
-  label?: string
-  type?: string | null
-}
-
-export type BackendTokenMultichain = StoredAccount & {
-  id: string
-  tokenId: string
-  decimals: number
-  symbol: string
-  createdAt: string
-}
-
-export type BackendAccount = IAccount & {
-  accountId: string
-  label?: string
-  type?: string | null
-}
-
-export type BackendToken = IAccount & {
-  id: string
-  tokenId: string
-  decimals: number
-  symbol: string
-  createdAt?: string
-}
-
 export type Multichain<T> = {
   [chainId: number]: T
 }
-
-export type BackendAccountDict = { [address: IAddress]: BackendAccount }
-
-export type BackendTokenDict = { [address: IAddress]: BackendToken }
-
-export type ILabel = {
-  name: string
-  isGlobal: boolean
-}
-
-export type BackendStatement = {
-  id: string
-  chain: string
-  chains: number[]
-  createdAt: string
-  updatedAt: string
-  orgId: string
-  name: string
-  from: Date
-  to: Date
-  wallets: BackendAccount[]
-}
-
-export type StatementDict = { [statementId: string]: BackendStatement }
-
-export type BackendApiKey = {
-  id: string
-  name: string
-  createdAt: string
-}
-export type ApiKeyDict = { [id: string]: BackendApiKey }
-
-export type BackendPasskey = {
-  id: string
-  name: string
-  createdAt: string
-}
-export type PasskeyDict = { [id: string]: BackendPasskey }
 
 export type EOASigner = {
   id: string
@@ -701,20 +570,6 @@ export type OrgSigner = BackendSigner & {
     id: string
     email: string
   }
-}
-
-export type AuthData = {
-  user: AuthUser
-  watching: BackendAccountMultichain[]
-  subscribed: BackendAccountMultichain[]
-  labels: BackendAccountMultichain[]
-  settings: {
-    tokenWhitelist: BackendTokenMultichain[]
-    tokenBlocklist: BackendTokenMultichain[]
-  }
-  statements: BackendStatement[]
-  apiKeys: BackendApiKey[]
-  passkeys: BackendPasskey[]
 }
 
 export enum BalanceType {

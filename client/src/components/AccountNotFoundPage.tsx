@@ -7,7 +7,6 @@ import Link from '~/components/Link'
 import { CHAIN_INFO } from '~/constants/chains'
 import { useAppSelector } from '~/hooks/redux'
 import { useDisplayName } from '~/hooks/useENS'
-import { useWatchedAddresses } from '~/hooks/utils'
 import {
   selectWeb3Chain,
   selectWeb3ConnectedAddress,
@@ -24,15 +23,8 @@ const AccountNotFoundPage = ({
   const explorerLink = chain && getExplorerAddressLink(address, chain)
 
   const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
-  const watchedAddresses = useWatchedAddresses({
-    includeConnectedWallet: false,
-  })
-
-  // TODO: possibly handle this case differently?
   const isConnectedOrWatchedAddress =
-    address &&
-    ((connectedAddress && connectedAddress === address) ||
-      watchedAddresses.includes(address))
+    address && connectedAddress && connectedAddress === address
 
   const displayName = useDisplayName(address, chain?.id)
 
@@ -94,21 +86,6 @@ const AccountNotFoundPage = ({
                 <ArrowTopRightOnSquareIcon className="ml-1 w-4" />
               </Link>
             )}
-          </div>
-          <div>
-            If this issue persists, please email{' '}
-            <span className="font-medium">support@splits.org</span> with the
-            following information:
-          </div>
-          <div>
-            <div>
-              <span className="font-semibold">Address:</span>
-              &nbsp;{address}
-            </div>
-            <div>
-              <span className="font-semibold">Chain:</span>
-              &nbsp;{chain ? `${chain.name} (${chain.id})` : `Unknown chain`}
-            </div>
           </div>
         </EmptyState>
       )}

@@ -19,7 +19,6 @@ import { Log, decodeEventLog, encodeEventTopics, erc20Abi } from 'viem'
 import { ADDRESS_ZERO, TOKEN_BLACKLIST } from '~/constants/addresses'
 import { SplitV2AbiETH, ZERO } from '~/constants/splits'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
-import { selectTokenWhitelistTokens } from '~/store/authSlice'
 import { eventsActions } from '~/store/eventsSlice'
 import {
   fetchAccountsById,
@@ -87,7 +86,6 @@ export function useEventHandlers(): {
   const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
   const chain = useAppSelector(selectWeb3Chain)
   const publicClient = useAppSelector(selectWeb3PublicClient)
-  const tokenWhitelist = useAppSelector(selectTokenWhitelistTokens)
 
   const isEventProcessed = useCallback(
     (event: Log) => {
@@ -140,7 +138,6 @@ export function useEventHandlers(): {
           fetchAccountsById({
             accounts: [{ address: logV1.args.split, chainId: chain.id }],
             minBlockNumber: Number(event.blockNumber),
-            tokenWhitelist,
             connectedAddress,
             allowMissing: false,
           }),
@@ -150,7 +147,6 @@ export function useEventHandlers(): {
           fetchAccountsById({
             accounts: [{ address: logV2Factory.args.split, chainId: chain.id }],
             minBlockNumber: Number(event.blockNumber),
-            tokenWhitelist,
             connectedAddress,
             allowMissing: false,
           }),
@@ -160,13 +156,12 @@ export function useEventHandlers(): {
           fetchAccountsById({
             accounts: [{ address: event.address, chainId: chain.id }],
             minBlockNumber: Number(event.blockNumber),
-            tokenWhitelist,
             connectedAddress,
             allowMissing: false,
           }),
         )
     },
-    [connectedAddress, chain, tokenWhitelist, appDispatch, isEventProcessed],
+    [connectedAddress, chain, appDispatch, isEventProcessed],
   )
 
   const handleInitiateSplitTransfer = useCallback(
@@ -1055,14 +1050,13 @@ export function useEventHandlers(): {
               },
             ],
             minBlockNumber: event.blockNumber,
-            tokenWhitelist,
             connectedAddress,
             allowMissing: false,
           }),
         )
       }
     },
-    [connectedAddress, chain, tokenWhitelist, appDispatch],
+    [connectedAddress, chain, appDispatch],
   )
 
   const handleSwapperPause = useCallback(
@@ -1385,13 +1379,12 @@ export function useEventHandlers(): {
             },
           ],
           minBlockNumber: event.blockNumber,
-          tokenWhitelist,
           connectedAddress,
           allowMissing: false,
         }),
       )
     },
-    [connectedAddress, chain, tokenWhitelist, appDispatch, isEventProcessed],
+    [connectedAddress, chain, appDispatch, isEventProcessed],
   )
 
   // Just refetches the whole pass through wallet from the latest block.
@@ -1421,14 +1414,13 @@ export function useEventHandlers(): {
               },
             ],
             minBlockNumber: event.blockNumber,
-            tokenWhitelist,
             connectedAddress,
             allowMissing: false,
           }),
         )
       }
     },
-    [connectedAddress, chain, tokenWhitelist, appDispatch],
+    [connectedAddress, chain, appDispatch],
   )
 
   const handlePassThroughWalletPause = useCallback(

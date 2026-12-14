@@ -152,11 +152,9 @@ export const sortRecipients: (
     ownership: number
   }[],
   arg1?: IAddress,
-  arg2?: IAddress[],
-) => IRecipient[] = (recipients, account, watchedAddresses) => {
+) => IRecipient[] = (recipients, account) => {
   return sortBy(recipients, [
     (r) => -(r.address === account),
-    (r) => (watchedAddresses?.find((a) => a === r.address) ? 0 : 1),
     (r) => -r.ownership,
   ])
 }

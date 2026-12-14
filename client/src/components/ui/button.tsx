@@ -6,7 +6,6 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import LoadingSpinner from '~/components/LoadingSpinner'
 import Tooltip from '~/components/Tooltip'
 import { cn } from '~/utils/tailwind-utils'
-import { sendTrackingData, TrackingProperties } from '~/utils/tracking'
 
 export const buttonVariants = cva(
   'Button flex items-center justify-center transition focus:outline-none focus:ring-2 ring-primary-500',
@@ -60,8 +59,6 @@ export interface ButtonProps
     Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'prefix'>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean
-  eventName?: string
-  eventProperties?: TrackingProperties
   isDisabled?: boolean
   isLoading?: boolean
   fullWidth?: boolean
@@ -79,8 +76,6 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       variant,
       size,
       asChild = false,
-      eventName,
-      eventProperties,
       isDisabled,
       isLoading,
       fullWidth,
@@ -97,9 +92,6 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
       if (isDisabled || isLoading) {
         return
-      } else if (eventName) {
-        props.onClick?.(e)
-        sendTrackingData(eventName, eventProperties)
       } else {
         props.onClick?.(e)
       }

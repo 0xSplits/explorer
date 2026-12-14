@@ -14,7 +14,6 @@ import { ADDRESS_ZERO } from '~/constants/addresses'
 import { SupportedChainId } from '~/constants/chains'
 import { DEFAULT_LIST_DISPLAY_LENGTH } from '~/constants/display'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
-import { selectWatchedAddresses } from '~/store/authSlice'
 import {
   selectAccount,
   selectWeb3ConnectedAddress,
@@ -28,7 +27,6 @@ import {
   validateVesting,
 } from '~/utils/account'
 import { sortRecipients, getSplitRouterParams } from '~/utils/splits'
-import { sendTrackingData } from '~/utils/tracking'
 
 const SplitRecipients = ({
   id,
@@ -43,7 +41,6 @@ const SplitRecipients = ({
 }): JSX.Element => {
   const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
   const [displayAllRecipients, setDisplayAllRecipients] = useState(false)
-  const watchedAddresses = useAppSelector(selectWatchedAddresses)
 
   const dispatch = useAppDispatch()
 
@@ -53,11 +50,7 @@ const SplitRecipients = ({
   const liquidSplit = validateLiquidSplit(account)
   const vesting = validateVesting(account)
 
-  const sortedRecipients = sortRecipients(
-    recipients,
-    connectedAddress,
-    watchedAddresses,
-  )
+  const sortedRecipients = sortRecipients(recipients, connectedAddress)
   const displayRecipients = displayAllRecipients
     ? sortedRecipients
     : sortedRecipients.slice(0, DEFAULT_LIST_DISPLAY_LENGTH)
@@ -161,12 +154,6 @@ const SplitRecipientsMenu = ({
             displaySplit,
             connectedAddress,
           )}`}
-          eventName="duplicateSplit"
-          eventProperties={{
-            address: id,
-            numRecipients: sortedRecipients.length,
-            type: liquidSplit ? 'liquidSplit' : split?.type,
-          }}
           className="flex items-center justify-center whitespace-nowrap text-xs text-gray-500 transition hover:text-black focus:outline-none dark:hover:text-white"
         >
           <DocumentDuplicateIcon className="mr-1 h-3.5 w-3.5" />
@@ -176,13 +163,6 @@ const SplitRecipientsMenu = ({
       <CSVLink
         data={csvData}
         filename={`0xSplits--recipient-export--${id}--network_${chainId}.csv`}
-        onClick={() => {
-          sendTrackingData('downloadSplitRecipients', {
-            address: id,
-            numRecipients: sortedRecipients.length,
-            type: liquidSplit ? 'liquidSplit' : split?.type,
-          })
-        }}
         target={'_blank'}
         className="flex items-center justify-center whitespace-nowrap text-xs text-gray-500 transition hover:text-black focus:outline-none dark:hover:text-white"
       >

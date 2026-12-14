@@ -6,7 +6,7 @@ import PageComponent from '~/app/accounts/[account]/account-page'
 import {
   AccountMetadataProps,
   generateAccountPageMetadata,
-} from '~/utils/metadata.server'
+} from '~/utils/metadata'
 
 async function Page({
   params,

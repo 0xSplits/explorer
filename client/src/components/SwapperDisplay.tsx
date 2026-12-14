@@ -37,12 +37,6 @@ import { getPopularTokens } from '~/utils/tokens'
 
 const SPLITS_UNI_V3_ORACLE_NAME = 'Splits UniV3Oracle'
 
-export const DIVERSIFIER_EMPTY_RECIPIENT = {
-  address: '',
-  ownership: undefined,
-  outputToken: '',
-}
-
 export const OracleRowDisplay = ({
   address,
 }: {

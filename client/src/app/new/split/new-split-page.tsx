@@ -21,7 +21,6 @@ import NewContractHeader from '~/components/NewContractHeader'
 import TransactionButton from '~/components/auth/TransactionButton'
 import InputRow from '~/components/inputs/InputRow'
 import NumberSelectInput from '~/components/inputs/NumberSelectInput'
-import LabelInput from '~/components/inputs/custom/LabelInput'
 import OneColumnLayout from '~/components/page-layouts/OneColumnLayout'
 import { ControllerSelector } from '~/components/split-editor/ControllerSelector'
 import DistributorFeeSection from '~/components/split-editor/DistributorFeeSection'
@@ -52,7 +51,6 @@ import {
   useCreateSplit,
   useLookupSplitV2,
 } from '~/hooks/useSplitAction'
-import { useGlobalToggle } from '~/hooks/utils'
 import { selectWeb3Chain } from '~/store/splitsSlice'
 import { IRecipient, ISplitType } from '~/types'
 import { displayPercentage, getNativeTokenSymbol } from '~/utils/display'
@@ -125,7 +123,6 @@ const CreateSplitV2Form = () => {
   const { createLiquidSplit, isProcessing: isProcessingLiquidSplit } =
     useCreateLiquidSplit()
   const { isLoading, splitIds, lookupSplit } = useLookupSplitV2(version)
-  const { globalToggle } = useGlobalToggle()
 
   const defaultDistributionFee = getDefaultDistributionFee(chain?.id, 2)
 
@@ -142,10 +139,6 @@ const CreateSplitV2Form = () => {
       ...FORM_DEFAULT_VALUES,
       distributionFee: defaultDistributionFee,
       sponsorshipPercentage: 1,
-      label: {
-        name: '',
-        isGlobal: globalToggle,
-      },
     },
   })
 
@@ -313,18 +306,9 @@ const CreateSplitV2Form = () => {
     (data: SplitForm) => {
       if (!recipientsWithSponsorship) throw new Error('Recipients not defined')
       if (splitType === 'liquid') {
-        createLiquidSplit(
-          recipientsWithSponsorship,
-          distributionFee,
-          data.label,
-        )
+        createLiquidSplit(recipientsWithSponsorship, distributionFee)
       } else {
-        createSplit(
-          recipientsWithSponsorship,
-          distributionFee,
-          data.controller,
-          data.label,
-        )
+        createSplit(recipientsWithSponsorship, distributionFee, data.controller)
       }
     },
     [
@@ -397,12 +381,6 @@ const CreateSplitV2Form = () => {
           input={<SponsorSelector setValue={setValue} control={control} />}
         />
       </div>
-      <LabelInput
-        control={control}
-        inputName={'label.name'}
-        isGlobalInputName={'label.isGlobal'}
-        setGlobalValue={(enabled) => setValue('label.isGlobal', enabled)}
-      />
       <div className="space-y-4">
         <TransactionButton
           fullWidth
@@ -410,14 +388,6 @@ const CreateSplitV2Form = () => {
           isDisabled={!isCreateButtonEnabled}
           onClick={() => handleSubmit(onSubmit)}
           type={'submit'}
-          eventName={'clickedCreateSplit'}
-          eventProperties={{
-            location: 'createSplit',
-            numRecipients: numRecipients,
-            distributorFee: distributionFee,
-            splitType,
-            isMutable: splitType === 'mutable',
-          }}
           isLoading={isProcessing || isProcessingLiquidSplit}
         >
           {`${splitType === 'liquid' ? 'Create Liquid Split' : 'Create Split'}`}
@@ -444,8 +414,6 @@ const CreateSplitForm = () => {
     useCreateLiquidSplit()
   const { isLoading, splitIds, lookupSplit } = useLookupSplit()
 
-  const { globalToggle } = useGlobalToggle()
-
   const defaultDistributionFee = getDefaultDistributionFee(chain?.id, 2)
 
   const {
@@ -461,10 +429,6 @@ const CreateSplitForm = () => {
       ...FORM_DEFAULT_VALUES,
       distributionFee: defaultDistributionFee,
       sponsorshipPercentage: 1,
-      label: {
-        name: '',
-        isGlobal: globalToggle,
-      },
     },
   })
 
@@ -618,18 +582,9 @@ const CreateSplitForm = () => {
     (data: SplitForm) => {
       if (!recipientsWithSponsorship) throw new Error('Recipients not defined')
       if (splitType === 'liquid') {
-        createLiquidSplit(
-          recipientsWithSponsorship,
-          distributionFee,
-          data.label,
-        )
+        createLiquidSplit(recipientsWithSponsorship, distributionFee)
       } else {
-        createSplit(
-          recipientsWithSponsorship,
-          distributionFee,
-          data.controller,
-          data.label,
-        )
+        createSplit(recipientsWithSponsorship, distributionFee, data.controller)
       }
     },
     [
@@ -699,12 +654,6 @@ const CreateSplitForm = () => {
           />
         </>
       </Group>
-      <LabelInput
-        control={control}
-        inputName={'label.name'}
-        isGlobalInputName={'label.isGlobal'}
-        setGlobalValue={(enabled) => setValue('label.isGlobal', enabled)}
-      />
       <div className="space-y-4">
         <TransactionButton
           fullWidth
@@ -712,14 +661,6 @@ const CreateSplitForm = () => {
           isDisabled={!isCreateButtonEnabled}
           onClick={() => handleSubmit(onSubmit)}
           type={'submit'}
-          eventName={'clickedCreateSplit'}
-          eventProperties={{
-            location: 'createSplit',
-            numRecipients: numRecipients,
-            distributorFee: distributionFee,
-            splitType,
-            isMutable: splitType === 'mutable',
-          }}
           isLoading={isProcessing || isProcessingLiquidSplit}
         >
           {`${splitType === 'liquid' ? 'Create Liquid Split' : 'Create Split'}`}

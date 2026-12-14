@@ -13,7 +13,6 @@ import SplitsAvatar from '~/components/SplitsAvatar'
 import SplitsToggle from '~/components/SplitsToggle'
 import Tooltip from '~/components/Tooltip'
 import ConnectWallet from '~/components/auth/ConnectWallet'
-import { SignInButton } from '~/components/auth/SignInButton'
 import CustomLogoutIcon from '~/components/custom-icons/CustomLogoutIcon'
 import {
   Dialog,
@@ -26,11 +25,11 @@ import {
   SUPPORTED_CHAINS,
 } from '~/constants/chains'
 import { useAuth } from '~/context/authContext'
-import { useAppSelector } from '~/hooks/redux'
+import { useAppDispatch, useAppSelector } from '~/hooks/redux'
 import { useDisplayName } from '~/hooks/useENS'
 import { useNavigation } from '~/hooks/useNavigation'
 import { useSwitchConnectedNetwork } from '~/hooks/utils'
-import { selectAuthUser, selectTestnetMode } from '~/store/authSlice'
+import { selectTestnetMode, settingsActions } from '~/store/settingsSlice'
 import {
   selectWeb3ConnectedAddress,
   selectWeb3ConnectedChain,
@@ -44,19 +43,34 @@ import {
 } from '~/utils'
 import { shortenAddress } from '~/utils/addresses'
 import { copyToClipboard } from '~/utils/copyToClipboard'
-import { sendTrackingData } from '~/utils/tracking'
+
+export const TestnetModeToggle = (): JSX.Element => {
+  const testnetMode = useAppSelector(selectTestnetMode)
+  const appDispatch = useAppDispatch()
+
+  return (
+    <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
+      <div>Testnet mode</div>
+      <SplitsToggle
+        isEnabled={testnetMode}
+        setValue={(enabled) =>
+          appDispatch(settingsActions.updateTestnetMode(enabled))
+        }
+      />
+    </div>
+  )
+}
 
 const AccountMenu = (): JSX.Element => {
   const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
-  const authUser = useAppSelector(selectAuthUser)
   return (
     <div className="flex flex-col space-y-4 px-2 py-1.5">
-      {!authUser && <SignInButton fluid />}
+      <TestnetModeToggle />
       <div className="flex flex-shrink-0 items-end space-x-3 md:items-center md:space-x-4">
         {connectedAddress ? (
           <ConnectedAccountDisplay address={connectedAddress} />
         ) : (
-          <ConnectWallet fluid location={'authBox'} />
+          <ConnectWallet fluid />
         )}
       </div>
     </div>
@@ -242,10 +256,6 @@ export const NetworkDropdown = ({
   }, [currentChainId, selectedNetworkId])
 
   const switchNetwork = async (value: string) => {
-    sendTrackingData('changeNetwork', {
-      newNetwork: value,
-      currentChainId,
-    })
     const newChainId = Number(value) as SupportedChainId
     if (!isNaN(newChainId)) {
       if (newChainId !== connectedChain?.id)

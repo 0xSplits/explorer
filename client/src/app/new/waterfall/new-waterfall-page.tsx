@@ -27,7 +27,6 @@ import TransactionButton from '~/components/auth/TransactionButton'
 import AddressInput from '~/components/inputs/AddressInput'
 import InputRow from '~/components/inputs/InputRow'
 import NumberInput from '~/components/inputs/NumberInput'
-import LabelInput from '~/components/inputs/custom/LabelInput'
 import TokenInput from '~/components/inputs/custom/TokenInput'
 import OneColumnLayout from '~/components/page-layouts/OneColumnLayout'
 import { ControllerSelector } from '~/components/split-editor/ControllerSelector'
@@ -46,7 +45,6 @@ import { useLookupImmutableSplits } from '~/hooks/useSplitAction'
 import { useCreateRecoup } from '~/hooks/useTemplateAction'
 import { useTokenMetadata } from '~/hooks/useTokens'
 import { useCreateWaterfallModule } from '~/hooks/useWaterfallActions'
-import { useGlobalToggle } from '~/hooks/utils'
 import {
   selectWeb3Chain,
   selectWeb3ConnectedAddress,
@@ -65,8 +63,6 @@ const EMPTY_TRANCHE = {
 }
 
 export default function NewWaterfall(): JSX.Element {
-  const { globalToggle } = useGlobalToggle()
-
   const chain = useAppSelector(selectWeb3Chain)
   const defaultDistributionFee = getDefaultDistributionFee(chain?.id, 2)
 
@@ -84,10 +80,6 @@ export default function NewWaterfall(): JSX.Element {
           distributionFee: defaultDistributionFee,
         },
       ],
-      label: {
-        name: '',
-        isGlobal: globalToggle,
-      },
     },
   })
   return (
@@ -217,7 +209,6 @@ const CreateWaterfallForm = (): JSX.Element => {
             }),
           }
         }),
-        data.label,
       )
     },
     [createRecoup, existingSplitIds, splitExists],
@@ -295,24 +286,12 @@ const CreateWaterfallForm = (): JSX.Element => {
         </Group>
 
         <WaterfallTranches isValidTranches={isValidTranches} />
-        <LabelInput
-          control={control}
-          inputName={'label.name'}
-          isGlobalInputName={'label.isGlobal'}
-          setGlobalValue={(enabled) => setValue('label.isGlobal', enabled)}
-        />
         <TransactionButton
           fullWidth
           chainId={chain!.id}
           isDisabled={!isValidWaterfallForm || isLoadingExistingSplit}
           onClick={() => handleSubmit(onSubmit)}
           type={'submit'}
-          eventName={'clickedCreateWaterfall'}
-          eventProperties={{
-            location: 'createWaterfall',
-            token,
-            numTranches: tranches.length,
-          }}
           isLoading={isCreatingRecoup || isCreatingWaterfall}
         >
           Create Waterfall

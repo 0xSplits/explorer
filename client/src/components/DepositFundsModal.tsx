@@ -23,7 +23,6 @@ import {
 } from '~/store/splitsSlice'
 import { IAddress } from '~/types'
 import { getAddress } from '~/utils/addresses'
-import { sendTrackingData } from '~/utils/tracking'
 
 type DepositFundsForm = {
   token: string
@@ -95,9 +94,6 @@ const DepositFundsModal = ({
 
   const closeModal = () => {
     setIsFormOpen(false)
-    sendTrackingData('closeDepositFundsModal', {
-      splitAddress: id,
-    })
   }
 
   function TransferPreview({ from, to }: { from: IAddress; to: IAddress }) {
@@ -194,13 +190,6 @@ const DepositFundsModal = ({
                 isDisabled={!displayAmount}
                 onClick={() => handleSubmit(onSubmit)}
                 type={'submit'}
-                eventName={'clickedSendFunds'}
-                eventProperties={{
-                  address: id,
-                  token,
-                  symbol: tokenMetadata?.symbol,
-                  type,
-                }}
               >
                 Deposit {displayAmount ? displayAmount + ' ' : ''}
                 {tokenMetadata?.symbol}

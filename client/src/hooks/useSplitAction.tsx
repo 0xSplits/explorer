@@ -53,7 +53,6 @@ import {
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
 import { useEventHandlers } from '~/hooks/useEventHandler'
 import { useNavigation } from '~/hooks/useNavigation'
-import { useSetLabel } from '~/hooks/useRequests'
 import { useTransactionError, useTransactionPending } from '~/hooks/utils'
 import {
   selectAccountEvents,
@@ -64,7 +63,7 @@ import {
 } from '~/store/splitsSlice'
 import { ITokenMetadata } from '~/store/tokensSlice'
 import { accountLookup, splitLookup } from '~/subgraph'
-import { IAddress, IRecipient, ILabel, IAccountType, ISplit } from '~/types'
+import { IAddress, IRecipient, IAccountType, ISplit } from '~/types'
 import { getSplitMainAbi, parseChainId } from '~/utils'
 import { displayBigNumber, lowercaseFirstLetter } from '~/utils/display'
 import { captureException } from '~/utils/errors'
@@ -83,7 +82,6 @@ import {
 } from '~/utils/splits'
 import { getReadSplitsClient } from '~/utils/splitsClient'
 import { wrapToken } from '~/utils/tokens'
-import { sendTrackingData } from '~/utils/tracking'
 
 type FormRecipient = {
   address: string
@@ -97,7 +95,6 @@ export type SplitForm = {
   distributionFee: number
   controller: string
   sponsorshipPercentage: number
-  label: ILabel
 }
 
 export function useCreateSplit(): {
@@ -105,7 +102,6 @@ export function useCreateSplit(): {
     splitRecipients: IRecipient[],
     splitDistributorFee: number,
     splitController: string,
-    label: ILabel | undefined,
   ) => Promise<void>
   isProcessing: boolean
 } {
@@ -133,14 +129,11 @@ export function useCreateSplit(): {
     isProcessing,
   })
 
-  const { setLabel } = useSetLabel()
-
   const createSplit = useCallback(
     async (
       splitRecipients: IRecipient[],
       splitDistributorFee: number,
       splitController: string,
-      label: ILabel | undefined,
     ) => {
       if (!chain) return
       const controller = isEmpty(splitController)
@@ -177,12 +170,6 @@ export function useCreateSplit(): {
             : undefined
 
         if (event && splitId) {
-          sendTrackingData('createdSplit', {
-            numRecipients: splitRecipients.length,
-            distributorFee: splitDistributorFee,
-            isMutable: splitController && splitController !== ADDRESS_ZERO,
-            label,
-          })
           handleCreateOrUpdateSplit(event)
 
           toast.success('Split created!', {
@@ -196,14 +183,6 @@ export function useCreateSplit(): {
             }),
           )
 
-          if (label && label.name.length > 0) {
-            setLabel(
-              { address: splitId, chainId: chain.id },
-              label.name,
-              label.isGlobal,
-            )
-          }
-
           navigate(`/accounts/${splitId}`)
         } else {
           toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
@@ -214,14 +193,7 @@ export function useCreateSplit(): {
         if (!isCanceled.current) setIsProcessing(false)
       }
     },
-    [
-      chain,
-      sdkCreateSplit,
-      handleCreateOrUpdateSplit,
-      appDispatch,
-      navigate,
-      setLabel,
-    ],
+    [chain, sdkCreateSplit, handleCreateOrUpdateSplit, appDispatch, navigate],
   )
 
   return { createSplit, isProcessing }
@@ -232,7 +204,6 @@ export function useCreateSplitV2(version: SplitV2Versions): {
     splitRecipients: IRecipient[],
     splitDistributorFee: number,
     splitController: string,
-    label: ILabel | undefined,
   ) => Promise<void>
   isProcessing: boolean
 } {
@@ -265,14 +236,11 @@ export function useCreateSplitV2(version: SplitV2Versions): {
     isProcessing,
   })
 
-  const { setLabel } = useSetLabel()
-
   const createSplit = useCallback(
     async (
       splitRecipients: IRecipient[],
       splitDistributorFee: number,
       splitController: string,
-      label: ILabel | undefined,
     ) => {
       if (!chain) return
       const controllerAddress = isEmpty(splitController)
@@ -316,12 +284,6 @@ export function useCreateSplitV2(version: SplitV2Versions): {
             : undefined
 
         if (event && splitId) {
-          sendTrackingData('createdSplit', {
-            numRecipients: splitRecipients.length,
-            distributorFee: splitDistributorFee,
-            isMutable: splitController && splitController !== ADDRESS_ZERO,
-            label,
-          })
           handleCreateOrUpdateSplit(event)
 
           toast.success('Split created!', {
@@ -334,14 +296,6 @@ export function useCreateSplitV2(version: SplitV2Versions): {
               blockNumber: Number(event.blockNumber),
             }),
           )
-
-          if (label && label.name.length > 0) {
-            setLabel(
-              { address: splitId, chainId: chain.id },
-              label.name,
-              label.isGlobal,
-            )
-          }
 
           navigate(`/accounts/${splitId}`)
         } else {
@@ -360,7 +314,6 @@ export function useCreateSplitV2(version: SplitV2Versions): {
       handleCreateOrUpdateSplit,
       appDispatch,
       navigate,
-      setLabel,
     ],
   )
 
@@ -1029,11 +982,6 @@ export function useDepositFunds(): (
             hash: depositFundsTxHash,
           })
           if (transaction.status === 'success') {
-            sendTrackingData('sentFunds', {
-              address: id,
-              token,
-              symbol: metadata?.symbol,
-            })
             if (token === ADDRESS_ZERO) {
               const eventTopic =
                 type === 'split'
@@ -1315,10 +1263,6 @@ export function useWithdrawFunds(): {
         })
         const event = result?.[0]
         if (event) {
-          sendTrackingData('withdrewFunds', {
-            tokens,
-          })
-
           handleWithdrawal(event, walletClient.chain.id)
 
           toast.success('Funds withdrawn!', {
@@ -1429,10 +1373,6 @@ export function useWarehouseWithdrawFunds(): {
         })
         const event = result?.[0]
         if (event) {
-          sendTrackingData('withdrewFunds', {
-            token,
-          })
-
           handleWarehouseWithdrawal(event, walletClient.chain.id)
 
           toast.success('Funds withdrawn!', {
@@ -1594,11 +1534,6 @@ export function useDistributeFunds(): {
         })
         const event = result?.[0]
         if (event) {
-          sendTrackingData('distributedFunds', {
-            splitAddress,
-            token,
-          })
-
           handleDistributeToken(event)
 
           toast.success('Balance distributed!', {
@@ -1683,11 +1618,6 @@ export function useDistributeV2Funds(): {
         })
         const event = result?.[0]
         if (event) {
-          sendTrackingData('distributedFunds', {
-            splitAddress,
-            token,
-          })
-
           handleDistributeTokenV2(event, walletClient.chain.id)
 
           toast.success('Balance distributed!', {

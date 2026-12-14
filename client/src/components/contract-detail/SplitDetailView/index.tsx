@@ -23,10 +23,8 @@ import SankeyRecipients, {
 } from '~/components/contract-detail/SplitDetailView/SankeyRecipients'
 import CustomSplitIcon from '~/components/custom-icons/CustomSplitIcon'
 import Button from '~/components/ui/button'
-import { useAppSelector } from '~/hooks/redux'
 import useParseTokens from '~/hooks/useParseTokens'
 import { useMultiTokenMetadata } from '~/hooks/useTokens'
-import { selectTokenWhitelist } from '~/store/authSlice'
 import styles from '~/styles/components/contract-detail/SplitDetailView.module.scss'
 import { ISplit, IAddress, IAccountType } from '~/types'
 import { getUpstreamContracts } from '~/utils/account'
@@ -42,7 +40,6 @@ const SplitDetailView = ({
   recipientAccounts?: IAccountType[]
 }) => {
   const { parseTokensToCurrency } = useParseTokens()
-  const tokenWhitelist = useAppSelector(selectTokenWhitelist)
 
   const [isPlayingAnimation, setIsPlayingAnimation] = useState<boolean>(false)
   const [isShowingTotalDistributions, setIsShowingTotalDistributions] =
@@ -90,7 +87,6 @@ const SplitDetailView = ({
         tokenMetadata.address,
         split.chainId,
         tokenMetadata,
-        tokenWhitelist,
       ),
   )
   const hasScrollableBalances = displayableBalances.length > 8
@@ -166,12 +162,7 @@ const SplitDetailView = ({
               >
                 this guide
               </SplitsLink>{' '}
-              for more information. If you have any questions, please reach out
-              to{' '}
-              <a href="mailto:support@splits.org" className="underline">
-                support@splits.org
-              </a>
-              .
+              for more information.
             </>
           </Message>
         ))}

@@ -4,44 +4,21 @@ import {
   HomeIcon,
   MagnifyingGlassIcon,
   MapIcon,
-  Cog6ToothIcon,
-  DocumentChartBarIcon,
   PencilSquareIcon,
 } from '@heroicons/react/24/outline'
-import {
-  BookUser,
-  Check,
-  ChevronsUpDown,
-  ExternalLink,
-  LogOut,
-  PlusSquare,
-} from 'lucide-react'
 import { usePathname } from 'next/navigation'
 
 import Link from '~/components/Link'
 import { SearchModal } from '~/components/Search'
 import AccountMenu from '~/components/auth/AccountMenu'
 import { ConnectWalletMobile } from '~/components/auth/ConnectWallet'
-import { NewOrgModal } from '~/components/settings/NewOrgModal'
-import { Dialog } from '~/components/ui/dialog'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '~/components/ui/dropdown-menu'
-import { useAuth } from '~/context/authContext'
-import { useAppSelector } from '~/hooks/redux'
-import { useActiveOrg, useSetActiveOrg } from '~/hooks/useActiveOrg'
+import { useAppDispatch, useAppSelector } from '~/hooks/redux'
 import useKeyup from '~/hooks/useKeyup'
-import { useNavigation } from '~/hooks/useNavigation'
-import { useClearAuth, useServerRequests } from '~/hooks/useRequests'
-import { selectAuthUser, selectTestnetMode } from '~/store/authSlice'
 import { selectIsModalOpen } from '~/store/pageSlice'
+import { selectTestnetMode, settingsActions } from '~/store/settingsSlice'
 import { selectWeb3ConnectedAddress } from '~/store/splitsSlice'
 import { isMobileDevice } from '~/utils/devices'
 import { cn } from '~/utils/tailwind-utils'
-import { sendTrackingData } from '~/utils/tracking'
 
 function MenuItem({
   className,
@@ -60,7 +37,6 @@ function MenuItem({
 }): JSX.Element {
   const item = (
     <div
-      onClick={() => sendTrackingData('navigation', { title })}
       className={cn(
         'group flex cursor-pointer items-center justify-center space-x-2.5 rounded-lg px-2 py-2 transition md:w-full md:justify-start',
         className,
@@ -127,156 +103,6 @@ function MenuButtonItem({
   )
 }
 
-const LogoutButton = (): JSX.Element => {
-  const navigate = useNavigation()
-  const { serverPostRequest } = useServerRequests()
-  const clearAuth = useClearAuth()
-
-  return (
-    <DropdownMenuItem
-      onClick={() => {
-        // Dont await on request, will clear cookie locally, dont need to wait
-        // on server
-        serverPostRequest({
-          path: '/api/auth/logout',
-
-          onError: () => {},
-        })
-        navigate('/accounts')
-        clearAuth()
-      }}
-    >
-      <div className="flex items-center space-x-2">
-        <LogOut className="h-4 w-4" />
-        <div>Log out</div>
-      </div>
-    </DropdownMenuItem>
-  )
-}
-
-function OrgSelector(): JSX.Element {
-  const authUser = useAppSelector(selectAuthUser)
-  const { org: activeOrg } = useActiveOrg()
-  const { setActiveOrg } = useSetActiveOrg()
-
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false)
-  const [isModalOpen, setIsModalOpen] = useState(false)
-
-  if (!authUser || !activeOrg) return <></>
-
-  return (
-    <div className="hidden border-b border-gray-200 pb-6 md:flex dark:border-gray-700">
-      <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
-        <DropdownMenuTrigger asChild>
-          <div
-            className={cn(
-              'hidden w-full cursor-pointer items-center justify-between space-x-1 rounded-lg p-0.5 text-left transition hover:bg-gray-100 md:flex dark:hover:bg-gray-700',
-              { 'border-gray-300 dark:border-gray-600': isDropdownOpen },
-            )}
-          >
-            <div className="flex flex-grow items-center space-x-2 overflow-hidden">
-              <div className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md bg-gray-500">
-                <div className="text-center font-semibold text-white">
-                  {activeOrg.name.charAt(0)}
-                </div>
-              </div>
-              <div className="min-w-0 -space-y-0.5">
-                <div className="truncate text-sm font-medium">
-                  {activeOrg.name}
-                </div>
-                <div className="truncate text-xs text-gray-500 dark:text-gray-400">
-                  {authUser.email}
-                </div>
-              </div>
-            </div>
-            <ChevronsUpDown className="h-4 w-4 flex-shrink-0" />
-          </div>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          className={`z-40 w-48 max-w-xs divide-y divide-gray-200 overflow-clip rounded-md border border-gray-200 bg-white text-sm focus:outline-none md:w-60 md:shadow-lg dark:divide-gray-700 dark:border-gray-700 dark:bg-black`}
-        >
-          <div className="p-1">
-            <div className="p-3 pb-1.5 text-xs text-gray-500">Teams</div>
-            {authUser.orgs.map((org, index) => (
-              <DropdownMenuItem
-                key={index}
-                onClick={() => {
-                  setActiveOrg(org, '/')
-                }}
-              >
-                <div className="flex flex-grow items-center space-x-2 overflow-hidden">
-                  <div className="relative flex h-5 w-5 flex-shrink-0 items-center justify-center rounded bg-gray-500">
-                    <div className="text-center text-xs font-semibold text-white">
-                      {org.name.charAt(0)}
-                    </div>
-                  </div>
-                  <div className="w-full truncate">{org.name}</div>
-                </div>
-                {org.id === activeOrg.id && (
-                  <Check className="ml-1 h-4 w-4" strokeWidth={2} />
-                )}
-              </DropdownMenuItem>
-            ))}
-            <div
-              className="flex cursor-pointer items-center p-3 hover:bg-gray-100 dark:hover:bg-gray-900"
-              onClick={() => {
-                setIsDropdownOpen(false)
-                setIsModalOpen(true)
-              }}
-            >
-              <PlusSquare className="mr-2 h-5 w-5 text-primary-500" />
-              Create a team
-            </div>
-          </div>
-          <div className="p-1">
-            <Link path="/settings">
-              <DropdownMenuItem
-                onClick={() => {
-                  setIsDropdownOpen(false)
-                }}
-              >
-                Settings
-              </DropdownMenuItem>
-            </Link>
-            <Link path="https://splits.org/help/" newTab>
-              <DropdownMenuItem
-                onClick={() => {
-                  setIsDropdownOpen(false)
-                }}
-              >
-                <div className="flex flex-grow items-center space-x-2">
-                  <div>Support</div>
-                </div>
-                <ExternalLink className="h-4 w-4 flex-shrink-0 text-gray-300 dark:text-gray-700" />
-              </DropdownMenuItem>
-            </Link>
-            {authUser && authUser.isSplitsAdmin && (
-              <Link path="/admin">
-                <DropdownMenuItem
-                  onClick={() => {
-                    setIsDropdownOpen(false)
-                  }}
-                >
-                  Admin tools
-                </DropdownMenuItem>
-              </Link>
-            )}
-          </div>
-          <div className="p-1">
-            <LogoutButton />
-          </div>
-        </DropdownMenuContent>
-        <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-          <NewOrgModal
-            isModalOpen={isModalOpen}
-            setIsModalOpen={setIsModalOpen}
-          />
-        </Dialog>
-      </DropdownMenu>
-    </div>
-  )
-}
-
 const Sidebar = ({
   setIsSearchModalOpen,
   isSearchModalOpen,
@@ -324,6 +150,7 @@ const Layout = ({
   const pathname = usePathname()
 
   const testnetMode = useAppSelector(selectTestnetMode)
+  const appDispatch = useAppDispatch()
 
   const handlePageKeyup = useCallback(
     (event: KeyboardEvent) => {
@@ -353,9 +180,14 @@ const Layout = ({
     <>
       {testnetMode && (
         <div className="fixed inset-x-0 top-0 z-30 flex items-center justify-center bg-blue-800 py-1 text-xs text-blue-50">
-          <Link path={'/settings#testnet-mode'}>
-            Testnet mode enabled &rarr;
-          </Link>
+          <button
+            type="button"
+            onClick={() =>
+              appDispatch(settingsActions.updateTestnetMode(false))
+            }
+          >
+            Testnet mode enabled &middot; Turn off
+          </button>
         </div>
       )}
       <main className="flex text-black dark:text-white">
@@ -402,13 +234,10 @@ const NavigationMenu = ({
 }) => {
   const pathname = usePathname()
   const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
-  const authUser = useAppSelector(selectAuthUser)
   const isMobile = isMobileDevice()
-  const { setLoginModalState } = useAuth()
 
   return (
     <>
-      <OrgSelector />
       {!isMobile && (
         <div className="md:py-4">
           <MenuButtonItem
@@ -419,7 +248,7 @@ const NavigationMenu = ({
           />
         </div>
       )}
-      {(connectedAddress || authUser) && (
+      {connectedAddress && (
         <MenuItem
           path={'/'}
           icon={<HomeIcon className="w-5" />}
@@ -440,39 +269,13 @@ const NavigationMenu = ({
         title={'New contract'}
         isActive={pathname.startsWith('/new/')}
       />
-      {!isMobile && authUser && (
-        <MenuItem
-          path={'/addresses'}
-          icon={<BookUser className="w-5 stroke-[1.5px]" />}
-          title={'Address book'}
-          isActive={pathname === '/addresses/'}
-        />
-      )}
       <MenuItem
         path={'/accounts'}
         icon={<MapIcon className="w-5" />}
         title={'Explore'}
         isActive={pathname === '/accounts/'}
       />
-      {!isMobile && authUser && (
-        <MenuItem
-          path={'/statements'}
-          icon={<DocumentChartBarIcon className="w-5" />}
-          title={`Statements`}
-          isActive={pathname.startsWith('/statements/')}
-        />
-      )}
-      {!isMobile && authUser && (
-        <MenuItem
-          path={'/settings'}
-          icon={<Cog6ToothIcon className="w-5" />}
-          className="md:hidden"
-          title={authUser.email}
-          isActive={pathname === '/settings/'}
-          onClick={authUser ? undefined : () => setLoginModalState(true)}
-        />
-      )}
-      {isMobile && <ConnectWalletMobile location={'authBox'} />}
+      {isMobile && <ConnectWalletMobile />}
     </>
   )
 }

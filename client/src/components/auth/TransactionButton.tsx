@@ -19,7 +19,7 @@ const TransactionButton = React.forwardRef<
   HTMLButtonElement,
   TransactionButtonProps
 >((props, ref) => {
-  const { chainId, eventProperties, ...buttonProps } = props
+  const { chainId, ...buttonProps } = props
   const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
   const connectedChain = useAppSelector(selectWeb3ConnectedChain)
 
@@ -28,12 +28,7 @@ const TransactionButton = React.forwardRef<
   const switchNetwork = useSwitchConnectedNetwork()
 
   if (!connectedAddress) {
-    return (
-      <ConnectWallet
-        fluid={buttonProps.fullWidth}
-        location={eventProperties?.location as string}
-      />
-    )
+    return <ConnectWallet fluid={buttonProps.fullWidth} />
   }
 
   if (isChainMismatch) {
@@ -49,14 +44,6 @@ const TransactionButton = React.forwardRef<
             toast.success(`Updated network to ${CHAIN_INFO[chainId].label}`)
           })
         }}
-        eventName={'updateWalletNetwork'}
-        eventProperties={
-          eventProperties?.location
-            ? {
-                location: eventProperties.location,
-              }
-            : {}
-        }
       >
         Update wallet network
       </Button>

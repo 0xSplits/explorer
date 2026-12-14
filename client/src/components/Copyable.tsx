@@ -1,10 +1,9 @@
 import React, { useState } from 'react'
 
 import { cva, type VariantProps } from 'class-variance-authority'
-import { CopyIcon, CheckCircle2Icon, CheckIcon, LinkIcon } from 'lucide-react'
+import { CopyIcon, CheckCircle2Icon } from 'lucide-react'
 
 import Tooltip from '~/components/Tooltip'
-import Button from '~/components/ui/button'
 import { copyToClipboard } from '~/utils/copyToClipboard'
 import { cn } from '~/utils/tailwind-utils'
 
@@ -76,38 +75,4 @@ const Copyable = ({
     </button>
   )
 }
-
-export const CopyCurrentUrlButton = ({
-  trackingId,
-  isDisabled,
-}: {
-  trackingId: string
-  isDisabled?: boolean
-}) => {
-  const [isCopied, setIsCopied] = useState(false)
-
-  return (
-    <Button
-      variant="tertiary"
-      onClick={() => {
-        setIsCopied(true)
-        copyToClipboard(window.location.href, 'Link copied')
-        setTimeout(() => {
-          setIsCopied(false)
-        }, 1000)
-      }}
-      eventName="clickedCopyLink"
-      eventProperties={{
-        link: window.location.href,
-        trackingId,
-      }}
-      prefix={isCopied ? <CheckIcon /> : <LinkIcon />}
-      fullWidth
-      isDisabled={isDisabled}
-    >
-      {isCopied ? 'Link copied' : 'Copy link to share'}
-    </Button>
-  )
-}
-
 export default Copyable

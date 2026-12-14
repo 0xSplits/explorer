@@ -16,8 +16,7 @@ import { useTransactionError, useTransactionPending } from '~/hooks/utils'
 import { selectWeb3Chain, selectWeb3SplitsClient } from '~/store/splitsSlice'
 import { Call } from '~/types'
 import { lowercaseFirstLetter } from '~/utils/display'
-import { getTransactionOverrides, replacer } from '~/utils/requests'
-import { sendTrackingData } from '~/utils/tracking'
+import { getTransactionOverrides } from '~/utils/requests'
 
 export const usePassThroughTokens = (
   passThroughWalletId: string,
@@ -80,11 +79,6 @@ export const usePassThroughTokens = (
         const event = result?.[0]
 
         if (event) {
-          sendTrackingData('startedPassThroughTokens', {
-            passThroughWalletId,
-            tokens,
-          })
-
           handlePassThroughFunds(event)
 
           toast.success('Funds passed through!', {
@@ -195,11 +189,6 @@ export const usePassThroughTokensPaused = (
         const event = result?.[0]
 
         if (event) {
-          sendTrackingData('startedPassthroughExec', {
-            passThroughWalletId,
-            calls: JSON.stringify(calls, replacer),
-          })
-
           handlePassThroughWalletExecCalls(event)
 
           toast.success('Funds passed through!', {
@@ -302,11 +291,6 @@ export const useSetPaused = (
         const event = result?.[0]
 
         if (event) {
-          sendTrackingData('pausedPassThroughWallet', {
-            passThroughWalletId,
-            paused,
-          })
-
           handlePassThroughWalletPause(event)
 
           toast.success(

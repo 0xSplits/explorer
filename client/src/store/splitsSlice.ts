@@ -20,7 +20,7 @@ import { getAddress } from 'viem'
 import { ADDRESS_ZERO } from '~/constants/addresses'
 import { SupportedChain, SupportedChainId } from '~/constants/chains'
 import { ONE, ZERO } from '~/constants/splits'
-import { selectTestnetMode } from '~/store/authSlice'
+import { selectTestnetMode } from '~/store/settingsSlice'
 import { loadAccountEvents, loadFullAccount } from '~/subgraph'
 import { isTestnet } from '~/utils'
 import {
@@ -36,7 +36,6 @@ import { retryConstantBackoff } from '~/utils/requests'
 import { isSplit, ownershipOf } from '~/utils/splits'
 import { getSwapBalanceId } from '~/utils/swapper'
 import { getDiversifierQuoteAmounts } from '~/utils/templates'
-import { sendTrackingData } from '~/utils/tracking'
 import { getUserBalances } from '~/utils/users'
 import {
   updateWaterfallTrancheBalances,
@@ -45,7 +44,6 @@ import {
 
 import type { RootState } from '~/store/store'
 import type {
-  BackendToken,
   IAccount,
   IAccountEvent,
   IAccountType,
@@ -279,7 +277,6 @@ export const fetchAccountEventsById = createAsyncThunk(
 type FetchAccountsData = {
   accounts: IAccount[]
   minBlockNumber?: number
-  tokenWhitelist: BackendToken[]
   connectedAddress?: IAddress
   customKey?: string
   allowMissing?: boolean
@@ -344,7 +341,6 @@ export const fetchAccountsById = createAsyncThunk(
     const {
       accounts,
       minBlockNumber,
-      tokenWhitelist,
       connectedAddress,
       allowMissing,
       excludeEvents,
@@ -441,7 +437,7 @@ export const fetchAccountsById = createAsyncThunk(
     if (!isEmpty(uniqVesting)) {
       const {
         accountsWithTooManyBalances: accountsWithTooManyBalancesVesting,
-      } = await setAccountsBalancesMultichain(uniqVesting, tokenWhitelist)
+      } = await setAccountsBalancesMultichain(uniqVesting)
 
       accountsWithTooManyBalances.push(...accountsWithTooManyBalancesVesting)
 
@@ -453,7 +449,7 @@ export const fetchAccountsById = createAsyncThunk(
     if (!isEmpty(uniqWaterfalls)) {
       const {
         accountsWithTooManyBalances: accountsWithTooManyBalancesWaterfalls,
-      } = await setAccountsBalancesMultichain(uniqWaterfalls, tokenWhitelist)
+      } = await setAccountsBalancesMultichain(uniqWaterfalls)
 
       accountsWithTooManyBalances.push(...accountsWithTooManyBalancesWaterfalls)
 
@@ -468,7 +464,7 @@ export const fetchAccountsById = createAsyncThunk(
     const uniqSplits = uniqBy(allSplits, getModuleId)
     if (!isEmpty(uniqSplits)) {
       const { accountsWithTooManyBalances: accountsWithTooManyBalancesSplits } =
-        await setAccountsBalancesMultichain(uniqSplits, tokenWhitelist)
+        await setAccountsBalancesMultichain(uniqSplits)
 
       accountsWithTooManyBalances.push(...accountsWithTooManyBalancesSplits)
 
@@ -480,7 +476,7 @@ export const fetchAccountsById = createAsyncThunk(
     if (!isEmpty(uniqLiquidSplits)) {
       const {
         accountsWithTooManyBalances: accountsWithTooManyBalancesLiquidSplits,
-      } = await setAccountsBalancesMultichain(uniqLiquidSplits, tokenWhitelist)
+      } = await setAccountsBalancesMultichain(uniqLiquidSplits)
 
       accountsWithTooManyBalances.push(
         ...accountsWithTooManyBalancesLiquidSplits,
@@ -504,21 +500,16 @@ export const fetchAccountsById = createAsyncThunk(
     if (!isEmpty(uniqSwappers)) {
       const {
         accountsWithTooManyBalances: accountsWithTooManyBalancesSwappers,
-      } = await setAccountsBalancesMultichain(uniqSwappers, tokenWhitelist)
+      } = await setAccountsBalancesMultichain(uniqSwappers)
 
       accountsWithTooManyBalances.push(...accountsWithTooManyBalancesSwappers)
 
       await Promise.all(
         uniqSwappers.map(async (swapper) => {
-          const isOwner =
-            !!connectedAddress &&
-            connectedAddress !== ADDRESS_ZERO &&
-            connectedAddress === swapper.owner
           const balanceQuoteAmounts = await getSwapperQuoteAmounts(
             swapper.chainId,
             swapper,
             swapper.balances,
-            isOwner,
           )
           swapper.balanceQuoteAmounts = balanceQuoteAmounts
         }),
@@ -529,7 +520,7 @@ export const fetchAccountsById = createAsyncThunk(
     }
 
     // Exclude passthrough wallets if they are already loading (has balanceQuoteAmounts)
-    // NOTE: To prevent reaching rate limits on Kyberswap API calls for swap quotes via getDiversifierQuoteAmounts
+    // NOTE: Skips wallets that already have quotes, to save RPC calls in getDiversifierQuoteAmounts
     const passThroughWalletsToProcess = allPassThroughWallets.filter(
       (passThroughWallet) => {
         const state = getState() as RootState
@@ -551,10 +542,7 @@ export const fetchAccountsById = createAsyncThunk(
       const {
         accountsWithTooManyBalances:
           accountsWithTooManyBalancesPassThroughWallets,
-      } = await setAccountsBalancesMultichain(
-        uniqPassThroughWallets,
-        tokenWhitelist,
-      )
+      } = await setAccountsBalancesMultichain(uniqPassThroughWallets)
       accountsWithTooManyBalances.push(
         ...accountsWithTooManyBalancesPassThroughWallets,
       )
@@ -572,16 +560,11 @@ export const fetchAccountsById = createAsyncThunk(
             recipientAddresses.includes(swapper.address),
           )
 
-          const isOwner =
-            !!connectedAddress &&
-            connectedAddress !== ADDRESS_ZERO &&
-            connectedAddress === passThroughWallet.owner
           const balanceQuoteAmounts = await getDiversifierQuoteAmounts(
             passThroughWallet.chainId,
             passThroughWallet.balances,
             split,
             swappers,
-            isOwner,
           )
           passThroughWallet.balanceQuoteAmounts = balanceQuoteAmounts
         }),
@@ -596,7 +579,6 @@ export const fetchAccountsById = createAsyncThunk(
     timingData['loadAllBalances'] = Date.now() - lastTimestamp
     timingData['totalLoadAccountTime'] = Date.now() - startTime
     timingData['accountIds'] = accounts.map(getModuleId)
-    sendTrackingData('loadAccountTiming', timingData)
 
     const allLoadedModules = compact([
       ...uniqVesting,
@@ -644,7 +626,7 @@ export const fetchSwapperBalances = createAsyncThunk<
 >(
   'splits/fetchSwapperBalances',
   async (data: FetchSwapperBalanceData, { getState, rejectWithValue }) => {
-    const { address, chainId, connectedAddress } = data
+    const { address, chainId } = data
     const state = getState()
     const swapper = validateSwapper(
       state.splits.accounts.accountsByAddress[chainId]?.[address],
@@ -655,13 +637,9 @@ export const fetchSwapperBalances = createAsyncThunk<
 
     const numAttempts = 2
     const delayMs = 3000
-    const isOwner =
-      !!connectedAddress &&
-      connectedAddress !== ADDRESS_ZERO &&
-      connectedAddress === swapper.owner
     const balanceQuoteAmounts = await retryConstantBackoff(
       getSwapperQuoteAmounts,
-      [chainId, swapper, swapper.balances, isOwner],
+      [chainId, swapper, swapper.balances],
       numAttempts,
       delayMs,
     )
@@ -692,7 +670,7 @@ export const receiveSwapperTokens = createAsyncThunk<
 >(
   'splits/receiveSwapperTokens',
   async (data: ReceiveSwapperTokensData, { getState, rejectWithValue }) => {
-    const { address, chainId, token, amount, connectedAddress } = data
+    const { address, chainId, token, amount } = data
     const state = getState()
     const swapper = validateSwapper(
       state.splits.accounts.accountsByAddress[chainId]?.[address],
@@ -712,13 +690,9 @@ export const receiveSwapperTokens = createAsyncThunk<
 
     const numAttempts = 2
     const delayMs = 3000
-    const isOwner =
-      !!connectedAddress &&
-      connectedAddress !== ADDRESS_ZERO &&
-      connectedAddress === swapper.owner
     const balanceQuoteAmounts = await retryConstantBackoff(
       getSwapperQuoteAmounts,
-      [chainId, swapper, updatedBalances, isOwner],
+      [chainId, swapper, updatedBalances],
       numAttempts,
       delayMs,
     )
@@ -759,7 +733,6 @@ export const swapFunds = createAsyncThunk<
       tokenToBeneficiary,
       excessToBeneficiary,
       baseQuotes,
-      connectedAddress,
     } = data
     const state = getState()
     const swapper = validateSwapper(
@@ -786,13 +759,9 @@ export const swapFunds = createAsyncThunk<
 
     const numAttempts = 2
     const delayMs = 3000
-    const isOwner =
-      !!connectedAddress &&
-      connectedAddress !== ADDRESS_ZERO &&
-      connectedAddress === swapper.owner
     const balanceQuoteAmounts = await retryConstantBackoff(
       getSwapperQuoteAmounts,
-      [chainId, swapper, updatedBalances, isOwner],
+      [chainId, swapper, updatedBalances],
       numAttempts,
       delayMs,
     )
@@ -823,7 +792,7 @@ export const fetchPassThroughWalletBalances = createAsyncThunk<
     data: FetchPassThroughWalletBalanceData,
     { getState, rejectWithValue },
   ) => {
-    const { address, chainId, connectedAddress } = data
+    const { address, chainId } = data
     const state = getState()
     const passThroughWallet =
       state.splits.accounts.accountsByAddress[chainId]?.[address]
@@ -852,13 +821,9 @@ export const fetchPassThroughWalletBalances = createAsyncThunk<
 
     const numAttempts = 2
     const delayMs = 3000
-    const isOwner =
-      !!connectedAddress &&
-      connectedAddress !== ADDRESS_ZERO &&
-      connectedAddress === passThroughWallet.owner
     const balanceQuoteAmounts = await retryConstantBackoff(
       getDiversifierQuoteAmounts,
-      [chainId, passThroughWallet.balances, split, swappers, isOwner],
+      [chainId, passThroughWallet.balances, split, swappers],
       numAttempts,
       delayMs,
     )
@@ -892,7 +857,7 @@ export const receivePassThroughWalletTokens = createAsyncThunk<
     data: ReceivePassThroughWalletTokensData,
     { getState, rejectWithValue },
   ) => {
-    const { address, chainId, token, amount, connectedAddress } = data
+    const { address, chainId, token, amount } = data
     const state = getState()
     const passThroughWallet =
       state.splits.accounts.accountsByAddress[chainId]?.[address]
@@ -930,13 +895,9 @@ export const receivePassThroughWalletTokens = createAsyncThunk<
 
     const numAttempts = 2
     const delayMs = 3000
-    const isOwner =
-      !!connectedAddress &&
-      connectedAddress !== ADDRESS_ZERO &&
-      connectedAddress === passThroughWallet.owner
     const balanceQuoteAmounts = await retryConstantBackoff(
       getDiversifierQuoteAmounts,
-      [chainId, updatedBalances, split, swappers, isOwner],
+      [chainId, updatedBalances, split, swappers],
       numAttempts,
       delayMs,
     )
@@ -964,7 +925,7 @@ export const passThroughFunds = createAsyncThunk<
 >(
   'splits/passThroughFunds',
   async (data: PassThroughFundsData, { getState, rejectWithValue }) => {
-    const { address, chainId, tokens, amounts, connectedAddress } = data
+    const { address, chainId, tokens, amounts } = data
     const state = getState()
     const passThroughWallet =
       state.splits.accounts.accountsByAddress[chainId]?.[address]
@@ -1005,13 +966,9 @@ export const passThroughFunds = createAsyncThunk<
 
     const numAttempts = 2
     const delayMs = 3000
-    const isOwner =
-      !!connectedAddress &&
-      connectedAddress !== ADDRESS_ZERO &&
-      connectedAddress === passThroughWallet.owner
     const balanceQuoteAmounts = await retryConstantBackoff(
       getDiversifierQuoteAmounts,
-      [chainId, updatedBalances, split, swappers, isOwner],
+      [chainId, updatedBalances, split, swappers],
       numAttempts,
       delayMs,
     )

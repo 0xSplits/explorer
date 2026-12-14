@@ -21,7 +21,6 @@ import { IAddress } from '~/types'
 import { getAddress, shortenAddress } from '~/utils/addresses'
 import { getNativeTokenSymbol } from '~/utils/display'
 import { daysToSeconds } from '~/utils/numbers'
-import { sendTrackingData } from '~/utils/tracking'
 
 type CreateVestingModuleForm = {
   vestingPeriod: number
@@ -76,9 +75,6 @@ const CreateVestingModuleModal = ({
 
   const closeModal = () => {
     setIsModalOpen(false)
-    sendTrackingData('closeCreateVestingModuleModal', {
-      beneficiary,
-    })
   }
 
   useEffect(() => {
@@ -188,11 +184,6 @@ const CreateVestingModuleModal = ({
                       vestingPeriod > 365 * 10
                     }
                     type="submit"
-                    eventName={'clickedCreateVestingModule'}
-                    eventProperties={{
-                      beneficiary,
-                      vestingPeriod,
-                    }}
                     isLoading={isProcessing || isCreatingVestingModule}
                   >
                     {connectedAddress

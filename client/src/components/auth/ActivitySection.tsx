@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react'
 
-import { map, uniq } from 'lodash'
 import { useLocalStorage } from 'react-use'
 import { mainnet } from 'viem/chains'
 
@@ -13,9 +12,8 @@ import {
 import { BasicSegment } from '~/components/Segment'
 import SplitsAvatar from '~/components/SplitsAvatar'
 import ActivityFeed from '~/components/auth/ActivityFeed'
-import { useAppSelector } from '~/hooks/redux'
 import { useDisplayNames } from '~/hooks/useENS'
-import { selectAllWatchedAccounts } from '~/store/authSlice'
+import { useAllChainIds } from '~/hooks/utils'
 import { IAddress } from '~/types'
 
 const ActivitySection = ({
@@ -25,8 +23,7 @@ const ActivitySection = ({
   addresses: IAddress[]
   title?: string
 }): JSX.Element => {
-  const watchedAccounts = useAppSelector(selectAllWatchedAccounts)
-  const watchedChains = uniq(map(watchedAccounts, 'chainId'))
+  const chainIds = useAllChainIds()
 
   const memoizedAddresses = useMemo(
     () =>
@@ -54,7 +51,7 @@ const ActivitySection = ({
     }),
   )
 
-  const chainFilters = watchedChains.map(getChainFilter)
+  const chainFilters = chainIds.map(getChainFilter)
 
   const allFilters = [...chainFilters, ...newWalletFilters]
 

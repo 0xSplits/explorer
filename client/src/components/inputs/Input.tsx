@@ -21,7 +21,6 @@ interface InputProps extends Omit<
   disabled?: boolean
   asComponent?: () => JSX.Element
   onClearInput?: () => void
-  clearEventName?: string
   secondaryDisplay?: JSX.Element
   prefix?: JSX.Element
   unit?: string
@@ -53,7 +52,6 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       disabled = false,
       asComponent,
       onClearInput,
-      clearEventName,
       secondaryDisplay,
       prefix,
       onFocus,
@@ -161,10 +159,6 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
               <Button
                 type="button"
                 onClick={onClearInput}
-                eventName={clearEventName}
-                eventProperties={{
-                  inputName: name,
-                }}
                 className="InputButton h-full rounded-none focus:ring-0"
                 variant="tertiary"
               >

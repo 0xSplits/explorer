@@ -19,7 +19,6 @@ import { useTransactionError, useTransactionPending } from '~/hooks/utils'
 import { selectWeb3SplitsClient, splitsActions } from '~/store/splitsSlice'
 import { lowercaseFirstLetter } from '~/utils/display'
 import { getTransactionOverrides } from '~/utils/requests'
-import { sendTrackingData } from '~/utils/tracking'
 
 export const useCreateWaterfallModule = (): {
   createWaterfallModule: (
@@ -105,11 +104,6 @@ export const useCreateWaterfallModule = (): {
         const waterfallModuleId = decodedLog?.args?.waterfallModule
 
         if (event?.blockNumber && waterfallModuleId) {
-          sendTrackingData('createdWaterfallModule', {
-            token,
-            numRecipients: recipients.length,
-          })
-
           appDispatch(
             splitsActions.loadingAccount({
               address: waterfallModuleId,
@@ -193,10 +187,6 @@ export const useWaterfallFunds = (
       const event = result?.[0]
 
       if (event) {
-        sendTrackingData('ranWaterfallFunds', {
-          waterfallModuleId,
-        })
-
         handleWaterfallFunds(event)
 
         toast.success('Funds distributed!', {
@@ -293,12 +283,6 @@ export const useRecoverNonWaterfallFunds = (
         })
         const event = result?.[0]
         if (event) {
-          sendTrackingData('startedRecoverWaterfallFunds', {
-            waterfallModuleId,
-            tokenId,
-            recipientId,
-          })
-
           handleRecoverNonWaterfallFunds(event)
 
           toast.success('Funds recovered!', {

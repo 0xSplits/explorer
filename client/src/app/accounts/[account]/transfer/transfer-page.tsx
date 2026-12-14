@@ -11,7 +11,6 @@ import SplitTransfer from '~/components/account-edit/SplitTransfer'
 import Header from '~/components/auth/Header'
 import OneColumnLayout from '~/components/page-layouts/OneColumnLayout'
 import { useAppDispatch, useAppSelector } from '~/hooks/redux'
-import { selectTokenWhitelistTokens } from '~/store/authSlice'
 import {
   fetchAccountsById,
   selectAccount,
@@ -23,7 +22,6 @@ import { getAddress } from '~/utils/addresses'
 
 function TransferSplit({ params }: { params: { account: string } }) {
   const dispatch = useAppDispatch()
-  const tokenWhitelist = useAppSelector(selectTokenWhitelistTokens)
   const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
 
   const address = getAddress(params.account)
@@ -48,7 +46,6 @@ function TransferSplit({ params }: { params: { account: string } }) {
       dispatch(
         fetchAccountsById({
           accounts: [account],
-          tokenWhitelist,
           connectedAddress,
           allowMissing: true,
         }),
@@ -60,7 +57,6 @@ function TransferSplit({ params }: { params: { account: string } }) {
     isAccountFullyLoaded,
     isLoadingAccount,
     account,
-    tokenWhitelist,
     dispatch,
   ])
 

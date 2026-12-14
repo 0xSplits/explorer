@@ -10,7 +10,6 @@ import {
   selectWeb3ConnectedAddress,
 } from '~/store/splitsSlice'
 import { IAddress } from '~/types'
-import { sendTrackingData } from '~/utils/tracking'
 
 const DepositButton = ({
   address,
@@ -37,9 +36,6 @@ const DepositButton = ({
         onClick={() => {
           if (!isDisabled) {
             setIsDepositFundsModalOpen(true)
-            sendTrackingData('openDepositFundsModal', {
-              address,
-            })
           }
         }}
         className={`${!isDisabled && 'cursor-pointer'}`}

@@ -7,7 +7,6 @@ import { mainnet, sepolia } from 'viem/chains'
 
 import AccountType from '~/components/AccountType'
 import Group from '~/components/Group'
-import SplitsLink from '~/components/Link'
 import List from '~/components/List'
 import Message from '~/components/Message'
 import InputRow from '~/components/inputs/InputRow'
@@ -15,7 +14,7 @@ import NetworkSelectInput from '~/components/inputs/custom/NetworkSelectInput'
 import OneColumnLayout from '~/components/page-layouts/OneColumnLayout'
 import { CHAIN_INFO, SupportedChainId } from '~/constants/chains'
 import { useAppSelector } from '~/hooks/redux'
-import { selectTestnetMode } from '~/store/authSlice'
+import { selectTestnetMode } from '~/store/settingsSlice'
 import { selectWeb3Chain } from '~/store/splitsSlice'
 import { isTestnet } from '~/utils'
 export default function NewContract(): JSX.Element {
@@ -34,7 +33,6 @@ export default function NewContract(): JSX.Element {
     }
   }, [router, selectedChainId])
 
-  const supportsSwapper = CHAIN_INFO[selectedChainId].supportsSwapper
   const supportsWaterfall = CHAIN_INFO[selectedChainId].supportsWaterfall
   const supportsLiquidSplits = CHAIN_INFO[selectedChainId].supportsLiquidSplits
 
@@ -45,13 +43,6 @@ export default function NewContract(): JSX.Element {
       link: '/new/split',
       icon: <AccountType type="split" size={20} />,
       isEnabled: true,
-    },
-    {
-      title: 'Swapper',
-      description: 'Swap all incoming tokens into a specified output token',
-      link: '/new/swapper',
-      icon: <AccountType type="swapper" size={20} />,
-      isEnabled: supportsSwapper,
     },
     {
       title: 'Waterfall',
@@ -66,14 +57,6 @@ export default function NewContract(): JSX.Element {
       link: '/new/split?type=liquid',
       icon: <AccountType type="liquidSplit" size={20} />,
       isEnabled: supportsLiquidSplits,
-    },
-    {
-      title: 'Diversifier',
-      description:
-        'Automatically diversify an income stream into designated tokens',
-      link: '/new/diversifier',
-      icon: <AccountType type="passThroughWallet" size={20} />,
-      isEnabled: supportsSwapper,
     },
   ]
 
@@ -110,10 +93,8 @@ export default function NewContract(): JSX.Element {
         {isTestnet(selectedChainId) && (
           <Message variant="info">
             <div>
-              To view contracts created on testnets, turn on testnet mode from{' '}
-              <SplitsLink requireAuth path="/settings#testnet-mode" underline>
-                Settings
-              </SplitsLink>
+              To view contracts created on testnets, turn on testnet mode in the
+              sidebar.
             </div>
           </Message>
         )}
