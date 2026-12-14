@@ -1,4 +1,6 @@
 # Generates export.sql: one psql session, one repeatable-read read-only snapshot, \copy each file.
+# usage: python3 gen.py export.sql WORK_DIR OUT_DIR   (absolute paths; psql writes WORK_DIR/chain_blocks.csv
+# and OUT_DIR/*.csv.gz when it runs export.sql)
 import sys
 OUT = sys.argv[1]
 CHAINS = [("mainnet",1),("optimism",10),("bsc",56),("xdai",100),("matic",137),("base",8453),
@@ -26,7 +28,7 @@ def parent(col): return f"case when coalesce({col},'')<>'' then ';parent='||{col
 queries = {}
 
 queries["contracts-by-address"] = f"""with {CM}, {STYPE}, {REC}
-select chain_id, chain, contract, type, address, role, share, extra from (
+select chain_id, chain, contract, type, address, role, share, nullif(extra, '') extra from (
  select cm.chain_id, cm.chain, st.id contract, st.t type, rec.account address, 'recipient' role,
    {share('rec.ownership', "case when st.atype='split' then 1000000 else tot.total end")} share,
    'idx='||rec.idx||';allocation='||rec.ownership||';total='||(case when st.atype='split' then 1000000 else tot.total end)||{parent('st.parent_entity_type')} extra, rec.idx k
@@ -98,7 +100,7 @@ select cm.chain_id, cm.chain, p.id pass_through_wallet, lower(p.owner) owner, lo
 from pass_through_wallets p join cm on cm.chain=p._gs_chain where p.{CUR} order by cm.chain_id, p.id"""
 
 queries["vesting-modules"] = f"""with {CM}
-select cm.chain_id, cm.chain, v.id vesting_module, lower(v.beneficiary) beneficiary, v.vesting_period, v.parent_entity_type parent, {lb('v')} since_block
+select cm.chain_id, cm.chain, v.id vesting_module, lower(v.beneficiary) beneficiary, v.vesting_period, {lb('v')} since_block
 from vesting_modules v join cm on cm.chain=v._gs_chain where v.{CUR} order by cm.chain_id, v.id"""
 
 queries["vesting-streams"] = f"""with {CM}
@@ -106,7 +108,7 @@ select cm.chain_id, cm.chain, v.account vesting_module, v.stream_id, lower(v.tok
 from vesting_streams v join cm on cm.chain=v._gs_chain where v.{CUR} order by cm.chain_id, v.account, v.stream_id"""
 
 queries["liquid-splits"] = f"""with {CM}
-select cm.chain_id, cm.chain, l.id liquid_split, lower(l.split) split, l.distributor_fee, l.is_factory_generated, l.parent_entity_type parent, {lb('l')} since_block
+select cm.chain_id, cm.chain, l.id liquid_split, lower(l.split) split, l.distributor_fee, l.is_factory_generated, {lb('l')} since_block
 from liquid_splits l join cm on cm.chain=l._gs_chain where l.{CUR} order by cm.chain_id, l.id"""
 
 queries["liquid-split-holders"] = f"""with {CM}

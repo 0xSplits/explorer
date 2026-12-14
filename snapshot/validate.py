@@ -1,15 +1,25 @@
 # Rebuild split hashes from the snapshot and compare with chain state (latest and at indexed_through_block).
+# usage: python3 validate.py OUT_DIR validation.json WORK_DIR/chain_blocks.csv   (needs Foundry's cast)
+# RPC: RPC_URL_<chain id> if set, else Alchemy with ALCHEMY_API_KEY (Zora: its public RPC). Chains with
+# neither are skipped. The check at indexed_through_block needs an archive node.
+# Env: ONLY=<chain id> checks one chain; RECENT=<n> checks the n most recently changed splits per chain.
 import csv, gzip, os, random, subprocess, sys, json
 SNAP = sys.argv[1]; OUT = sys.argv[2]
-KEY = os.environ["ALCHEMY_API_KEY"]
+KEY = os.environ.get("ALCHEMY_API_KEY", "")
 SLUG = {1: "eth-mainnet", 8453: "base-mainnet", 10: "opt-mainnet", 42161: "arb-mainnet", 137: "polygon-mainnet", 7777777: "zora-mainnet"}
 SPLITMAIN = "0x2ed6c4B5dA6378c7897AC67Ba9e43102Feb694EE"
 blocks = {r["chain_id"]: int(r["max_state_block"]) for r in csv.DictReader(open(sys.argv[3]))}
 
-def rpc(cid): return "https://rpc.zora.energy" if cid == 7777777 else f"https://{SLUG[cid]}.g.alchemy.com/v2/{KEY}"
+def rpc(cid):
+    if os.environ.get(f"RPC_URL_{cid}"): return os.environ[f"RPC_URL_{cid}"]
+    if cid == 7777777: return "https://rpc.zora.energy"
+    return f"https://{SLUG[cid]}.g.alchemy.com/v2/{KEY}" if KEY else None
+SECRETS = [v for v in [KEY] + [os.environ.get(f"RPC_URL_{c}", "") for c in SLUG] if v]
 def cast(*args):
     p = subprocess.run(["cast", *args], capture_output=True, text=True)
-    out = (p.stdout + p.stderr).replace(KEY, "<key>").strip()
+    out = p.stdout + p.stderr
+    for v in SECRETS: out = out.replace(v, "<secret>")
+    out = out.strip()
     return out if p.returncode == 0 else "ERR " + out[:200]
 
 splits = {}
@@ -42,6 +52,7 @@ results = []
 ONLY = os.environ.get("ONLY")
 for k in sample:
     if ONLY and str(k[0]) != ONLY: continue
+    if not rpc(k[0]): continue
     cid, split = k; s = splits[k]; rs = sorted(recips[k], key=lambda r: int(r["idx"]))
     accts = [r["recipient"] for r in rs]; allocs = [r["allocation"] for r in rs]
     fee = int(s["distributor_fee"])
@@ -61,3 +72,7 @@ for k in sample:
                detail="" if mine == at_latest else f"mine={mine} latest={at_latest} snap={at_snap}")
     results.append(res); print(json.dumps(res), flush=True)
 json.dump(results, open(OUT, "w"), indent=1)
+skipped = sorted({cid for cid in SLUG if not rpc(cid)})
+print(f"{sum(r['match_latest'] for r in results)} of {len(results)} match at latest, "
+      f"{sum(r['match_at_snapshot_block'] for r in results)} at indexed_through_block"
+      + (f"; skipped chains without an RPC: {skipped}" if skipped else ""), file=sys.stderr)

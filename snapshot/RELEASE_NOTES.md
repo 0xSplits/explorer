@@ -1,6 +1,6 @@
 # Splits indexer snapshot (2026-12-11)
 
-The last state of the hosted Splits indexer, exported on 2026-12-11 at 21:36 UTC before it was shut down. It lists every Splits contract the indexer tracked and who is in each one: split recipients, owners and controllers, waterfall tranche recipients, swapper and vesting beneficiaries, pass-through wallets and liquid split holders. It is current state only, with no history and no balances or earnings.
+The state of the hosted Splits indexer as of 2026-12-11 at 21:36 UTC. It lists every Splits contract the indexer tracked and who is in each one: split recipients, owners and controllers, waterfall tranche recipients, swapper and vesting beneficiaries, pass-through wallets and liquid split holders. It is current state only, with no history and no balances or earnings.
 
 It covers 14 chains, including ones Splits no longer supports (Blast, Holesky) and Ethereum mainnet v1 splits, whose recipients are not in event logs. `manifest.json` lists each chain with its `indexed_through_block`, the last block in which the indexer recorded a change there.
 
