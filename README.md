@@ -7,7 +7,9 @@ A self-hostable copy of the Splits Explorer and the GraphQL server behind it. Sp
 
 ## Run it locally
 
-You need Docker, Node 22, pnpm 10 and about 10 GB of free disk space. From the repository root:
+If you only want to find your contracts, you don't need to run this. Use the much smaller [CSV snapshot](https://github.com/0xSplits/protocol/blob/main/guides/snapshot.md) instead.
+
+You need Docker, Node 22, pnpm 10 and about 10 GB of free disk space, mostly for the full database. From the repository root:
 
 ```sh
 pnpm install
