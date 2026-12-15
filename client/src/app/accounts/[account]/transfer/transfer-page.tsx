@@ -16,13 +16,11 @@ import {
   selectAccount,
   selectIsLoadingAccount,
   selectWeb3Chain,
-  selectWeb3ConnectedAddress,
 } from '~/store/splitsSlice'
 import { getAddress } from '~/utils/addresses'
 
 function TransferSplit({ params }: { params: { account: string } }) {
   const dispatch = useAppDispatch()
-  const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
 
   const address = getAddress(params.account)
   const chain = useAppSelector(selectWeb3Chain)
@@ -46,19 +44,11 @@ function TransferSplit({ params }: { params: { account: string } }) {
       dispatch(
         fetchAccountsById({
           accounts: [account],
-          connectedAddress,
           allowMissing: true,
         }),
       )
     }
-  }, [
-    chain,
-    connectedAddress,
-    isAccountFullyLoaded,
-    isLoadingAccount,
-    account,
-    dispatch,
-  ])
+  }, [chain, isAccountFullyLoaded, isLoadingAccount, account, dispatch])
 
   if (isLoadingAccount)
     return (

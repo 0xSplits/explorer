@@ -126,7 +126,6 @@ export function useEventHandlers(): {
         appDispatch(
           fetchAccountsById({
             accounts: [{ address: logV1.args.split, chainId: chain.id }],
-            connectedAddress,
             allowMissing: false,
           }),
         )
@@ -134,12 +133,11 @@ export function useEventHandlers(): {
         appDispatch(
           fetchAccountsById({
             accounts: [{ address: event.address, chainId: chain.id }],
-            connectedAddress,
             allowMissing: false,
           }),
         )
     },
-    [connectedAddress, chain, appDispatch, isEventProcessed],
+    [chain, appDispatch, isEventProcessed],
   )
 
   const handleInitiateSplitTransfer = useCallback(
@@ -262,7 +260,6 @@ export function useEventHandlers(): {
 
         appDispatch(
           splitsActions.distributeFunds({
-            account: connectedAddress,
             address: log.args.split,
             token:
               log.eventName === 'DistributeERC20'
@@ -275,7 +272,7 @@ export function useEventHandlers(): {
         )
       })
     },
-    [connectedAddress, chain, appDispatch, isEventProcessed],
+    [chain, appDispatch, isEventProcessed],
   )
 
   const handleDistributeTokenV2 = useCallback(
@@ -307,7 +304,6 @@ export function useEventHandlers(): {
 
         appDispatch(
           splitsActions.distributeFunds({
-            account: connectedAddress,
             address: event.address,
             token: unwrapToken(log.args.token),
             amount: log.args.amount,
@@ -317,7 +313,7 @@ export function useEventHandlers(): {
         )
       })
     },
-    [connectedAddress, chain, appDispatch, isEventProcessed],
+    [chain, appDispatch, isEventProcessed],
   )
 
   const handleWarehouseWithdrawal = useCallback(
@@ -357,13 +353,12 @@ export function useEventHandlers(): {
             address: owner,
             amount,
             token: unwrapToken(token),
-            isConnectedAccount: owner === connectedAddress,
             chainId: chainId ?? chain!.id,
           }),
         )
       })
     },
-    [connectedAddress, chain, appDispatch, isEventProcessed],
+    [chain, appDispatch, isEventProcessed],
   )
 
   const handleWithdrawal = useCallback(
@@ -406,13 +401,12 @@ export function useEventHandlers(): {
           splitsActions.withdrawal({
             address: log.args.account,
             balances: withdrawAmountsPerToken,
-            isConnectedAccount: log.args.account === connectedAddress,
             chainId: chainId ?? chain?.id,
           }),
         )
       })
     },
-    [connectedAddress, chain, appDispatch, isEventProcessed],
+    [chain, appDispatch, isEventProcessed],
   )
 
   const handleSplitReceiveEth = useCallback(
@@ -714,7 +708,6 @@ export function useEventHandlers(): {
       })
       if (log.eventName !== 'RecoverNonWaterfallFunds') return
 
-      const recipient = log.args.recipient
       const token = log.args.nonWaterfallToken
       const amount = log.args.amount
 
@@ -723,11 +716,10 @@ export function useEventHandlers(): {
           address: getAddress(event.address),
           token,
           amount,
-          isRecipient: recipient === connectedAddress,
         }),
       )
     },
-    [connectedAddress, appDispatch, isEventProcessed],
+    [appDispatch, isEventProcessed],
   )
 
   const handleWaterfallReceiveEth = useCallback(
@@ -944,13 +936,12 @@ export function useEventHandlers(): {
                 chainId: chain.id,
               },
             ],
-            connectedAddress,
             allowMissing: false,
           }),
         )
       }
     },
-    [connectedAddress, chain, appDispatch],
+    [chain, appDispatch],
   )
 
   const handleSwapperPause = useCallback(
@@ -1272,12 +1263,11 @@ export function useEventHandlers(): {
               chainId: chain.id,
             },
           ],
-          connectedAddress,
           allowMissing: false,
         }),
       )
     },
-    [connectedAddress, chain, appDispatch, isEventProcessed],
+    [chain, appDispatch, isEventProcessed],
   )
 
   // Just refetches the whole pass through wallet from the latest block.
@@ -1306,13 +1296,12 @@ export function useEventHandlers(): {
                 chainId: chain.id,
               },
             ],
-            connectedAddress,
             allowMissing: false,
           }),
         )
       }
     },
-    [connectedAddress, chain, appDispatch],
+    [chain, appDispatch],
   )
 
   const handlePassThroughWalletPause = useCallback(

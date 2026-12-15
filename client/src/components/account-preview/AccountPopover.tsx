@@ -26,7 +26,6 @@ import {
   selectAccount,
   selectAccountEvents,
   selectIsLoadingAccount,
-  selectWeb3ConnectedAddress,
 } from '~/store/splitsSlice'
 import { IAccount, IAccountType, IBalance } from '~/types'
 import { getUpstreamContracts } from '~/utils/account'
@@ -62,7 +61,6 @@ const AccountPopoverContent = ({ account }: { account: IAccount }) => {
   const { address, chainId } = account
   const dispatch = useAppDispatch()
 
-  const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
   const isLoadingAccount = useAppSelector((state) =>
     selectIsLoadingAccount(state, address, chainId),
   )
@@ -84,13 +82,11 @@ const AccountPopoverContent = ({ account }: { account: IAccount }) => {
       dispatch(
         fetchAccountsById({
           accounts: [account],
-          connectedAddress,
           allowMissing: false,
         }),
       )
     }
   }, [
-    connectedAddress,
     isLoadingAccount,
     address,
     dispatch,
