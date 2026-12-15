@@ -9,7 +9,19 @@ import { userResolvers } from './user'
 import { accountResolver } from './utils'
 import { vestingResolvers } from './vesting'
 import { waterfallResolvers } from './waterfall'
-import { ContextValue } from '../utils'
+import { ContextValue, tokenResolver } from '../utils'
+
+const accountBalanceResolvers = {
+  TokenInternalBalance: {
+    token: tokenResolver,
+  },
+  TokenWithdrawal: {
+    token: tokenResolver,
+  },
+  TokenDistribution: {
+    token: tokenResolver,
+  },
+}
 
 const contractEarningsResolvers = {
   ContractEarnings: {
@@ -25,9 +37,16 @@ const contractEarningsResolvers = {
       return accountResolver(accountData, _, contextValue)
     },
   },
+  ContractEarningsInternalBalance: {
+    token: tokenResolver,
+  },
+  ContractEarningsWithdrawal: {
+    token: tokenResolver,
+  },
 }
 
 export const accountResolvers = {
+  ...accountBalanceResolvers,
   ...contractEarningsResolvers,
   Account: {
     __resolveType(obj: Account) {

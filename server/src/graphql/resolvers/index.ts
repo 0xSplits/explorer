@@ -1,6 +1,7 @@
-
-import { CHAIN_ID_TO_NAME } from '../constants'
+import { getChain } from '../../lib/chains'
+import { CHAIN_ID_TO_NAME, CHAIN_NAME_TO_ID } from '../constants'
 import { Account } from '../db/types/accounts'
+import { Token } from '../db/types/balances'
 import { accountResolvers } from './accounts'
 import { accountEventResolvers } from './events'
 import {
@@ -52,6 +53,20 @@ type RelatedAccountsQueryArgs = AccountArgs & {
 const resolvers = {
   ...accountResolvers,
   ...accountEventResolvers,
+  Token: {
+    symbol: (parent: Token) => {
+      if (parent.symbol) return parent.symbol
+
+      const chainId = CHAIN_NAME_TO_ID[parent._gsChain]
+      return getChain(chainId)?.nativeCurrency.symbol
+    },
+    decimals: (parent: Token) => {
+      if (parent.decimals) return parent.decimals
+
+      const chainId = CHAIN_NAME_TO_ID[parent._gsChain]
+      return getChain(chainId)?.nativeCurrency.decimals
+    },
+  },
   Query: {
     split: (
       _parent: never,

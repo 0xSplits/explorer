@@ -115,6 +115,7 @@ interface Account {
   distributions: [TokenDistribution!]!
   warehouseWithdrawConfig: WarehouseWithdrawConfig
   accountEvents(first: Int): [AccountEvent!]!
+  createdBlock: Int!
   latestBlock: Int!
   latestActivity: String!
   parentEntityType: ParentEntityType
@@ -129,6 +130,7 @@ type User implements Account {
   warehouseBalances: [TokenInternalBalance!]!
   distributions: [TokenDistribution!]!
   accountEvents(first: Int): [AccountEvent!]!
+  createdBlock: Int!
   latestBlock: Int!
   latestActivity: String!
   parentEntityType: ParentEntityType
@@ -146,6 +148,7 @@ type Split implements Account {
   warehouseBalances: [TokenInternalBalance!]!
   distributions: [TokenDistribution!]!
   accountEvents(first: Int): [AccountEvent!]!
+  createdBlock: Int!
   latestBlock: Int!
   latestActivity: String!
   parentEntityType: ParentEntityType
@@ -170,26 +173,32 @@ type SplitRecipient {
 
 type Token {
   id: ID! # ethereum address
+  symbol: String!
+  decimals: Int!
 }
 
 interface TokenBalance {
   id: ID! # ${prefix}-${accountId}-${tokenId}
   amount: String!
+  token: Token!
 }
 
 type TokenInternalBalance implements TokenBalance {
   id: ID! # ib-${accountId}-${tokenId}
   amount: String!
+  token: Token!
 }
 
 type TokenWithdrawal implements TokenBalance {
   id: ID! # w-${accountId}-${tokenId}
   amount: String!
+  token: Token!
 }
 
 type TokenDistribution implements TokenBalance {
   id: ID! # d-${accountId}-${tokenId}
   amount: String!
+  token: Token!
 }
 
 type ContractEarnings {
@@ -201,16 +210,19 @@ type ContractEarnings {
 
 interface ContractEarningsBalance {
   id: ID!
+  token: Token!
   amount: String!
 }
 
 type ContractEarningsInternalBalance implements ContractEarningsBalance {
   id: ID! # ib-${contractEarningsId}-${tokenId}
+  token: Token!
   amount: String!
 }
 
 type ContractEarningsWithdrawal implements ContractEarningsBalance {
   id: ID! # w-${contractEarningsId}-${tokenId}
+  token: Token!
   amount: String!
 }
 
@@ -223,6 +235,7 @@ type VestingModule implements Account {
   distributions: [TokenDistribution!]!
   accountEvents(first: Int): [AccountEvent!]!
   contractEarnings: [ContractEarnings!]!
+  createdBlock: Int!
   latestBlock: Int!
   latestActivity: String!
   parentEntityType: ParentEntityType
@@ -252,6 +265,7 @@ type WaterfallModule implements Account {
   distributions: [TokenDistribution!]!
   accountEvents(first: Int): [AccountEvent!]!
   contractEarnings: [ContractEarnings!]!
+  createdBlock: Int!
   latestBlock: Int!
   latestActivity: String!
   parentEntityType: ParentEntityType
@@ -279,6 +293,7 @@ type LiquidSplit implements Account {
   distributions: [TokenDistribution!]!
   accountEvents(first: Int): [AccountEvent!]!
   contractEarnings: [ContractEarnings!]!
+  createdBlock: Int!
   latestBlock: Int!
   latestActivity: String!
   parentEntityType: ParentEntityType
@@ -382,6 +397,7 @@ type Swapper implements Account {
   distributions: [TokenDistribution!]!
   accountEvents(first: Int): [AccountEvent!]!
   contractEarnings: [ContractEarnings!]!
+  createdBlock: Int!
   latestBlock: Int!
   latestActivity: String!
   parentEntityType: ParentEntityType
@@ -422,6 +438,7 @@ type PassThroughWallet implements Account {
   distributions: [TokenDistribution!]!
   accountEvents(first: Int): [AccountEvent!]!
   contractEarnings: [ContractEarnings!]!
+  createdBlock: Int!
   latestBlock: Int!
   latestActivity: String!
   parentEntityType: ParentEntityType
