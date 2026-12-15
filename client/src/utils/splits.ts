@@ -206,9 +206,7 @@ const DISTRIBUTE_ETH_NTH_GAS_ESTIMATES = [
   [500, 3360624],
 ]
 
-export const getDistributeEthNthGasFee: (arg0: number) => number = (
-  numRecipients,
-) => {
+const getDistributeEthNthGasFee: (arg0: number) => number = (numRecipients) => {
   if (numRecipients < 2) throw new Error('Minimum of 2 recipients required')
   if (numRecipients >= 500)
     return DISTRIBUTE_ETH_NTH_GAS_ESTIMATES[
@@ -234,21 +232,7 @@ export const getDistributeEthNthGasFee: (arg0: number) => number = (
   throw new Error('Should never make it down here')
 }
 
-export const distributionFeeToThreshold = (
-  chainId: SupportedChainId | undefined,
-  fee: number,
-  numRecipients: number,
-): number => {
-  if (numRecipients < 2) return -1
-  if (fee === 0) return 0
-  const distributorRate = fee / 100
-  const gasFee = getDistributeEthNthGasFee(numRecipients)
-  const gasPrice = getGasPrice(chainId)
-  const ethGasFee = (gasFee * gasPrice) / GWEI_TO_ETH
-  return round(ethGasFee / distributorRate, 3)
-}
-
-export const distributionThresholdToFee = (
+const distributionThresholdToFee = (
   chainId: SupportedChainId | undefined,
   threshold: number,
   numRecipients: number,
@@ -514,7 +498,7 @@ export const getDefaultDistributionFee = (
   )
 }
 
-export const getGasPrice = (chainId: SupportedChainId | undefined): number => {
+const getGasPrice = (chainId: SupportedChainId | undefined): number => {
   return chainId
     ? (CHAIN_INFO[chainId].gasPriceGwei ?? DEFAULT_GAS_PRICE_GWEI)
     : DEFAULT_GAS_PRICE_GWEI

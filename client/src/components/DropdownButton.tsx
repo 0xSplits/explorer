@@ -19,7 +19,7 @@ export type DropdownButtonItem = {
   icon?: React.ReactNode
 }
 
-export type DropdownButtonProps = ButtonProps & {
+type DropdownButtonProps = ButtonProps & {
   items: DropdownButtonItem[]
   title?: string
 }

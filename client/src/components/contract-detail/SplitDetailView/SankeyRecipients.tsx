@@ -89,7 +89,7 @@ export const getSankeyContainerHeight = (numRecipients: number): number => {
   return Math.max(28, (2 + numRecipients) * 4)
 }
 
-export type Recipientish = {
+type Recipientish = {
   address?: IAddress
   ownership: number
   label?: string

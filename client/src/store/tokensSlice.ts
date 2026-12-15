@@ -194,23 +194,3 @@ export const selectMultiToken = createSelector(
     )
   },
 )
-
-export const selectMultiTokenMultichain = createSelector(
-  selectTokensMultichain,
-  (_: RootState, tokens: { address: IAddress; chainId: SupportedChainId }[]) =>
-    tokens,
-  (tokensById, tokens) => {
-    return tokens.map(({ address, chainId }) => {
-      return tokensById[chainId][address]
-    })
-  },
-)
-
-export const selectTokens = (
-  state: RootState,
-  chainId?: SupportedChainId,
-): Dictionary<Partial<IToken>> => {
-  if (!chainId) return {}
-
-  return state.tokens.byId[chainId]
-}

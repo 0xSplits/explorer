@@ -46,11 +46,7 @@ import { cn } from '~/utils/tailwind-utils'
 import { shouldDisplayTokenInBalances } from '~/utils/tokens'
 import { getUpstreamAccounts } from '~/utils/users'
 
-export const WithdrawBalancesDialog = ({
-  isLoading,
-}: {
-  isLoading: boolean
-}) => {
+const WithdrawBalancesDialog = ({ isLoading }: { isLoading: boolean }) => {
   const [selectedChainId, setSelectedChainId] =
     useState<WithdrawBalancesDialogContentState>()
 
@@ -279,7 +275,7 @@ const DisplayBalance = ({
   return <div>{displayUsd(parseTokensToCurrency(balance, chainId))}</div>
 }
 
-export const WithdrawBalancesAccount = ({
+const WithdrawBalancesAccount = ({
   account,
   selectedBalances,
   selectedWarehouseBalances,

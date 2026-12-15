@@ -2,7 +2,7 @@ import { getContract, PublicClient } from 'viem'
 
 import { REVERSE_RECORDS_ADDRESS } from '~/constants/addresses'
 
-export const reverseRecordsAbi = [
+const reverseRecordsAbi = [
   {
     inputs: [{ internalType: 'contract ENS', name: '_ens', type: 'address' }],
     stateMutability: 'nonpayable',

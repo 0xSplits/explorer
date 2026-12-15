@@ -44,7 +44,7 @@ import {
 import { shortenAddress } from '~/utils/addresses'
 import { copyToClipboard } from '~/utils/copyToClipboard'
 
-export const TestnetModeToggle = (): JSX.Element => {
+const TestnetModeToggle = (): JSX.Element => {
   const testnetMode = useAppSelector(selectTestnetMode)
   const appDispatch = useAppDispatch()
 

@@ -60,7 +60,7 @@ const SupportedChainsList: WagmiChainList = [
 export type SupportedChain = (typeof SupportedChainsList)[number]
 export type SupportedChainId = SupportedChain['id']
 
-export enum SupportedNetwork {
+enum SupportedNetwork {
   ETHEREUM = 'ethereum',
   POLYGON = 'polygon',
   OPTIMISM = 'optimism',
@@ -410,8 +410,6 @@ export const FULL_CHAIN_SUPPORT_LIST = Object.keys(CHAIN_INFO).map(
   (chainId) => CHAIN_INFO[parseInt(chainId)].viemChain,
 ) as WagmiChainList
 export const TESTNETS = [sepolia, baseSepolia]
-
-export const L2_CHAINS = [optimism, base, arbitrum, zora]
 
 // Chain IDs that support Ethereum ABI (as opposed to Polygon ABI)
 export const SPLIT_MAIN_ETHEREUM_ABI_CHAINS = [mainnet]

@@ -23,23 +23,13 @@ import {
   selectWeb3Chain,
   selectWeb3ConnectedAddress,
 } from '~/store/splitsSlice'
-import { IAccount, IAccountType, IAddress, IBalance } from '~/types'
+import { IAccount, IAccountType, IAddress } from '~/types'
 import { isAccountPaused } from '~/utils/account'
 import { getExplorerAddressLink } from '~/utils/addresses'
 import { copyToClipboard } from '~/utils/copyToClipboard'
 import { displayPercentage, displayTimeSince } from '~/utils/display'
 import { SHOW_USD_VALUES, displayUsd } from '~/utils/pricing'
 import { isSplit, ownershipOf, ownershipOfLiquidSplit } from '~/utils/splits'
-
-export type RelatedWalletData = {
-  address: IAddress
-  percentEarning?: number
-  isSplitController: boolean
-  isSplitPotentialController: boolean
-  isSwapperOwner: boolean
-  isDiversifierOwner: boolean
-  relatedEarnings: IBalance
-}
 
 export const AccountName = ({
   account,
@@ -61,23 +51,6 @@ export const AccountName = ({
             parentAccountAddress={parentAccountAddress}
             account={account}
           />
-        </div>
-      </div>
-    </div>
-  )
-}
-
-export const AccountEarnings = ({
-  totalRelatedEarnings,
-}: {
-  totalRelatedEarnings?: number
-}): JSX.Element => {
-  return (
-    <div className="relative flex flex-shrink-0 items-center justify-end text-xs">
-      <div className="flex items-center">
-        <div className={`font-tabular tracking-tighter`}>
-          {totalRelatedEarnings !== undefined &&
-            displayUsd(totalRelatedEarnings)}
         </div>
       </div>
     </div>

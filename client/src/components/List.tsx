@@ -8,7 +8,7 @@ import Tooltip from '~/components/Tooltip'
 import { Dialog, DialogTrigger } from '~/components/ui/dialog'
 import { cn } from '~/utils/tailwind-utils'
 
-export interface ListItem {
+interface ListItem {
   content: JSX.Element | string
   actionIcon?: JSX.Element
   onClick?: (item: ListItem) => void
@@ -38,7 +38,7 @@ interface ListGroupProps {
   footer?: string | JSX.Element
 }
 
-export const ListContainer = ({
+const ListContainer = ({
   allowOverflow,
   className,
   children,
@@ -97,7 +97,7 @@ interface ListItemProps {
   item: ListItem
 }
 
-export const ListItemContent = ({
+const ListItemContent = ({
   item,
 }: {
   item: Pick<ListItem, 'image' | 'content' | 'isCTA' | 'subtitle'>

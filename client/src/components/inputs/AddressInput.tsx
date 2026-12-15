@@ -22,7 +22,7 @@ import { IAddress } from '~/types'
 import { isContract, shortenAddress, shortenENS } from '~/utils/addresses'
 import { cn } from '~/utils/tailwind-utils'
 
-export type OnENSValidityChange = (
+type OnENSValidityChange = (
   options: { valid: true; ens: string } | { valid: false; ens?: never },
 ) => void
 

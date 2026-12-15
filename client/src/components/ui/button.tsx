@@ -7,7 +7,7 @@ import LoadingSpinner from '~/components/LoadingSpinner'
 import Tooltip from '~/components/Tooltip'
 import { cn } from '~/utils/tailwind-utils'
 
-export const buttonVariants = cva(
+const buttonVariants = cva(
   'Button flex items-center justify-center transition focus:outline-none focus:ring-2 ring-primary-500',
   {
     variants: {

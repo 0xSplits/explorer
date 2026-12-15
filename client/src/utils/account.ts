@@ -18,7 +18,6 @@ import {
   IPassThroughWallet,
   ISplit,
   ISwapper,
-  IUser,
   IAddress,
   IVestingModule,
   IAccount,
@@ -832,40 +831,6 @@ export const getCsvFormattedHistory: (
   )
 }
 
-export const getDownstreamAccountIds: (arg0: IAccountType) => string[] = (
-  account,
-) => {
-  if (isSplit(account)) {
-    return account.recipients.map((recipient) => recipient.address)
-  }
-
-  if (account.type === 'liquidSplit') {
-    return account.holders.map((holder) => holder.address)
-  }
-
-  if (account.type === 'waterfall') {
-    return account.tranches.map((tranche) => tranche.recipient)
-  }
-
-  if (account.type === 'vesting') {
-    return [account.beneficiary]
-  }
-
-  if (account.type === 'swapper') {
-    return [account.beneficiary]
-  }
-
-  if (account.type === 'passThroughWallet') {
-    return [account.passThroughAccount]
-  }
-
-  if (account.type === 'user') {
-    return []
-  }
-
-  throw new Error('Unsupported account type')
-}
-
 export const checkForBalance: (arg0: IBalance) => boolean = (balance) =>
   Object.values(balance).some((amount) => amount > MIN_TOKEN_BALANCE)
 
@@ -887,13 +852,6 @@ export const validatePassThroughWallet: (
   arg0: IAccountType | undefined,
 ) => IPassThroughWallet | undefined = (account) => {
   if (!account || account.type !== 'passThroughWallet') return
-  return account
-}
-
-export const validateUser: (
-  arg0: IAccountType | undefined,
-) => IUser | undefined = (account) => {
-  if (!account || account.type !== 'user') return
   return account
 }
 

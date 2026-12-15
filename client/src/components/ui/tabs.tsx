@@ -71,4 +71,4 @@ const TabsContent = React.forwardRef<
 >(({ ...props }, ref) => <TabsPrimitive.Content ref={ref} {...props} />)
 TabsContent.displayName = TabsPrimitive.Content.displayName
 
-export { Tabs, TabsList, TabsTrigger, TabsContent }
+export { Tabs, TabsContent }

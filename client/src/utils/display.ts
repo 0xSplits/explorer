@@ -152,18 +152,6 @@ export const displayCurrencyShorthand: (arg0: number) => string = (amount) => {
   return amount >= 100 ? formattedAmount.split('.')[0] : formattedAmount
 }
 
-export const displayStringList: (arg0: string[], arg2?: string) => string = (
-  stringArray,
-  separator = ', ',
-) => {
-  if (stringArray.length === 0) return ''
-  if (stringArray.length === 1) return stringArray[0]
-
-  return `${stringArray.slice(0, -1).join(separator)} or ${
-    stringArray[stringArray.length - 1]
-  }`
-}
-
 export const displayTimeSince: (arg0: number) => string = (timestamp) => {
   const now = new Date()
   const eventDate = new Date(timestamp * 1000) // Convert Unix timestamp to JavaScript date
@@ -218,23 +206,6 @@ const getTimeString: (arg0: string, arg1: number) => string = (
 ) => {
   const value = Math.floor(count)
   return `${value} ${interval}${value !== 1 ? 's' : ''} ago`
-}
-
-export const getSortNum: (
-  arg0: IAccountType,
-  arg1: IAccountType,
-  arg2: IAccountType['type'],
-) => number | undefined = (accountA, accountB, type) => {
-  if (accountA.type === type) {
-    if (accountB.type === type) {
-      return accountA.address.toLowerCase() <= accountB.address.toLowerCase()
-        ? -1
-        : 1
-    }
-    return -1
-  } else if (accountB.type === type) {
-    return 1
-  }
 }
 
 export const getNativeTokenSymbol: (arg0?: SupportedChain) => string = (

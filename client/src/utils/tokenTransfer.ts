@@ -1,22 +1,8 @@
-import { Hex, encodeFunctionData, erc20Abi, erc721Abi, zeroAddress } from 'viem'
+import { Hex, encodeFunctionData, erc20Abi, zeroAddress } from 'viem'
 
-import { ERC1155ABI } from '~/constants/tokens'
 import { Call, IAddress } from '~/types'
 
-export const getTokenTransferBytes = (
-  recipient: IAddress,
-  amount: bigint,
-): Hex => {
-  const calldata = encodeFunctionData({
-    abi: erc20Abi,
-    functionName: 'transfer',
-    args: [recipient, amount],
-  })
-
-  return calldata
-}
-
-export const getTokenTransferCall = (
+const getTokenTransferCall = (
   recipient: IAddress,
   balance: {
     token: IAddress
@@ -50,33 +36,4 @@ export const getTokenTransferCalls = (
   }[],
 ): Call[] => {
   return balances.map((balance) => getTokenTransferCall(recipient, balance))
-}
-
-export const getERC721TokenTransferBytes = (
-  sender: IAddress,
-  recipient: IAddress,
-  tokenId: bigint,
-): string => {
-  const calldata = encodeFunctionData({
-    abi: erc721Abi,
-    functionName: 'safeTransferFrom',
-    args: [sender, recipient, tokenId],
-  })
-
-  return calldata
-}
-
-export const getERC1155TokenTransferBytes = (
-  sender: IAddress,
-  recipient: IAddress,
-  tokenId: bigint,
-  amount: bigint,
-): string => {
-  const calldata = encodeFunctionData({
-    abi: ERC1155ABI,
-    functionName: 'safeTransferFrom',
-    args: [sender, recipient, tokenId, amount, '0x'],
-  })
-
-  return calldata
 }

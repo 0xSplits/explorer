@@ -1,21 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { CallData } from '@0xsplits/splits-sdk'
-import { vestingFactoryAbi } from '@0xsplits/splits-sdk/constants/abi'
 import {
-  useCreateVestingModule as sdkCreateVestingModuleHook,
   useStartVest as sdkStartVestHook,
   useReleaseVestedFunds as sdkReleaseVestedFundsHook,
 } from '@0xsplits/splits-sdk-react'
 import { toast } from 'sonner'
-import { decodeEventLog } from 'viem'
 import { useWalletClient } from 'wagmi'
 
-import {
-  TransactionConfirmedMessage,
-  UNTIL_DISMISSED,
-  WalletApprovalPendingMessage,
-} from '~/components/Toast'
+import { WalletApprovalPendingMessage } from '~/components/Toast'
 import { useAppSelector } from '~/hooks/redux'
 import { useEventHandlers } from '~/hooks/useEventHandler'
 import { useTransactionError, useTransactionPending } from '~/hooks/utils'
@@ -26,91 +19,6 @@ import {
 } from '~/store/splitsSlice'
 import { lowercaseFirstLetter } from '~/utils/display'
 import { getTransactionOverrides } from '~/utils/requests'
-
-export const useCreateVestingModule = (): {
-  createVestingModule: (
-    beneficiary: string,
-    vestingPeriodSeconds: number,
-  ) => Promise<void>
-  isProcessing: boolean
-} => {
-  const [isProcessing, setIsProcessing] = useState(false)
-  const { data: walletClient } = useWalletClient()
-
-  const isCanceled = useRef<boolean>(false)
-  useEffect(() => {
-    return () => {
-      isCanceled.current = true
-    }
-  }, [])
-
-  const toastId = useRef<string | number>('')
-  const toastMessage = 'Creating Vesting Module'
-  const {
-    createVestingModule: sdkCreateVestingModule,
-    error,
-    txHash,
-  } = sdkCreateVestingModuleHook()
-  useTransactionPending({
-    txHash,
-    toastId: toastId.current,
-    toastMessage,
-  })
-  useTransactionError({
-    error,
-    toastMessage,
-    toastId: toastId.current,
-    isProcessing,
-  })
-
-  const createVestingModule = useCallback(
-    async (beneficiary: string, vestingPeriodSeconds: number) => {
-      if (!walletClient) return
-
-      toastId.current = toast.loading(
-        <WalletApprovalPendingMessage message={`${toastMessage}...`} />,
-      )
-      setIsProcessing(true)
-      try {
-        const result = await sdkCreateVestingModule({
-          beneficiary,
-          vestingPeriodSeconds,
-          transactionOverrides: getTransactionOverrides(),
-        })
-        const event = result?.[0]
-        const decodedLog = event
-          ? decodeEventLog({
-              abi: vestingFactoryAbi,
-              data: event.data,
-              topics: event.topics,
-            })
-          : undefined
-        const vestingModuleId = decodedLog?.args?.vestingModule
-
-        if (event?.blockNumber && vestingModuleId) {
-          toast.success(
-            <TransactionConfirmedMessage
-              chainId={walletClient.chain.id}
-              message="Vesting Module created"
-              transactionId={event.transactionHash}
-              address={vestingModuleId}
-            />,
-            { id: toastId.current, ...UNTIL_DISMISSED },
-          )
-        } else {
-          toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
-            id: toastId.current,
-          })
-        }
-      } finally {
-        if (!isCanceled.current) setIsProcessing(false)
-      }
-    },
-    [walletClient, sdkCreateVestingModule],
-  )
-
-  return { createVestingModule, isProcessing }
-}
 
 export const useStartVest = (
   vestingModuleId: string,

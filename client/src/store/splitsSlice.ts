@@ -852,7 +852,7 @@ type PassThroughFundsData = {
   connectedAddress: IAddress
 }
 
-export const passThroughFunds = createAsyncThunk<
+const passThroughFunds = createAsyncThunk<
   {
     balanceQuoteAmounts: IDiversifierSwapBalance | undefined
   },
@@ -1750,11 +1750,6 @@ export const selectWeb3SplitsClient = (
 export const selectWeb3WalletClient = (
   state: RootState,
 ): WalletClient | undefined => state.splits.web3.walletClient
-
-export const selectIsLoadingCustomKey = (
-  state: RootState,
-  key: string,
-): boolean => state.splits.accounts.loadingByCustomKey[key]
 export const selectIsLoadingAccount = (
   state: RootState,
   address: IAddress,
@@ -1781,9 +1776,7 @@ export const selectIsLoadingAddress = (
     (chain) => chain[address],
   )
 }
-export const selectAccountsByAddress = (
-  state: RootState,
-): AccountsByAddress => {
+const selectAccountsByAddress = (state: RootState): AccountsByAddress => {
   const chainId = state.splits.web3.chain?.id
   if (!chainId) return {}
 
@@ -1885,22 +1878,7 @@ export const selectAccountEvents = (
 ): IAccountEvent[] => {
   return state.splits.accounts.accountEventsByAddress[chainId]?.[address]
 }
-export const selectAccountEventsList = (
-  state: RootState,
-  accounts: IAccount[],
-): IAccountEvent[][] => {
-  return accounts.map(({ address, chainId }) => {
-    if (!state.splits.accounts.accountEventsByAddress[chainId]) return []
-
-    return state.splits.accounts.accountEventsByAddress[chainId][address]
-  })
-}
-
 // Account selectors
-export const selectBalance = (state: RootState): IBalance =>
-  state.splits.accounts.connectedAccount.balance
-export const selectWithdrawn = (state: RootState): IBalance =>
-  state.splits.accounts.connectedAccount.withdrawn
 export const selectWallet = (state: RootState): IBalance =>
   state.splits.accounts.connectedAccount.wallet
 

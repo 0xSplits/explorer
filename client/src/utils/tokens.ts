@@ -1,4 +1,3 @@
-import CryptoJS from 'crypto-js'
 import { chunk, debounce, Dictionary, groupBy, mapValues, uniq } from 'lodash'
 import { usePromise } from 'react-use'
 import { PublicClient } from 'viem'
@@ -13,7 +12,6 @@ import {
 import { CHAIN_INFO, SupportedChainId } from '~/constants/chains'
 import SPLITS_ADDITIONAL_TOKENS from '~/constants/tokenList/SPLITS_ADDITIONAL_TOKEN_LIST.json'
 import UNISWAP_TOKENS from '~/constants/tokenList/UNISWAP_DEFAULT_TOKEN_LIST.json'
-import { CUSTOM_COLORS, CUSTOM_SYMBOL_OVERRIDES } from '~/constants/tokens'
 import { ITokenMetadata, tokensActions } from '~/store/tokensSlice'
 import { IAddress } from '~/types'
 import { fetchTokenData } from '~/utils/account'
@@ -285,34 +283,4 @@ export const wrapToken = (token: IAddress): IAddress => {
   if (token.toLowerCase() === ADDRESS_ZERO)
     return WAREHOUSE_NATIVE_TOKEN.toLowerCase() as IAddress
   return token
-}
-
-export const getTokenColor = (symbol: string) => {
-  let color = getCustomColor(symbol)
-  if (color) return color
-
-  /// note: used CryptoJS instead of Crypto because edge runtime does not support Crypto.
-  const hash = CryptoJS.MD5(symbol).toString(CryptoJS.enc.Hex)
-
-  const r = parseInt(hash.substring(0, 8), 16) % 256
-  const g = parseInt(hash.substring(8, 16), 16) % 256
-  const b = parseInt(hash.substring(16, 24), 16) % 256
-
-  color = `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`
-
-  return color
-}
-
-export const getCustomColor = (symbol: string) => {
-  if (CUSTOM_COLORS[symbol]) {
-    return CUSTOM_COLORS[symbol]
-  }
-  return undefined
-}
-
-export const getCustomSymbolOverride = (symbol: string) => {
-  if (CUSTOM_SYMBOL_OVERRIDES[symbol]) {
-    return CUSTOM_SYMBOL_OVERRIDES[symbol]
-  }
-  return undefined
 }

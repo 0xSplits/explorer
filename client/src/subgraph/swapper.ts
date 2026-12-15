@@ -59,7 +59,7 @@ const CHAINLINK_ORACLE_FIELDS_FRAGMENT = gql`
   }
 `
 
-export const ORACLE_FIELDS_FRAGMENT = gql`
+const ORACLE_FIELDS_FRAGMENT = gql`
   fragment OracleFieldsFragment on Oracle {
     id
     type
@@ -122,7 +122,7 @@ export const SWAPPER_FIELDS_FRAGMENT = gql`
   ${SWAP_BALANCE_FIELDS_FRAGMENT}
 `
 
-export const formatGqlOracle: (arg0: GqlOracle) => IOracle = (gqlOracle) => {
+const formatGqlOracle: (arg0: GqlOracle) => IOracle = (gqlOracle) => {
   if (gqlOracle.type === 'uniswapV3TWAP')
     return {
       address: getAddress(gqlOracle.id),
