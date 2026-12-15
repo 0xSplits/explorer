@@ -153,7 +153,7 @@ function Account({ params }: { params: { account: string } }) {
 
   return (
     <div className={'w-full'}>
-      <SnapshotNotice chainId={chainId} />
+      {fullAccount.type === 'user' && <SnapshotNotice chainId={chainId} />}
       {hasTooManyBalances && <TooManyBalancesMessage />}
       {isSplit(fullAccount) ? (
         <DynamicSplitDetail account={fullAccount} />

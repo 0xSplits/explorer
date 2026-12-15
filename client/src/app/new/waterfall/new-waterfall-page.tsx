@@ -118,9 +118,16 @@ const CreateWaterfallForm = (): JSX.Element => {
     trigger,
     formState: { errors },
   } = useFormContext<WaterfallForm>()
-  const { createRecoup, isProcessing: isCreatingRecoup } = useCreateRecoup()
-  const { createWaterfallModule, isProcessing: isCreatingWaterfall } =
-    useCreateWaterfallModule()
+  const {
+    createRecoup,
+    isProcessing: isCreatingRecoup,
+    isCreated: isRecoupCreated,
+  } = useCreateRecoup()
+  const {
+    createWaterfallModule,
+    isProcessing: isCreatingWaterfall,
+    isCreated: isWaterfallCreated,
+  } = useCreateWaterfallModule()
   const chain = useAppSelector(selectWeb3Chain)
 
   const token = watch('token')
@@ -284,7 +291,13 @@ const CreateWaterfallForm = (): JSX.Element => {
         <TransactionButton
           fullWidth
           chainId={chain!.id}
-          isDisabled={!isValidWaterfallForm || isLoadingExistingSplit}
+          isDisabled={
+            !isValidWaterfallForm ||
+            isLoadingExistingSplit ||
+            // Created already: a second click would deploy a duplicate.
+            isRecoupCreated ||
+            isWaterfallCreated
+          }
           onClick={() => handleSubmit(onSubmit)}
           type={'submit'}
           isLoading={isCreatingRecoup || isCreatingWaterfall}

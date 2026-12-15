@@ -7,6 +7,7 @@ import { zeroAddress } from 'viem'
 import { mainnet } from 'viem/chains'
 import { useWalletClient } from 'wagmi'
 
+import { WITHDRAW_GUIDE_URL } from '~/components/SnapshotNotice'
 import { SupportedChainId } from '~/constants/chains'
 import { MIN_TOKEN_BALANCE } from '~/constants/splits'
 import { useAppSelector } from '~/hooks/redux'
@@ -363,6 +364,12 @@ export const useWithdrawBalances = (
         if (!canWithdraw) {
           return toast.error(
             'These balances may have been withdrawn since the snapshot. Check them with the withdraw guide.',
+            {
+              action: {
+                label: 'Withdraw guide',
+                onClick: () => window.open(WITHDRAW_GUIDE_URL, '_blank'),
+              },
+            },
           )
         }
       }

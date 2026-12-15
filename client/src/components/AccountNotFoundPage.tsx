@@ -7,7 +7,7 @@ import Link from '~/components/Link'
 import { CHAIN_INFO } from '~/constants/chains'
 import { useAppSelector } from '~/hooks/redux'
 import { useDisplayName } from '~/hooks/useENS'
-import { useSnapshotAsOf } from '~/hooks/useSnapshot'
+import { useSnapshotLastChange } from '~/hooks/useSnapshot'
 import {
   selectWeb3Chain,
   selectWeb3ConnectedAddress,
@@ -31,13 +31,13 @@ const AccountNotFoundPage = ({
     address && connectedAddress && connectedAddress === address
 
   const displayName = useDisplayName(address, chain?.id)
-  const asOf = useSnapshotAsOf(chain?.id)
+  const lastChange = useSnapshotLastChange(chain?.id)
   const network = (
     <span className="font-medium">
       {chain ? chain.name : 'current'} network
     </span>
   )
-  const snapshotEnd = asOf ? `, which ends at ${asOf}` : ''
+  const snapshotEnd = lastChange ? ` (last indexed change: ${lastChange})` : ''
   const guideLink = (
     <Link path={FIND_CONTRACTS_GUIDE_URL} newTab underline>
       find-your-contracts guide

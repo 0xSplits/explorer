@@ -104,7 +104,7 @@ export default function SplitsContextComp({
   )
 
   const {
-    handleCreateOrUpdateSplit,
+    handleUpdateSplit,
     handleDistributeToken,
     handleInitiateSplitTransfer,
     handleCancelSplitTransfer,
@@ -290,25 +290,12 @@ export default function SplitsContextComp({
     const unwatch = logsPublicClient.watchContractEvent({
       address: getSplitMainAddress(chain.id),
       abi: splitMainEthereumAbi,
-      eventName: 'CreateSplit',
-      onLogs: (logs) => handleCreateOrUpdateSplit(logs[0]),
-    })
-
-    return () => unwatch()
-  }, [handleCreateOrUpdateSplit, logsPublicClient, chain])
-
-  useEffect(() => {
-    if (!chain || !logsPublicClient) return
-
-    const unwatch = logsPublicClient.watchContractEvent({
-      address: getSplitMainAddress(chain.id),
-      abi: splitMainEthereumAbi,
       eventName: 'UpdateSplit',
-      onLogs: (logs) => handleCreateOrUpdateSplit(logs[0]),
+      onLogs: (logs) => handleUpdateSplit(logs[0]),
     })
 
     return () => unwatch()
-  }, [handleCreateOrUpdateSplit, chain, logsPublicClient])
+  }, [handleUpdateSplit, chain, logsPublicClient])
 
   useEffect(() => {
     if (!chain || !logsPublicClient) return

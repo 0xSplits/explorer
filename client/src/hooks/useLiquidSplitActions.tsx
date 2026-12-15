@@ -37,8 +37,10 @@ export const useCreateLiquidSplit = (): {
     splitDistributorFee: number,
   ) => Promise<void>
   isProcessing: boolean
+  isCreated: boolean
 } => {
   const [isProcessing, setIsProcessing] = useState(false)
+  const [isCreated, setIsCreated] = useState(false)
   const { data: walletClient } = useWalletClient()
 
   const isCanceled = useRef<boolean>(false)
@@ -106,6 +108,7 @@ export const useCreateLiquidSplit = (): {
             />,
             { id: toastId.current, ...UNTIL_DISMISSED },
           )
+          setIsCreated(true)
         } else {
           toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
             id: toastId.current,
@@ -118,7 +121,7 @@ export const useCreateLiquidSplit = (): {
     [walletClient, sdkCreateLiquidSplit],
   )
 
-  return { createLiquidSplit, isProcessing }
+  return { createLiquidSplit, isProcessing, isCreated }
 }
 
 export function useDistributeFundsCallData(): {

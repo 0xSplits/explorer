@@ -10,7 +10,6 @@ import {
   splitAbi,
   splitV2ABI,
   warehouseAbi,
-  splitV2FactoryABI,
 } from '@0xsplits/splits-sdk/constants/abi'
 import { Dictionary } from 'lodash'
 import { useStore } from 'react-redux'
@@ -38,7 +37,7 @@ import { getNumberFromBigNumber } from '~/utils/numbers'
 import { unwrapToken } from '~/utils/tokens'
 
 export function useEventHandlers(): {
-  handleCreateOrUpdateSplit: (event: Log) => void
+  handleUpdateSplit: (event: Log) => void
   handleDistributeToken: (event: Log | Log[], chainId?: number) => void
   handleDistributeTokenV2: (event: Log | Log[], chainId?: number) => void
   handleInitiateSplitTransfer: (event: Log) => void
@@ -106,7 +105,7 @@ export function useEventHandlers(): {
     [store],
   )
 
-  const handleCreateOrUpdateSplit = useCallback(
+  const handleUpdateSplit = useCallback(
     (event: Log) => {
       if (!chain || !event.blockNumber || isEventProcessed(event)) return
       appDispatch(eventsActions.processEvent(event))
@@ -117,33 +116,16 @@ export function useEventHandlers(): {
         topics: event.topics,
       })
 
-      const logV2Factory = safeDecodeEventLog({
-        abi: splitV2FactoryABI,
-        data: event.data,
-        topics: event.topics,
-      })
-
       const logV2Split = safeDecodeEventLog({
         abi: splitV2ABI,
         data: event.data,
         topics: event.topics,
       })
 
-      if (
-        (logV1 && logV1.eventName === 'CreateSplit') ||
-        (logV1 && logV1.eventName === 'UpdateSplit')
-      )
+      if (logV1 && logV1.eventName === 'UpdateSplit')
         appDispatch(
           fetchAccountsById({
             accounts: [{ address: logV1.args.split, chainId: chain.id }],
-            connectedAddress,
-            allowMissing: false,
-          }),
-        )
-      else if (logV2Factory && logV2Factory.eventName === 'SplitCreated')
-        appDispatch(
-          fetchAccountsById({
-            accounts: [{ address: logV2Factory.args.split, chainId: chain.id }],
             connectedAddress,
             allowMissing: false,
           }),
@@ -1441,7 +1423,7 @@ export function useEventHandlers(): {
   )
 
   return {
-    handleCreateOrUpdateSplit,
+    handleUpdateSplit,
     handleDistributeToken,
     handleInitiateSplitTransfer,
     handleCancelSplitTransfer,

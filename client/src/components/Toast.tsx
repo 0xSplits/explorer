@@ -51,8 +51,8 @@ export const TransactionPendingMessage = ({
   )
 }
 
-// Keeps a confirmation on screen until the user dismisses it, so they can copy
-// the new contract's address: the snapshot won't have the contract.
+// Keeps a confirmation on screen until the user dismisses it, for changes the
+// snapshot won't show: a new contract's address, or a split's new recipients.
 export const UNTIL_DISMISSED = {
   duration: Infinity,
   action: { label: 'Dismiss', onClick: () => undefined },
@@ -65,11 +65,13 @@ export const TransactionConfirmedMessage = ({
   message,
   transactionId,
   address,
+  note,
 }: {
   chainId: number
   message: string
   transactionId: string | null | undefined
   address?: string
+  note?: string
 }): JSX.Element => {
   const explorerLink = getExplorerTransactionLinkChainId(
     transactionId,
@@ -81,15 +83,18 @@ export const TransactionConfirmedMessage = ({
         {message} on {CHAIN_INFO[chainId as SupportedChainId].label}
       </div>
       {address && <div className="break-all font-mono text-xs">{address}</div>}
-      <a
-        href={explorerLink}
-        target="_blank"
-        rel="noreferrer"
-        className="flex items-center text-gray-400"
-      >
-        View transaction
-        <ArrowTopRightOnSquareIcon className="ml-1 h-3 w-3" />
-      </a>
+      {note && <div className="text-xs">{note}</div>}
+      {explorerLink && (
+        <a
+          href={explorerLink}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center text-gray-400"
+        >
+          View transaction
+          <ArrowTopRightOnSquareIcon className="ml-1 h-3 w-3" />
+        </a>
+      )}
     </div>
   )
 }

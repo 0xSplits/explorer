@@ -75,11 +75,15 @@ type Query {
     chainId: String!
     vestingPeriod: Int!
   ): [VestingModule!]
-  "How far the database goes on each chain. Nothing after this is in it."
+  "The last change the snapshot recorded on each chain."
   snapshot: [ChainSnapshot!]!
 }
 
-"The last block, and its unix time, in which the indexer recorded a change on a chain."
+"""
+The last block, and its unix time, in which the indexer changed an account on
+a chain. The indexer may have gone further with nothing to record, so this is
+a lower bound.
+"""
 type ChainSnapshot {
   chainId: String!
   latestBlock: Int!

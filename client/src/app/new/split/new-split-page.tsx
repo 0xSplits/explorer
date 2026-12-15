@@ -113,9 +113,12 @@ const CreateSplitV2Form = () => {
 
   const chain = useAppSelector(selectWeb3Chain)
 
-  const { createSplit, isProcessing } = useCreateSplitV2(version)
-  const { createLiquidSplit, isProcessing: isProcessingLiquidSplit } =
-    useCreateLiquidSplit()
+  const { createSplit, isProcessing, isCreated } = useCreateSplitV2(version)
+  const {
+    createLiquidSplit,
+    isProcessing: isProcessingLiquidSplit,
+    isCreated: isLiquidSplitCreated,
+  } = useCreateLiquidSplit()
   const { isLoading, splitIds, lookupSplit } = useLookupSplitV2(version)
 
   const defaultDistributionFee = getDefaultDistributionFee(chain?.id, 2)
@@ -314,7 +317,9 @@ const CreateSplitV2Form = () => {
     ],
   )
 
-  const isCreateButtonEnabled = validSplit
+  // Disabled after a create so a second click doesn't deploy a duplicate.
+  const isCreateButtonEnabled =
+    validSplit && !isCreated && !isLiquidSplitCreated
 
   return (
     <form
@@ -401,9 +406,12 @@ const CreateSplitForm = () => {
 
   const chain = useAppSelector(selectWeb3Chain)
 
-  const { createSplit, isProcessing } = useCreateSplit()
-  const { createLiquidSplit, isProcessing: isProcessingLiquidSplit } =
-    useCreateLiquidSplit()
+  const { createSplit, isProcessing, isCreated } = useCreateSplit()
+  const {
+    createLiquidSplit,
+    isProcessing: isProcessingLiquidSplit,
+    isCreated: isLiquidSplitCreated,
+  } = useCreateLiquidSplit()
   const { isLoading, splitIds, lookupSplit } = useLookupSplit()
 
   const defaultDistributionFee = getDefaultDistributionFee(chain?.id, 2)
@@ -588,7 +596,9 @@ const CreateSplitForm = () => {
     ],
   )
 
-  const isCreateButtonEnabled = validSplit
+  // Disabled after a create so a second click doesn't deploy a duplicate.
+  const isCreateButtonEnabled =
+    validSplit && !isCreated && !isLiquidSplitCreated
 
   return (
     <form
