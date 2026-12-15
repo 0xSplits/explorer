@@ -172,8 +172,6 @@ type IAccountUpdatePayload = {
 }
 
 type AccountsState = {
-  loadingByCustomKey: Dictionary<boolean>
-
   // These are all by chain by address, should not get wiped when switching chains
   loadingByAddress: Multichain<Dictionary<boolean>>
   tooManyBalancesByAddress: Multichain<Dictionary<boolean>>
@@ -205,7 +203,6 @@ const initialState: SplitsState = {
   accounts: {
     loadingByAddress: {},
     tooManyBalancesByAddress: {},
-    loadingByCustomKey: {},
     accountsByAddress: {},
     accountEventsByAddress: {},
     connectedAccount: {
@@ -238,7 +235,6 @@ const fetchAccountEventsById = createAsyncThunk(
 
 type FetchAccountsData = {
   accounts: IAccount[]
-  customKey?: string
   allowMissing?: boolean
   excludeEvents?: boolean
   loadEventsCap?: number
@@ -264,10 +260,6 @@ const fetchAccounts: (
 export const fetchAccountsById = createAsyncThunk(
   'splits/fetchAccountsByIdStatus',
   async (data: FetchAccountsData, { dispatch, getState }) => {
-    let lastTimestamp = Date.now()
-    const startTime = lastTimestamp
-    const timingData: { [key: string]: string | number | string[] } = {}
-
     const accountsWithTooManyBalances: IAccount[] = []
 
     const { accounts, allowMissing, excludeEvents } = data
@@ -284,9 +276,6 @@ export const fetchAccountsById = createAsyncThunk(
       2,
       3000,
     )
-
-    timingData['loadAccount'] = Date.now() - lastTimestamp
-    lastTimestamp = Date.now()
 
     const allSplits: ISplit[] = []
     const allWaterfalls: IWaterfallModule[] = []
@@ -364,9 +353,6 @@ export const fetchAccountsById = createAsyncThunk(
       } = await setAccountsBalancesMultichain(uniqVesting)
 
       accountsWithTooManyBalances.push(...accountsWithTooManyBalancesVesting)
-
-      timingData['processVesting'] = Date.now() - lastTimestamp
-      lastTimestamp = Date.now()
     }
 
     const uniqWaterfalls = uniqBy(allWaterfalls, getModuleId)
@@ -380,9 +366,6 @@ export const fetchAccountsById = createAsyncThunk(
       uniqWaterfalls.forEach((waterfallModule) =>
         updateWaterfallTrancheBalances(waterfallModule),
       )
-
-      timingData['processWaterfalls'] = Date.now() - lastTimestamp
-      lastTimestamp = Date.now()
     }
 
     const uniqSplits = uniqBy(allSplits, getModuleId)
@@ -391,9 +374,6 @@ export const fetchAccountsById = createAsyncThunk(
         await setAccountsBalancesMultichain(uniqSplits)
 
       accountsWithTooManyBalances.push(...accountsWithTooManyBalancesSplits)
-
-      timingData['processSplits'] = Date.now() - lastTimestamp
-      lastTimestamp = Date.now()
     }
 
     const uniqLiquidSplits = uniqBy(allLiquidSplits, getModuleId)
@@ -415,9 +395,6 @@ export const fetchAccountsById = createAsyncThunk(
           liquidSplit.encodedSvgLogo = encodedSvgLogo
         }),
       )
-
-      timingData['processLiquidSplits'] = Date.now() - lastTimestamp
-      lastTimestamp = Date.now()
     }
 
     const uniqSwappers = uniqBy(allSwappers, getModuleId)
@@ -438,9 +415,6 @@ export const fetchAccountsById = createAsyncThunk(
           swapper.balanceQuoteAmounts = balanceQuoteAmounts
         }),
       )
-
-      timingData['processSwappers'] = Date.now() - lastTimestamp
-      lastTimestamp = Date.now()
     }
 
     // Exclude passthrough wallets if they are already loading (has balanceQuoteAmounts)
@@ -493,16 +467,9 @@ export const fetchAccountsById = createAsyncThunk(
           passThroughWallet.balanceQuoteAmounts = balanceQuoteAmounts
         }),
       )
-
-      timingData['processPassThroughWallets'] = Date.now() - lastTimestamp
-      lastTimestamp = Date.now()
     }
 
     const uniqUsers = uniqBy(allUsers, getModuleId)
-
-    timingData['loadAllBalances'] = Date.now() - lastTimestamp
-    timingData['totalLoadAccountTime'] = Date.now() - startTime
-    timingData['accountIds'] = accounts.map(getModuleId)
 
     const allLoadedModules = compact([
       ...uniqVesting,
@@ -1399,11 +1366,6 @@ export const splitsSlice = createSlice({
 
         state.accounts.loadingByAddress[chainId][address] = true
       })
-
-      const customKey = action.meta.arg.customKey
-      if (customKey) {
-        state.accounts.loadingByCustomKey[customKey] = true
-      }
     })
     builder.addCase(fetchAccountsById.fulfilled, (state, action) => {
       const { accountsWithTooManyBalances } = action.payload
@@ -1429,11 +1391,6 @@ export const splitsSlice = createSlice({
           state.accounts.accountsByAddress[chainId] ?? {}
       })
 
-      const customKey = action.meta.arg.customKey
-      if (customKey) {
-        state.accounts.loadingByCustomKey[customKey] = false
-      }
-
       const { allLoadedModules } = action.payload
 
       allLoadedModules.forEach((account) => {
@@ -1450,11 +1407,6 @@ export const splitsSlice = createSlice({
 
         state.accounts.loadingByAddress[chainId][address] = false
       })
-
-      const customKey = action.meta.arg.customKey
-      if (customKey) {
-        state.accounts.loadingByCustomKey[customKey] = false
-      }
 
       if (action.error) captureException(action.error)
     })
