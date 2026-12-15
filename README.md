@@ -1,6 +1,8 @@
 # Splits Explorer
 
-A self-hostable copy of the Splits Explorer and the GraphQL server behind it. Splits no longer hosts either one.
+This repository is a reference for developers who want to explore or build on the original Splits Explorer and its GraphQL server. Splits no longer hosts either one.
+
+**Explorer uses a static database snapshot.** This repository doesn't include a live indexer, so balances and contract information can be out of date even if you connect your own RPC endpoint. To interact with the live protocol, use [0xSplits/protocol](https://github.com/0xSplits/protocol).
 
 - `server/`: the GraphQL server. It reads the Postgres database the Splits indexer wrote to.
 - `client/`: the Explorer, a Next.js app that reads from the server and from your RPC endpoints.
@@ -41,5 +43,3 @@ pnpm --filter @splits-explorer/client dev     # the Explorer on http://localhost
 The current dump is from 2026-12-15. It will be replaced once with a final one when the Splits indexer shuts down. Anything that changes onchain after the dump isn't in it.
 
 The Explorer works without any settings. For faster and more complete balances, add an Alchemy key or your own RPC URLs in `client/.env.local`; see [`client/README.md`](client/README.md). Stop everything with `docker compose down` (add `-v` to delete the database).
-
-For using the Splits contracts directly without running anything, see [0xSplits/protocol](https://github.com/0xSplits/protocol).
