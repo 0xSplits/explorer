@@ -6,7 +6,7 @@ import {
   sql,
 } from 'kysely'
 
-import { CHAIN_ID_TO_NAME } from '../../constants'
+import { CHAIN_ID_TO_NAME, CHAIN_NAME_TO_ID } from '../../constants'
 import { graphqlDb } from '../../db/database'
 import { DB } from '../../db/types'
 import { Account } from '../../db/types/accounts'
@@ -589,4 +589,27 @@ export const fetchAccountsByFilter = async ({
   }
 
   return query.execute()
+}
+
+// How far the database goes on each chain: the last block, and its time, in
+// which the indexer recorded a change. The database is a snapshot of an
+// indexer that has stopped, so nothing after this is in it.
+export const fetchSnapshot = async () => {
+  const rows = await graphqlDb
+    .selectFrom('accounts')
+    .select((eb) => [
+      '_gsChain',
+      eb.fn.max('latestBlock').as('latestBlock'),
+      eb.fn.max('latestActivity').as('latestTimestamp'),
+    ])
+    .groupBy('_gsChain')
+    .execute()
+
+  return rows
+    .filter((row) => CHAIN_NAME_TO_ID[row._gsChain] !== undefined)
+    .map((row) => ({
+      chainId: CHAIN_NAME_TO_ID[row._gsChain].toString(),
+      latestBlock: Number(row.latestBlock),
+      latestTimestamp: Number(row.latestTimestamp),
+    }))
 }

@@ -7,12 +7,16 @@ import Link from '~/components/Link'
 import { CHAIN_INFO } from '~/constants/chains'
 import { useAppSelector } from '~/hooks/redux'
 import { useDisplayName } from '~/hooks/useENS'
+import { useSnapshotAsOf } from '~/hooks/useSnapshot'
 import {
   selectWeb3Chain,
   selectWeb3ConnectedAddress,
 } from '~/store/splitsSlice'
 import { IAddress } from '~/types'
 import { getExplorerAddressLink } from '~/utils/addresses'
+
+const FIND_CONTRACTS_GUIDE_URL =
+  'https://github.com/0xSplits/protocol/blob/main/guides/find-your-contracts.md'
 
 const AccountNotFoundPage = ({
   address,
@@ -27,6 +31,18 @@ const AccountNotFoundPage = ({
     address && connectedAddress && connectedAddress === address
 
   const displayName = useDisplayName(address, chain?.id)
+  const asOf = useSnapshotAsOf(chain?.id)
+  const network = (
+    <span className="font-medium">
+      {chain ? chain.name : 'current'} network
+    </span>
+  )
+  const snapshotEnd = asOf ? `, which ends at ${asOf}` : ''
+  const guideLink = (
+    <Link path={FIND_CONTRACTS_GUIDE_URL} newTab underline>
+      find-your-contracts guide
+    </Link>
+  )
 
   return (
     <div className={'w-full space-y-5'}>
@@ -34,19 +50,16 @@ const AccountNotFoundPage = ({
         <EmptyState
           title={
             <div className="text-xl">
-              This account hasn&apos;t used the protocol on{' '}
+              This account isn&apos;t in the snapshot on{' '}
               {chain ? chain.name : 'current'}
             </div>
           }
         >
           <div className="leading-normal">
-            {displayName} isn&apos;t linked to the protocol on the{' '}
-            <span className="font-medium">
-              {chain ? chain.name : 'current'} network
-            </span>
-            . Account details will appear here after being added to protocol
-            contracts or conducting protocol-related transactions. If this seems
-            incorrect, please refresh the&nbsp;page.
+            {displayName} has no protocol activity in the indexer snapshot for
+            the {network}
+            {snapshotEnd}. Activity after the snapshot won&apos;t appear here.
+            To find your contracts on chain, follow the {guideLink}.
           </div>
           <div className="inline-block">
             {chain && explorerLink && (
@@ -62,18 +75,13 @@ const AccountNotFoundPage = ({
           </div>
         </EmptyState>
       ) : (
-        <EmptyState
-          title={
-            <div className="text-xl">Account not found on the protocol</div>
-          }
-        >
+        <EmptyState title={<div className="text-xl">Not in this snapshot</div>}>
           <div>
-            This account is neither a protocol contract nor user of the protocol
-            on the{' '}
-            <span className="font-medium">
-              {chain ? chain.name : 'current'} network
-            </span>
-            . If this seems incorrect, please refresh the page.
+            This address isn&apos;t a protocol contract or user in the indexer
+            snapshot for the {network}
+            {snapshotEnd}. Contracts created after the snapshot, or never
+            indexed, won&apos;t appear here. To look one up on chain, follow the{' '}
+            {guideLink}.
           </div>
           <div className="my-4 inline-block">
             {chain && explorerLink && (

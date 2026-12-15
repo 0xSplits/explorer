@@ -75,6 +75,15 @@ type Query {
     chainId: String!
     vestingPeriod: Int!
   ): [VestingModule!]
+  "How far the database goes on each chain. Nothing after this is in it."
+  snapshot: [ChainSnapshot!]!
+}
+
+"The last block, and its unix time, in which the indexer recorded a change on a chain."
+type ChainSnapshot {
+  chainId: String!
+  latestBlock: Int!
+  latestTimestamp: Int!
 }
 
 enum AccountType {

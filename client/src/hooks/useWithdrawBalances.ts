@@ -347,8 +347,7 @@ export const useWithdrawBalances = (
 
       if (distributions.length === 0) {
         // If no distributions, verify onchain balance exists before doing the withdraw.
-        // Occasionally the UI gets into a bad state where we are showing withdrawable balances
-        // that are not actually withdrawable, the UI is just slow to update
+        // The snapshot can show balances that were withdrawn after it was taken.
         const userToTokensMap = mergeWith(
           {},
           withdraws,
@@ -363,7 +362,7 @@ export const useWithdrawBalances = (
 
         if (!canWithdraw) {
           return toast.error(
-            'Please refresh the page and try again, your tokens may have already been withdrawn.',
+            'These balances may have been withdrawn since the snapshot. Check them with the withdraw guide.',
           )
         }
       }

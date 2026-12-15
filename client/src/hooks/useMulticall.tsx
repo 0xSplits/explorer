@@ -7,7 +7,10 @@ import { toast } from 'sonner'
 import { encodeEventTopics, getContract, Log } from 'viem'
 import { useWalletClient } from 'wagmi'
 
-import { WalletApprovalPendingMessage } from '~/components/Toast'
+import {
+  TransactionConfirmedMessage,
+  WalletApprovalPendingMessage,
+} from '~/components/Toast'
 import {
   ADDRESS_ZERO,
   DISTRIBUTE_AND_WITHDRAW_ADDRESS,
@@ -81,9 +84,14 @@ export const useMulticall = (): {
         })
         if (result) {
           if (onSuccess) onSuccess(result)
-          toast.success(`${toastString} complete!`, {
-            id: toastId.current,
-          })
+          toast.success(
+            <TransactionConfirmedMessage
+              chainId={walletClient.chain.id}
+              message={`${toastString} complete`}
+              transactionId={result[0]?.transactionHash}
+            />,
+            { id: toastId.current },
+          )
         } else {
           toast.error(`Error running ${lowercaseFirstLetter(toastString)}`, {
             id: toastId.current,
@@ -225,9 +233,14 @@ export const useDistributeAndWithdrawforAll = (
         })
         if (events) {
           if (onSuccess) onSuccess(events)
-          toast.success(`${toastString} complete!`, {
-            id: toastId.current,
-          })
+          toast.success(
+            <TransactionConfirmedMessage
+              chainId={walletClient.chain.id}
+              message={`${toastString} complete`}
+              transactionId={txHash}
+            />,
+            { id: toastId.current },
+          )
         } else {
           toast.error(
             `Error running ${lowercaseFirstLetter(toastString).toLowerCase()}`,

@@ -11,14 +11,17 @@ import { toast } from 'sonner'
 import { decodeEventLog } from 'viem'
 import { useWalletClient } from 'wagmi'
 
-import { WalletApprovalPendingMessage } from '~/components/Toast'
+import {
+  TransactionConfirmedMessage,
+  WalletApprovalPendingMessage,
+} from '~/components/Toast'
 import { WaterfallFormTranche } from '~/components/split-editor/WaterfallSplitAddressEntry'
 import { DISTRIBUTOR_FEE_MAX_DECIMALS, ZERO } from '~/constants/splits'
-import { useAppDispatch, useAppSelector } from '~/hooks/redux'
+import { useAppSelector } from '~/hooks/redux'
 import { useEventHandlers } from '~/hooks/useEventHandler'
 import { useNavigation } from '~/hooks/useNavigation'
 import { useTransactionError, useTransactionPending } from '~/hooks/utils'
-import { selectWeb3Chain, splitsActions } from '~/store/splitsSlice'
+import { selectWeb3Chain } from '~/store/splitsSlice'
 import { IAddress, IRecipient } from '~/types'
 import { getAddress } from '~/utils/addresses'
 import { lowercaseFirstLetter } from '~/utils/display'
@@ -40,7 +43,6 @@ export const useCreateRecoup = (): {
   isProcessing: boolean
 } => {
   const navigate = useNavigation()
-  const appDispatch = useAppDispatch()
   const [isProcessing, setIsProcessing] = useState(false)
   const { data: walletClient } = useWalletClient()
 
@@ -146,18 +148,17 @@ export const useCreateRecoup = (): {
         const waterfallModuleId = decodedLog?.args?.waterfallModule
 
         if (event?.blockNumber && waterfallModuleId) {
-          appDispatch(
-            splitsActions.loadingAccount({
-              address: waterfallModuleId,
-              blockNumber: Number(event.blockNumber),
-            }),
-          )
-
           navigate(`/accounts/${waterfallModuleId}`)
 
-          toast.success('Waterfall created!', {
-            id: toastId.current,
-          })
+          toast.success(
+            <TransactionConfirmedMessage
+              chainId={walletClient.chain.id}
+              message="Waterfall created"
+              transactionId={event.transactionHash}
+              address={waterfallModuleId}
+            />,
+            { id: toastId.current },
+          )
         } else {
           toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
             id: toastId.current,
@@ -167,7 +168,7 @@ export const useCreateRecoup = (): {
         if (!isCanceled.current) setIsProcessing(false)
       }
     },
-    [walletClient, sdkCreateRecoup, appDispatch, navigate],
+    [walletClient, sdkCreateRecoup, navigate],
   )
 
   return { createRecoup, isProcessing }

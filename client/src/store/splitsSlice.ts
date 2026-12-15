@@ -67,11 +67,6 @@ type AccountDictByChain = Multichain<AccountsByAddress>
 type AccountEventsByAddress = Dictionary<IAccountEvent[]>
 type AccountEventDictByChain = Multichain<AccountEventsByAddress>
 
-type ILoadAccountPayload = {
-  address: string
-  blockNumber: number
-}
-
 type ISplitsTransferPendingPayload = {
   address: string
   newPotentialController: ISplit['newPotentialController']
@@ -189,7 +184,6 @@ type AccountsState = {
   tooManyBalancesByAddress: Multichain<Dictionary<boolean>>
   accountsByAddress: AccountDictByChain
   accountEventsByAddress: AccountEventDictByChain
-  latestBlockByAddress: Multichain<Dictionary<number>>
 
   connectedAccount: {
     isLoading: boolean
@@ -223,7 +217,6 @@ const initialState: SplitsState = {
     loadingByCustomKey: {},
     accountsByAddress: {},
     accountEventsByAddress: {},
-    latestBlockByAddress: {},
     connectedAccount: {
       isLoading: true,
       wallet: {},
@@ -237,37 +230,19 @@ const initialState: SplitsState = {
 
 type FetchAccountEventsData = {
   account: IAccount
-  minBlockNumber?: number
   first?: number
 }
 
-const fetchAccountEvents = async (
-  account: IAccount,
-  minBlockNumber: number | undefined,
-  first: number | undefined,
-): Promise<IAccountEvent[]> => {
-  const { latestBlock, accountEvents } = await loadAccountEvents(account, first)
-  if (minBlockNumber) {
-    if (!latestBlock || latestBlock < minBlockNumber) {
-      throw new Error('Invalid block number for account events')
-    }
-  }
-
-  return accountEvents
-}
-
-export const fetchAccountEventsById = createAsyncThunk(
+const fetchAccountEventsById = createAsyncThunk(
   'splits/fetchAccountEventsByIdStatus',
   async (data: FetchAccountEventsData) => {
-    const { account, minBlockNumber, first } = data
+    const { account, first } = data
 
-    const numAttempts = minBlockNumber === undefined ? 2 : 16
-    const delayMs = minBlockNumber === undefined ? 3000 : 8000
     const accountEvents = await retryConstantBackoff(
-      fetchAccountEvents,
-      [account, minBlockNumber, first],
-      numAttempts,
-      delayMs,
+      loadAccountEvents,
+      [account, first],
+      2,
+      3000,
     )
 
     return accountEvents
@@ -276,7 +251,6 @@ export const fetchAccountEventsById = createAsyncThunk(
 
 type FetchAccountsData = {
   accounts: IAccount[]
-  minBlockNumber?: number
   connectedAddress?: IAddress
   customKey?: string
   allowMissing?: boolean
@@ -286,44 +260,16 @@ type FetchAccountsData = {
 
 const fetchAccounts: (
   arg0: IAccount[],
-  arg1?: number,
-  arg2?: boolean,
-) => Promise<ISubgraphAccount[]> = async (
-  backendAccounts,
-  minBlockNumber,
-  allowMissing,
-) => {
+  arg1?: boolean,
+) => Promise<ISubgraphAccount[]> = async (backendAccounts, allowMissing) => {
   const accounts = await Promise.all(
     backendAccounts.map(({ address, chainId }) =>
       loadFullAccount(address, chainId),
     ),
   )
   accounts.map((account) => {
-    if (!account.account) {
-      if (allowMissing) return
+    if (!account.account && !allowMissing)
       throw new Error('Load full account not found')
-    }
-
-    const module = account.account
-    if (minBlockNumber) {
-      if (
-        [
-          'split',
-          'splitV2',
-          'splitV2o1',
-          'splitV2o2',
-          'vesting',
-          'waterfall',
-          'liquidSplit',
-          'swapper',
-          'passThroughWallet',
-        ].includes(module.type)
-      ) {
-        if (module.latestBlock < minBlockNumber) {
-          throw new Error('Invalid block number for account')
-        }
-      }
-    }
   })
 
   return accounts
@@ -338,13 +284,7 @@ export const fetchAccountsById = createAsyncThunk(
 
     const accountsWithTooManyBalances: IAccount[] = []
 
-    const {
-      accounts,
-      minBlockNumber,
-      connectedAddress,
-      allowMissing,
-      excludeEvents,
-    } = data
+    const { accounts, connectedAddress, allowMissing, excludeEvents } = data
 
     if (!excludeEvents) {
       accounts.forEach((account) => {
@@ -352,13 +292,11 @@ export const fetchAccountsById = createAsyncThunk(
         dispatch(fetchAccountEventsById({ account, first: data.loadEventsCap }))
       })
     }
-    const numAttempts = minBlockNumber === undefined ? 2 : 16
-    const delayMs = minBlockNumber === undefined ? 3000 : 8000
     const gqlAccounts = await retryConstantBackoff(
       fetchAccounts,
-      [accounts, minBlockNumber, allowMissing],
-      numAttempts,
-      delayMs,
+      [accounts, allowMissing],
+      2,
+      3000,
     )
 
     timingData['loadAccount'] = Date.now() - lastTimestamp
@@ -1040,21 +978,6 @@ export const splitsSlice = createSlice({
           }
         })
       })
-    },
-    loadingAccount: (state, action: PayloadAction<ILoadAccountPayload>) => {
-      const chainId = state.web3.chain?.id
-      if (!chainId) return
-      state.accounts.latestBlockByAddress[chainId] =
-        state.accounts.latestBlockByAddress[chainId] ?? {}
-
-      const { address, blockNumber } = action.payload
-
-      if (state.accounts.latestBlockByAddress[chainId][address]) {
-        if (blockNumber > state.accounts.latestBlockByAddress[chainId][address])
-          state.accounts.latestBlockByAddress[chainId][address] = blockNumber
-      } else {
-        state.accounts.latestBlockByAddress[chainId][address] = blockNumber
-      }
     },
     initiateTransfer: (
       state,
@@ -1921,13 +1844,6 @@ export const selectPassThroughWalletAddresses = createSelector(
   },
 )
 
-export const selectAccountLatestBlock = (
-  state: RootState,
-  address: IAddress,
-  chainId: SupportedChainId,
-): number | undefined => {
-  return state.splits.accounts.latestBlockByAddress[chainId]?.[address]
-}
 export const selectAccount = (
   state: RootState,
   address: IAddress,

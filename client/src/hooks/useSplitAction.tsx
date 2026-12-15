@@ -39,7 +39,10 @@ import {
 } from 'viem'
 import { useWalletClient } from 'wagmi'
 
-import { WalletApprovalPendingMessage } from '~/components/Toast'
+import {
+  TransactionConfirmedMessage,
+  WalletApprovalPendingMessage,
+} from '~/components/Toast'
 import { ADDRESS_ZERO } from '~/constants/addresses'
 import { CHAIN_INFO, SupportedChainId } from '~/constants/chains'
 import {
@@ -50,7 +53,7 @@ import {
   SplitV2AbiETH,
   ZERO,
 } from '~/constants/splits'
-import { useAppDispatch, useAppSelector } from '~/hooks/redux'
+import { useAppSelector } from '~/hooks/redux'
 import { useEventHandlers } from '~/hooks/useEventHandler'
 import { useNavigation } from '~/hooks/useNavigation'
 import { useTransactionError, useTransactionPending } from '~/hooks/utils'
@@ -59,7 +62,6 @@ import {
   selectWeb3Chain,
   selectWeb3PublicClient,
   selectWeb3SplitsClient,
-  splitsActions,
 } from '~/store/splitsSlice'
 import { ITokenMetadata } from '~/store/tokensSlice'
 import { accountLookup, splitLookup } from '~/subgraph'
@@ -106,7 +108,6 @@ export function useCreateSplit(): {
   isProcessing: boolean
 } {
   const navigate = useNavigation()
-  const appDispatch = useAppDispatch()
   const [isProcessing, setIsProcessing] = useState(false)
   const { handleCreateOrUpdateSplit } = useEventHandlers()
   const { createSplit: sdkCreateSplit, error, txHash } = sdkCreateSplitHook()
@@ -172,15 +173,14 @@ export function useCreateSplit(): {
         if (event && splitId) {
           handleCreateOrUpdateSplit(event)
 
-          toast.success('Split created!', {
-            id: toastId.current,
-          })
-
-          appDispatch(
-            splitsActions.loadingAccount({
-              address: splitId,
-              blockNumber: Number(event.blockNumber),
-            }),
+          toast.success(
+            <TransactionConfirmedMessage
+              chainId={chain.id}
+              message="Split created"
+              transactionId={event.transactionHash}
+              address={splitId}
+            />,
+            { id: toastId.current },
           )
 
           navigate(`/accounts/${splitId}`)
@@ -193,7 +193,7 @@ export function useCreateSplit(): {
         if (!isCanceled.current) setIsProcessing(false)
       }
     },
-    [chain, sdkCreateSplit, handleCreateOrUpdateSplit, appDispatch, navigate],
+    [chain, sdkCreateSplit, handleCreateOrUpdateSplit, navigate],
   )
 
   return { createSplit, isProcessing }
@@ -208,7 +208,6 @@ export function useCreateSplitV2(version: SplitV2Versions): {
   isProcessing: boolean
 } {
   const navigate = useNavigation()
-  const appDispatch = useAppDispatch()
   const [isProcessing, setIsProcessing] = useState(false)
   const { handleCreateOrUpdateSplit } = useEventHandlers()
   const { createSplit: sdkCreateSplit, error, txHash } = sdkCreateSplitV2Hook()
@@ -286,15 +285,14 @@ export function useCreateSplitV2(version: SplitV2Versions): {
         if (event && splitId) {
           handleCreateOrUpdateSplit(event)
 
-          toast.success('Split created!', {
-            id: toastId.current,
-          })
-
-          appDispatch(
-            splitsActions.loadingAccount({
-              address: splitId,
-              blockNumber: Number(event.blockNumber),
-            }),
+          toast.success(
+            <TransactionConfirmedMessage
+              chainId={chain.id}
+              message="Split created"
+              transactionId={event.transactionHash}
+              address={splitId}
+            />,
+            { id: toastId.current },
           )
 
           navigate(`/accounts/${splitId}`)
@@ -307,14 +305,7 @@ export function useCreateSplitV2(version: SplitV2Versions): {
         if (!isCanceled.current) setIsProcessing(false)
       }
     },
-    [
-      chain,
-      sdkCreateSplit,
-      version,
-      handleCreateOrUpdateSplit,
-      appDispatch,
-      navigate,
-    ],
+    [chain, sdkCreateSplit, version, handleCreateOrUpdateSplit, navigate],
   )
 
   return { createSplit, isProcessing }
@@ -329,7 +320,6 @@ export function useUpdateSplit(): {
   isProcessing: boolean
 } {
   const navigate = useNavigation()
-  const appDispatch = useAppDispatch()
   const [isProcessing, setIsProcessing] = useState(false)
   const { data: walletClient } = useWalletClient()
   const { handleCreateOrUpdateSplit } = useEventHandlers()
@@ -382,14 +372,13 @@ export function useUpdateSplit(): {
         if (event) {
           handleCreateOrUpdateSplit(event)
 
-          toast.success('Split updated!', {
-            id: toastId.current,
-          })
-          appDispatch(
-            splitsActions.loadingAccount({
-              address: splitId,
-              blockNumber: Number(event.blockNumber),
-            }),
+          toast.success(
+            <TransactionConfirmedMessage
+              chainId={walletClient.chain.id}
+              message="Split updated"
+              transactionId={event.transactionHash}
+            />,
+            { id: toastId.current },
           )
           navigate(`/accounts/${splitId}`)
         } else {
@@ -401,13 +390,7 @@ export function useUpdateSplit(): {
         if (!isCanceled.current) setIsProcessing(false)
       }
     },
-    [
-      walletClient,
-      sdkUpdateSplit,
-      handleCreateOrUpdateSplit,
-      appDispatch,
-      navigate,
-    ],
+    [walletClient, sdkUpdateSplit, handleCreateOrUpdateSplit, navigate],
   )
 
   return { updateSplit, isProcessing }
@@ -422,7 +405,6 @@ export function useUpdateSplitV2(): {
   isProcessing: boolean
 } {
   const navigate = useNavigation()
-  const appDispatch = useAppDispatch()
   const [isProcessing, setIsProcessing] = useState(false)
   const { data: walletClient } = useWalletClient()
   const { handleCreateOrUpdateSplit } = useEventHandlers()
@@ -479,14 +461,13 @@ export function useUpdateSplitV2(): {
         if (event) {
           handleCreateOrUpdateSplit(event)
 
-          toast.success('Split updated!', {
-            id: toastId.current,
-          })
-          appDispatch(
-            splitsActions.loadingAccount({
-              address: splitId,
-              blockNumber: Number(event.blockNumber),
-            }),
+          toast.success(
+            <TransactionConfirmedMessage
+              chainId={walletClient.chain.id}
+              message="Split updated"
+              transactionId={event.transactionHash}
+            />,
+            { id: toastId.current },
           )
           navigate(`/accounts/${splitId}`)
         } else {
@@ -498,13 +479,7 @@ export function useUpdateSplitV2(): {
         if (!isCanceled.current) setIsProcessing(false)
       }
     },
-    [
-      walletClient,
-      sdkUpdateSplitV2,
-      handleCreateOrUpdateSplit,
-      appDispatch,
-      navigate,
-    ],
+    [walletClient, sdkUpdateSplitV2, handleCreateOrUpdateSplit, navigate],
   )
 
   return { updateSplitV2, isProcessing }
@@ -1265,9 +1240,14 @@ export function useWithdrawFunds(): {
         if (event) {
           handleWithdrawal(event, walletClient.chain.id)
 
-          toast.success('Funds withdrawn!', {
-            id: toastId.current,
-          })
+          toast.success(
+            <TransactionConfirmedMessage
+              chainId={walletClient.chain.id}
+              message="Funds withdrawn"
+              transactionId={event.transactionHash}
+            />,
+            { id: toastId.current },
+          )
         } else {
           toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
             id: toastId.current,
@@ -1375,9 +1355,14 @@ export function useWarehouseWithdrawFunds(): {
         if (event) {
           handleWarehouseWithdrawal(event, walletClient.chain.id)
 
-          toast.success('Funds withdrawn!', {
-            id: toastId.current,
-          })
+          toast.success(
+            <TransactionConfirmedMessage
+              chainId={walletClient.chain.id}
+              message="Funds withdrawn"
+              transactionId={event.transactionHash}
+            />,
+            { id: toastId.current },
+          )
         } else {
           toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
             id: toastId.current,
@@ -1536,9 +1521,14 @@ export function useDistributeFunds(): {
         if (event) {
           handleDistributeToken(event)
 
-          toast.success('Balance distributed!', {
-            id: toastId.current,
-          })
+          toast.success(
+            <TransactionConfirmedMessage
+              chainId={walletClient.chain.id}
+              message="Balance distributed"
+              transactionId={event.transactionHash}
+            />,
+            { id: toastId.current },
+          )
         } else {
           toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
             id: toastId.current,
@@ -1620,9 +1610,14 @@ export function useDistributeV2Funds(): {
         if (event) {
           handleDistributeTokenV2(event, walletClient.chain.id)
 
-          toast.success('Balance distributed!', {
-            id: toastId.current,
-          })
+          toast.success(
+            <TransactionConfirmedMessage
+              chainId={walletClient.chain.id}
+              message="Balance distributed"
+              transactionId={event.transactionHash}
+            />,
+            { id: toastId.current },
+          )
         } else {
           toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
             id: toastId.current,

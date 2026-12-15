@@ -11,12 +11,15 @@ import { toast } from 'sonner'
 import { decodeEventLog } from 'viem'
 import { useWalletClient } from 'wagmi'
 
-import { WalletApprovalPendingMessage } from '~/components/Toast'
-import { useAppDispatch, useAppSelector } from '~/hooks/redux'
+import {
+  TransactionConfirmedMessage,
+  WalletApprovalPendingMessage,
+} from '~/components/Toast'
+import { useAppSelector } from '~/hooks/redux'
 import { useEventHandlers } from '~/hooks/useEventHandler'
 import { useNavigation } from '~/hooks/useNavigation'
 import { useTransactionError, useTransactionPending } from '~/hooks/utils'
-import { selectWeb3SplitsClient, splitsActions } from '~/store/splitsSlice'
+import { selectWeb3SplitsClient } from '~/store/splitsSlice'
 import { lowercaseFirstLetter } from '~/utils/display'
 import { getTransactionOverrides } from '~/utils/requests'
 
@@ -30,7 +33,6 @@ export const useCreateWaterfallModule = (): {
   isProcessing: boolean
 } => {
   const navigate = useNavigation()
-  const appDispatch = useAppDispatch()
   const [isProcessing, setIsProcessing] = useState(false)
   const { data: walletClient } = useWalletClient()
 
@@ -104,17 +106,17 @@ export const useCreateWaterfallModule = (): {
         const waterfallModuleId = decodedLog?.args?.waterfallModule
 
         if (event?.blockNumber && waterfallModuleId) {
-          appDispatch(
-            splitsActions.loadingAccount({
-              address: waterfallModuleId,
-              blockNumber: Number(event.blockNumber),
-            }),
-          )
           navigate(`/accounts/${waterfallModuleId}`)
 
-          toast.success('Waterfall created!', {
-            id: toastId.current,
-          })
+          toast.success(
+            <TransactionConfirmedMessage
+              chainId={walletClient.chain.id}
+              message="Waterfall created"
+              transactionId={event.transactionHash}
+              address={waterfallModuleId}
+            />,
+            { id: toastId.current },
+          )
         } else {
           toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
             id: toastId.current,
@@ -124,7 +126,7 @@ export const useCreateWaterfallModule = (): {
         if (!isCanceled.current) setIsProcessing(false)
       }
     },
-    [walletClient, navigate, appDispatch, sdkCreateWaterfallModule],
+    [walletClient, navigate, sdkCreateWaterfallModule],
   )
 
   return { createWaterfallModule, isProcessing }
@@ -189,9 +191,14 @@ export const useWaterfallFunds = (
       if (event) {
         handleWaterfallFunds(event)
 
-        toast.success('Funds distributed!', {
-          id: toastId.current,
-        })
+        toast.success(
+          <TransactionConfirmedMessage
+            chainId={walletClient.chain.id}
+            message="Funds distributed"
+            transactionId={event.transactionHash}
+          />,
+          { id: toastId.current },
+        )
       } else {
         toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
           id: toastId.current,

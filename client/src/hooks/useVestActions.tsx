@@ -11,8 +11,11 @@ import { toast } from 'sonner'
 import { decodeEventLog } from 'viem'
 import { useWalletClient } from 'wagmi'
 
-import { WalletApprovalPendingMessage } from '~/components/Toast'
-import { useAppDispatch, useAppSelector } from '~/hooks/redux'
+import {
+  TransactionConfirmedMessage,
+  WalletApprovalPendingMessage,
+} from '~/components/Toast'
+import { useAppSelector } from '~/hooks/redux'
 import { useEventHandlers } from '~/hooks/useEventHandler'
 import { useNavigation } from '~/hooks/useNavigation'
 import { useTransactionError, useTransactionPending } from '~/hooks/utils'
@@ -20,7 +23,6 @@ import {
   selectWeb3ConnectedAddress,
   selectWeb3PublicClient,
   selectWeb3SplitsClient,
-  splitsActions,
 } from '~/store/splitsSlice'
 import { lowercaseFirstLetter } from '~/utils/display'
 import { getTransactionOverrides } from '~/utils/requests'
@@ -32,7 +34,6 @@ export const useCreateVestingModule = (): {
   ) => Promise<void>
   isProcessing: boolean
 } => {
-  const appDispatch = useAppDispatch()
   const navigate = useNavigation()
   const [isProcessing, setIsProcessing] = useState(false)
   const { data: walletClient } = useWalletClient()
@@ -88,17 +89,17 @@ export const useCreateVestingModule = (): {
         const vestingModuleId = decodedLog?.args?.vestingModule
 
         if (event?.blockNumber && vestingModuleId) {
-          appDispatch(
-            splitsActions.loadingAccount({
-              address: vestingModuleId,
-              blockNumber: Number(event.blockNumber),
-            }),
-          )
           navigate(`/accounts/${vestingModuleId}`)
 
-          toast.success('Vesting Module created!', {
-            id: toastId.current,
-          })
+          toast.success(
+            <TransactionConfirmedMessage
+              chainId={walletClient.chain.id}
+              message="Vesting Module created"
+              transactionId={event.transactionHash}
+              address={vestingModuleId}
+            />,
+            { id: toastId.current },
+          )
         } else {
           toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
             id: toastId.current,
@@ -108,7 +109,7 @@ export const useCreateVestingModule = (): {
         if (!isCanceled.current) setIsProcessing(false)
       }
     },
-    [walletClient, sdkCreateVestingModule, appDispatch, navigate],
+    [walletClient, sdkCreateVestingModule, navigate],
   )
 
   return { createVestingModule, isProcessing }

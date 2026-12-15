@@ -22,7 +22,6 @@ import { useAppDispatch, useAppSelector } from '~/hooks/redux'
 import { eventsActions } from '~/store/eventsSlice'
 import {
   fetchAccountsById,
-  fetchAccountEventsById,
   receivePassThroughWalletTokens,
   receiveSwapperTokens,
   splitsActions,
@@ -137,7 +136,6 @@ export function useEventHandlers(): {
         appDispatch(
           fetchAccountsById({
             accounts: [{ address: logV1.args.split, chainId: chain.id }],
-            minBlockNumber: Number(event.blockNumber),
             connectedAddress,
             allowMissing: false,
           }),
@@ -146,7 +144,6 @@ export function useEventHandlers(): {
         appDispatch(
           fetchAccountsById({
             accounts: [{ address: logV2Factory.args.split, chainId: chain.id }],
-            minBlockNumber: Number(event.blockNumber),
             connectedAddress,
             allowMissing: false,
           }),
@@ -155,7 +152,6 @@ export function useEventHandlers(): {
         appDispatch(
           fetchAccountsById({
             accounts: [{ address: event.address, chainId: chain.id }],
-            minBlockNumber: Number(event.blockNumber),
             connectedAddress,
             allowMissing: false,
           }),
@@ -267,9 +263,6 @@ export function useEventHandlers(): {
           : [eventOrEventArray]
       ).filter((e) => eventTopics.includes(e.topics[0]))
 
-      const splitIds = new Set<string>([])
-      let blockNumber: number
-
       eventArray.map((event) => {
         if (isEventProcessed(event)) return
         appDispatch(eventsActions.processEvent(event))
@@ -298,21 +291,6 @@ export function useEventHandlers(): {
             chainId: chainId ?? chain?.id,
           }),
         )
-
-        splitIds.add(log.args.split)
-        blockNumber = event.blockNumber
-      })
-
-      splitIds.forEach((splitId) => {
-        appDispatch(
-          fetchAccountEventsById({
-            account: {
-              address: getAddress(splitId),
-              chainId: chainId ?? chain?.id,
-            },
-            minBlockNumber: blockNumber,
-          }),
-        )
       })
     },
     [connectedAddress, chain, appDispatch, isEventProcessed],
@@ -334,9 +312,6 @@ export function useEventHandlers(): {
           : [eventOrEventArray]
       ).filter((e) => eventTopics.includes(e.topics[0]))
 
-      const splitIds = new Set<string>([])
-      let blockNumber: number
-
       eventArray.map((event) => {
         if (isEventProcessed(event)) return
         appDispatch(eventsActions.processEvent(event))
@@ -356,21 +331,6 @@ export function useEventHandlers(): {
             amount: log.args.amount,
             distributor: log.args.distributor,
             chainId: chainId ?? chain?.id,
-          }),
-        )
-
-        splitIds.add(event.address)
-        blockNumber = event.blockNumber
-      })
-
-      splitIds.forEach((splitId) => {
-        appDispatch(
-          fetchAccountEventsById({
-            account: {
-              address: getAddress(splitId),
-              chainId: chainId ?? chain?.id,
-            },
-            minBlockNumber: blockNumber,
           }),
         )
       })
@@ -580,7 +540,6 @@ export function useEventHandlers(): {
         ? eventOrEventArray.filter((e) => e.topics[0] === eventTopic)
         : [eventOrEventArray]
 
-      const blockNumbers: { [key: string]: number } = {}
       events.map((event) => {
         if (!event || isEventProcessed(event)) return
 
@@ -604,20 +563,7 @@ export function useEventHandlers(): {
             amount,
           }),
         )
-        blockNumbers[address] = Number(event.blockNumber)
       })
-
-      Object.keys(blockNumbers).forEach((address) =>
-        appDispatch(
-          fetchAccountEventsById({
-            account: {
-              address: getAddress(address),
-              chainId: chain.id,
-            },
-            minBlockNumber: blockNumbers[address],
-          }),
-        ),
-      )
     },
     [chain, appDispatch, isEventProcessed],
   )
@@ -634,7 +580,6 @@ export function useEventHandlers(): {
         ? eventOrEventArray.filter((e) => e.topics[0] === eventTopic)
         : [eventOrEventArray]
 
-      const blockNumbers: { [key: string]: number } = {}
       await Promise.all(
         events.map(async (event) => {
           if (!event || isEventProcessed(event)) return
@@ -662,20 +607,7 @@ export function useEventHandlers(): {
               amount,
             }),
           )
-          blockNumbers[address] = event.blockNumber
         }),
-      )
-
-      Object.keys(blockNumbers).forEach((address) =>
-        appDispatch(
-          fetchAccountEventsById({
-            account: {
-              address: getAddress(address),
-              chainId: chain.id,
-            },
-            minBlockNumber: blockNumbers[address],
-          }),
-        ),
       )
     },
     [chain, publicClient, appDispatch, isEventProcessed],
@@ -775,15 +707,6 @@ export function useEventHandlers(): {
         splitsActions.distributeWaterfallFunds({
           address: getAddress(event.address),
           totalPayout,
-        }),
-      )
-      appDispatch(
-        fetchAccountEventsById({
-          account: {
-            address: getAddress(event.address),
-            chainId: chain.id,
-          },
-          minBlockNumber: event.blockNumber,
         }),
       )
     },
@@ -1008,16 +931,6 @@ export function useEventHandlers(): {
             connectedAddress,
           }),
         )
-
-        appDispatch(
-          fetchAccountEventsById({
-            account: {
-              address: getAddress(event.address),
-              chainId: chain.id,
-            },
-            minBlockNumber: event.blockNumber,
-          }),
-        )
       })
     },
     [connectedAddress, chain, appDispatch, isEventProcessed],
@@ -1049,7 +962,6 @@ export function useEventHandlers(): {
                 chainId: chain.id,
               },
             ],
-            minBlockNumber: event.blockNumber,
             connectedAddress,
             allowMissing: false,
           }),
@@ -1378,7 +1290,6 @@ export function useEventHandlers(): {
               chainId: chain.id,
             },
           ],
-          minBlockNumber: event.blockNumber,
           connectedAddress,
           allowMissing: false,
         }),
@@ -1413,7 +1324,6 @@ export function useEventHandlers(): {
                 chainId: chain.id,
               },
             ],
-            minBlockNumber: event.blockNumber,
             connectedAddress,
             allowMissing: false,
           }),

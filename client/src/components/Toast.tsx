@@ -2,8 +2,15 @@ import React from 'react'
 
 import { ArrowTopRightOnSquareIcon } from '@heroicons/react/20/solid'
 
-import { SupportedChain } from '~/constants/chains'
-import { getExplorerTransactionLink } from '~/utils/addresses'
+import {
+  CHAIN_INFO,
+  SupportedChain,
+  SupportedChainId,
+} from '~/constants/chains'
+import {
+  getExplorerTransactionLink,
+  getExplorerTransactionLinkChainId,
+} from '~/utils/addresses'
 
 export const WalletApprovalPendingMessage = ({
   message,
@@ -31,6 +38,42 @@ export const TransactionPendingMessage = ({
   return (
     <div className="text-sm">
       <div>{message}</div>
+      <a
+        href={explorerLink}
+        target="_blank"
+        rel="noreferrer"
+        className="flex items-center text-gray-400"
+      >
+        View transaction
+        <ArrowTopRightOnSquareIcon className="ml-1 h-3 w-3" />
+      </a>
+    </div>
+  )
+}
+
+// Shown once the receipt confirms a transaction. The database is a snapshot
+// and won't show the transaction or what it changed.
+export const TransactionConfirmedMessage = ({
+  chainId,
+  message,
+  transactionId,
+  address,
+}: {
+  chainId: number
+  message: string
+  transactionId: string | null | undefined
+  address?: string
+}): JSX.Element => {
+  const explorerLink = getExplorerTransactionLinkChainId(
+    transactionId,
+    chainId as SupportedChainId,
+  )
+  return (
+    <div className="text-sm">
+      <div>
+        {message} on {CHAIN_INFO[chainId as SupportedChainId].label}
+      </div>
+      {address && <div className="break-all font-mono text-xs">{address}</div>}
       <a
         href={explorerLink}
         target="_blank"

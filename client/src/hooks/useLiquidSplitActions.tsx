@@ -11,11 +11,12 @@ import { Log, decodeEventLog, getContract } from 'viem'
 import { useWalletClient } from 'wagmi'
 
 import {
+  TransactionConfirmedMessage,
   TransactionPendingMessage,
   WalletApprovalPendingMessage,
 } from '~/components/Toast'
 import { ADDRESS_ZERO, CHAOS_LIQUID_SPLIT_ADDRESS } from '~/constants/addresses'
-import { useAppDispatch, useAppSelector } from '~/hooks/redux'
+import { useAppSelector } from '~/hooks/redux'
 import { useEventHandlers } from '~/hooks/useEventHandler'
 import { useNavigation } from '~/hooks/useNavigation'
 import { useTransactionError, useTransactionPending } from '~/hooks/utils'
@@ -23,7 +24,6 @@ import {
   selectWeb3Chain,
   selectWeb3PublicClient,
   selectWeb3SplitsClient,
-  splitsActions,
 } from '~/store/splitsSlice'
 import { IAddress, ILiquidSplit, IRecipient } from '~/types'
 import { lowercaseFirstLetter } from '~/utils/display'
@@ -39,7 +39,6 @@ export const useCreateLiquidSplit = (): {
   isProcessing: boolean
 } => {
   const navigate = useNavigation()
-  const appDispatch = useAppDispatch()
   const [isProcessing, setIsProcessing] = useState(false)
   const { data: walletClient } = useWalletClient()
 
@@ -99,15 +98,14 @@ export const useCreateLiquidSplit = (): {
         const liquidSplitId = decodedLog?.args?.ls
 
         if (event?.blockNumber && liquidSplitId) {
-          toast.success('Liquid Split created!', {
-            id: toastId.current,
-          })
-
-          appDispatch(
-            splitsActions.loadingAccount({
-              address: liquidSplitId,
-              blockNumber: Number(event.blockNumber),
-            }),
+          toast.success(
+            <TransactionConfirmedMessage
+              chainId={walletClient.chain.id}
+              message="Liquid Split created"
+              transactionId={event.transactionHash}
+              address={liquidSplitId}
+            />,
+            { id: toastId.current },
           )
 
           navigate(`/accounts/${liquidSplitId}`)
@@ -120,7 +118,7 @@ export const useCreateLiquidSplit = (): {
         if (!isCanceled.current) setIsProcessing(false)
       }
     },
-    [walletClient, sdkCreateLiquidSplit, appDispatch, navigate],
+    [walletClient, sdkCreateLiquidSplit, navigate],
   )
 
   return { createLiquidSplit, isProcessing }
@@ -247,9 +245,14 @@ export function useDistributeFunds(split: ILiquidSplit | undefined): {
             hash: txHash,
           })
           if (transaction.status === 'success') {
-            toast.success('Balance distributed!', {
-              id: toastId.current,
-            })
+            toast.success(
+              <TransactionConfirmedMessage
+                chainId={walletClient.chain.id}
+                message="Balance distributed"
+                transactionId={txHash}
+              />,
+              { id: toastId.current },
+            )
           } else {
             toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
               id: toastId.current,
@@ -282,9 +285,14 @@ export function useDistributeFunds(split: ILiquidSplit | undefined): {
         if (event) {
           handleDistributeToken(event as unknown as Log)
 
-          toast.success('Balance distributed!', {
-            id: toastId.current,
-          })
+          toast.success(
+            <TransactionConfirmedMessage
+              chainId={walletClient.chain.id}
+              message="Balance distributed"
+              transactionId={event.transactionHash}
+            />,
+            { id: toastId.current },
+          )
         } else {
           toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
             id: toastId.current,
