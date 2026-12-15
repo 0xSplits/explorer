@@ -32,8 +32,6 @@ export const getApolloServerContext = async () => {
         splitsV2o1DataSource,
         splitsV2o2DataSource,
       ]),
-      users: usersDataSource,
-      swappers: swapperDataSource,
       accounts: new InterfaceAccountDataSource([
         splitsDataSource,
         splitsV2DataSource,
@@ -60,7 +58,6 @@ export const getApolloServerContext = async () => {
         contractEarnings: new BalanceDataSource('contractAccountEarnings'),
       },
       tokens: new EntityDataSource('tokens'),
-      transactions: new EntityDataSource('transactions'),
       warehouseWithdrawConfigs: new ChildEntityDataSource(
         'warehouseWithdrawConfigs',
       ),

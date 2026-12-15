@@ -59,7 +59,7 @@ export type PassThroughWallet = BaseContract & {
   passThroughAccount: string
 }
 
-export type BasicContract = BaseContract
+type BasicContract = BaseContract
 
 export type DBContracts = {
   basicContracts: BasicContract

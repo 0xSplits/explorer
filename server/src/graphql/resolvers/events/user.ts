@@ -4,7 +4,6 @@ import {
   accountEventTokenResolver,
   getChildEventsResolver,
   transactionResolver,
-  upstreamEventResolver,
 } from '../utils'
 
 export const userEventResolvers = {
@@ -18,7 +17,6 @@ export const userEventResolvers = {
     amount: (parent: AccountEvent) => {
       return JSON.parse(parent.data)['amount']
     },
-    withdrawalEvent: upstreamEventResolver,
   },
   WarehouseWithdrawEvent: {
     ...baseEventResolvers,

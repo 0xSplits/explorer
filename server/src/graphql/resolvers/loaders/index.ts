@@ -13,7 +13,6 @@ import { Account } from '../../db/types/accounts'
 
 import type {
   GQWhereClause,
-  VestingModulesQueryArgs,
 } from '../types'
 
 export type WhereClause = {
@@ -180,42 +179,6 @@ export const fetchPassThroughWalletSwapBalanceOutputs = async (
       field: 'passThroughWalletSwapBalance',
       value: passThroughWalletSwapBalanceId,
     },
-    chainName,
-  })
-}
-
-export const fetchContractAccountTokenBalances = async (
-  tableName:
-    | 'contractAccountBalances'
-    | 'contractAccountEarnings'
-    | 'contractAccountWithdrawals'
-    | 'contractAccountDeposits',
-  accountId: string,
-  chainName: string,
-  contractId?: string,
-) => {
-  let whereClause: WhereClause | WhereClause[]
-  if (contractId) {
-    whereClause = [
-      {
-        field: 'contract',
-        value: contractId,
-      },
-      {
-        field: 'account',
-        value: accountId,
-      },
-    ]
-  } else {
-    whereClause = {
-      field: 'account',
-      value: accountId,
-    }
-  }
-
-  return await searchGraphqlDb({
-    tableName,
-    where: whereClause,
     chainName,
   })
 }
@@ -472,32 +435,6 @@ export const fetchRelatedAccounts = async ({
   }
 }
 
-export const executeVestingModulesQuery = async (
-  args: VestingModulesQueryArgs,
-) => {
-  const chainName = CHAIN_ID_TO_NAME[parseInt(args.chainId)]
-  const vestingModules = await searchGraphqlDb({
-    tableName: 'vestingModules',
-    where: [
-      {
-        field: 'beneficiary',
-        value: args.beneficiary,
-      },
-      {
-        field: 'vestingPeriod',
-        value: args.vestingPeriod,
-      },
-      {
-        field: '_gsChain',
-        value: chainName,
-      },
-    ],
-    chainName,
-  })
-
-  return vestingModules
-}
-
 export type SplitsFilterWhereClause = {
   distributorFeeGt?: number
 }
@@ -506,7 +443,7 @@ export type SplitsFilterWhereClause = {
 // Without it one request could read every split or account on a chain.
 // Results are ordered by id; pass the last id back as `after` for the next
 // page.
-export const MAX_FILTER_PAGE_SIZE = 1000
+const MAX_FILTER_PAGE_SIZE = 1000
 
 export type FilterPageArgs = {
   first?: number

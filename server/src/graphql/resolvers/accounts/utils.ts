@@ -24,7 +24,7 @@ export const accountResolver = (
   return contextValue.dataSources.accounts.byChainAndIdLoader.load(key)
 }
 
-export const balanceResolver = async (
+const balanceResolver = async (
   balanceDataSource: BalanceDataSource,
   parent: Account,
 ) => {
@@ -98,7 +98,7 @@ export const accountContractBalanceResolver = async (
   }
 }
 
-export const contractEarningsResolver = async (
+const contractEarningsResolver = async (
   earningsDataSource: BalanceDataSource,
   parent: Account,
 ) => {
@@ -152,13 +152,9 @@ export const baseAccountResolvers = {
   },
   accountEvents: (
     parent: Account,
-    args: { first?: number; minTimestamp?: number; maxTimestamp?: number },
+    args: { first?: number },
   ) => {
-    return fetchAccountEvents(parent.id, parent._gsChain, {
-      first: args.first,
-      minTimestamp: args.minTimestamp,
-      maxTimestamp: args.maxTimestamp,
-    })
+    return fetchAccountEvents(parent.id, parent._gsChain, { first: args.first })
   },
   internalBalances: (parent: Account, _: never, contextValue: ContextValue) => {
     return accountContractBalanceResolver(

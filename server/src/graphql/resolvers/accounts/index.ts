@@ -8,21 +8,8 @@ import { swapperResolvers } from './swapper'
 import { userResolvers } from './user'
 import { accountResolver } from './utils'
 import { vestingResolvers } from './vesting'
-import { warehouseResolvers } from './warehouse'
 import { waterfallResolvers } from './waterfall'
-import { ContextValue, tokenResolver } from '../utils'
-
-const accountBalanceResolvers = {
-  TokenInternalBalance: {
-    token: tokenResolver,
-  },
-  TokenWithdrawal: {
-    token: tokenResolver,
-  },
-  TokenDistribution: {
-    token: tokenResolver,
-  },
-}
+import { ContextValue } from '../utils'
 
 const contractEarningsResolvers = {
   ContractEarnings: {
@@ -37,28 +24,10 @@ const contractEarningsResolvers = {
       }
       return accountResolver(accountData, _, contextValue)
     },
-    account: (
-      parent: ContractEarningsGQ,
-      _: never,
-      contextValue: ContextValue,
-    ) => {
-      const accountData = {
-        accountId: parent.account,
-        _gsChain: parent._gsChain,
-      }
-      return accountResolver(accountData, _, contextValue)
-    },
-  },
-  ContractEarningsInternalBalance: {
-    token: tokenResolver,
-  },
-  ContractEarningsWithdrawal: {
-    token: tokenResolver,
   },
 }
 
 export const accountResolvers = {
-  ...accountBalanceResolvers,
   ...contractEarningsResolvers,
   Account: {
     __resolveType(obj: Account) {
@@ -82,5 +51,4 @@ export const accountResolvers = {
   ...swapperResolvers,
   ...passThroughWalletResolvers,
   ...oracleResolvers,
-  ...warehouseResolvers,
 }

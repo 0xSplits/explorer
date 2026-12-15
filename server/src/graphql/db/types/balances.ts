@@ -1,17 +1,12 @@
 import { BaseType } from './utils'
 
-export type Token = BaseType & {
-  symbol?: string
-  decimals?: number
-}
-
 export type TokenBalance = BaseType & {
   token: string
   amount: string
   account: string
 }
 
-export type ContractAccountTokenBalance = TokenBalance & {
+type ContractAccountTokenBalance = TokenBalance & {
   contract: string
 }
 

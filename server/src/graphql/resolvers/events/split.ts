@@ -85,26 +85,11 @@ export const splitEventResolvers = {
   },
   OwnershipTransferredEvent: {
     ...baseEventResolvers,
-    transaction: transactionResolver,
-    oldOwner: (parent: AccountEvent) => {
-      return JSON.parse(parent.data)['oldOwner']
-    },
-    newOwner: (parent: AccountEvent) => {
-      return JSON.parse(parent.data)['newOwner']
-    },
   },
   DistributionPausedEvent: {
     ...baseEventResolvers,
-    transaction: transactionResolver,
-    paused: (parent: AccountEvent) => {
-      return JSON.parse(parent.data)['paused']
-    },
   },
   DistributionFeeUpdatedEvent: {
     ...baseEventResolvers,
-    transaction: transactionResolver,
-    distributorFee: (parent: AccountEvent) => {
-      return JSON.parse(parent.data)['distributorFee']
-    },
   },
 }

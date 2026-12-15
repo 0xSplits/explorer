@@ -4,8 +4,8 @@ import { DBAccountEvents } from './events'
 import { DBOracles } from './oracle'
 import { BaseType } from './utils'
 
-export type Token = BaseType
-export type Transaction = BaseType
+type Token = BaseType
+type Transaction = BaseType
 
 export type SplitRecipient = BaseType & {
   split: string
@@ -15,7 +15,7 @@ export type SplitRecipient = BaseType & {
   idx: number
 }
 
-export type VestingStream = BaseType & {
+type VestingStream = BaseType & {
   streamId: string
   token: string
   totalAmount: string
@@ -32,7 +32,7 @@ export type WaterfallTranche = BaseType & {
   recipient: string
 }
 
-export type Holder = BaseType & {
+type Holder = BaseType & {
   liquidSplit: string
   account: string
   ownership: string
@@ -55,7 +55,7 @@ export type SwapperPairOverride = BaseType & {
   blockRange: string
 }
 
-export type PassThroughWalletSwapBalanceOutput = BaseType & {
+type PassThroughWalletSwapBalanceOutput = BaseType & {
   token: string
   amount: string
   passThroughWalletSwapBalance: string
@@ -67,7 +67,7 @@ export type PassThroughWalletSwapBalance = BaseType & {
   passThroughWallet: string
 }
 
-export type WarehouseWithdrawConfig = BaseType & {
+type WarehouseWithdrawConfig = BaseType & {
   account: string
   incentive: string
   paused: boolean

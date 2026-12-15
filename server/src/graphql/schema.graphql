@@ -37,7 +37,6 @@ input SplitsFilterInput {
   after: ID
 }
 
-# eslint-disable @graphql-eslint/strict-id-in-types
 type RelatedAccounts {
   controllingSplits: [Split!]
   pendingControlSplits: [Split!]
@@ -54,7 +53,6 @@ type RelatedAccounts {
 type Query {
   split(id: ID!, chainId: String!): Split
   splits(splits: [AccountInput!], filter: SplitsFilterInput): [Split]
-  user(id: ID!, chainId: String!): User
   account(id: ID!, chainId: String!): Account
   accounts(accounts: [AccountInput!], filter: AccountsFilterInput): [Account]
   "Accounts linked to this one. `limit` applies to each list: 1 to 1000, default 1000. A larger value is lowered to 1000."
@@ -68,13 +66,6 @@ type Query {
     latestLogIndex: Int
     first: Int!
   ): [AccountEvent!]!
-  oracle(id: ID!, chainId: String!): Oracle
-  swapper(id: ID!, chainId: String!): Swapper
-  vestingModules(
-    beneficiary: ID!
-    chainId: String!
-    vestingPeriod: Int!
-  ): [VestingModule!]
   "The last change the snapshot recorded on each chain."
   snapshot: [ChainSnapshot!]!
 }
@@ -123,12 +114,7 @@ interface Account {
   warehouseBalances: [TokenInternalBalance!]!
   distributions: [TokenDistribution!]!
   warehouseWithdrawConfig: WarehouseWithdrawConfig
-  accountEvents(
-    first: Int
-    minTimestamp: Int
-    maxTimestamp: Int
-  ): [AccountEvent!]!
-  createdBlock: Int!
+  accountEvents(first: Int): [AccountEvent!]!
   latestBlock: Int!
   latestActivity: String!
   parentEntityType: ParentEntityType
@@ -142,12 +128,7 @@ type User implements Account {
   internalBalances: [TokenInternalBalance!]!
   warehouseBalances: [TokenInternalBalance!]!
   distributions: [TokenDistribution!]!
-  accountEvents(
-    first: Int
-    minTimestamp: Int
-    maxTimestamp: Int
-  ): [AccountEvent!]!
-  createdBlock: Int!
+  accountEvents(first: Int): [AccountEvent!]!
   latestBlock: Int!
   latestActivity: String!
   parentEntityType: ParentEntityType
@@ -164,12 +145,7 @@ type Split implements Account {
   internalBalances: [TokenInternalBalance!]!
   warehouseBalances: [TokenInternalBalance!]!
   distributions: [TokenDistribution!]!
-  accountEvents(
-    first: Int
-    minTimestamp: Int
-    maxTimestamp: Int
-  ): [AccountEvent!]!
-  createdBlock: Int!
+  accountEvents(first: Int): [AccountEvent!]!
   latestBlock: Int!
   latestActivity: String!
   parentEntityType: ParentEntityType
@@ -187,7 +163,6 @@ type Split implements Account {
 
 type SplitRecipient {
   id: ID! # ${splitId}-${accountId}
-  split: Split!
   account: Account!
   ownership: String!
   idx: String!
@@ -195,64 +170,47 @@ type SplitRecipient {
 
 type Token {
   id: ID! # ethereum address
-  symbol: String!
-  decimals: Int!
 }
 
 interface TokenBalance {
   id: ID! # ${prefix}-${accountId}-${tokenId}
   amount: String!
-  token: Token!
-  account: Account!
 }
 
 type TokenInternalBalance implements TokenBalance {
   id: ID! # ib-${accountId}-${tokenId}
   amount: String!
-  token: Token!
-  account: Account!
 }
 
 type TokenWithdrawal implements TokenBalance {
   id: ID! # w-${accountId}-${tokenId}
   amount: String!
-  token: Token!
-  account: Account!
 }
 
 type TokenDistribution implements TokenBalance {
   id: ID! # d-${accountId}-${tokenId}
   amount: String!
-  token: Token!
-  account: Account!
 }
 
 type ContractEarnings {
   id: ID! # ce-${contractId}-${accountId}
   contract: Account!
-  account: Account!
   internalBalances: [ContractEarningsInternalBalance!]!
   withdrawals: [ContractEarningsWithdrawal!]!
 }
 
 interface ContractEarningsBalance {
   id: ID!
-  contractEarnings: ContractEarnings!
-  token: Token!
   amount: String!
 }
 
 type ContractEarningsInternalBalance implements ContractEarningsBalance {
   id: ID! # ib-${contractEarningsId}-${tokenId}
-  contractEarnings: ContractEarnings!
-  token: Token!
   amount: String!
 }
 
 type ContractEarningsWithdrawal implements ContractEarningsBalance {
   id: ID! # w-${contractEarningsId}-${tokenId}
-  contractEarnings: ContractEarnings!
-  token: Token!
   amount: String!
 }
 
@@ -262,15 +220,9 @@ type VestingModule implements Account {
   type: AccountType!
   internalBalances: [TokenInternalBalance!]!
   warehouseBalances: [TokenInternalBalance!]!
-  withdrawals: [TokenWithdrawal!]!
   distributions: [TokenDistribution!]!
-  accountEvents(
-    first: Int
-    minTimestamp: Int
-    maxTimestamp: Int
-  ): [AccountEvent!]!
+  accountEvents(first: Int): [AccountEvent!]!
   contractEarnings: [ContractEarnings!]!
-  createdBlock: Int!
   latestBlock: Int!
   latestActivity: String!
   parentEntityType: ParentEntityType
@@ -287,7 +239,6 @@ type VestingStream {
   token: Token!
   totalAmount: String!
   startTime: String!
-  account: VestingModule!
 
   claimedAmount: String!
 }
@@ -298,15 +249,9 @@ type WaterfallModule implements Account {
   type: AccountType!
   internalBalances: [TokenInternalBalance!]!
   warehouseBalances: [TokenInternalBalance!]!
-  withdrawals: [TokenWithdrawal!]!
   distributions: [TokenDistribution!]!
-  accountEvents(
-    first: Int
-    minTimestamp: Int
-    maxTimestamp: Int
-  ): [AccountEvent!]!
+  accountEvents(first: Int): [AccountEvent!]!
   contractEarnings: [ContractEarnings!]!
-  createdBlock: Int!
   latestBlock: Int!
   latestActivity: String!
   parentEntityType: ParentEntityType
@@ -314,13 +259,11 @@ type WaterfallModule implements Account {
 
   token: Token!
   tranches: [WaterfallTranche!]
-  totalClaimedAmount: String!
   nonWaterfallRecipient: Account!
 }
 
 type WaterfallTranche {
   id: ID! #${waterfallId}-${trancheId}
-  account: WaterfallModule!
   startAmount: String!
   size: String # optional because the residual has no size
   claimedAmount: String!
@@ -333,15 +276,9 @@ type LiquidSplit implements Account {
   type: AccountType!
   internalBalances: [TokenInternalBalance!]!
   warehouseBalances: [TokenInternalBalance!]!
-  withdrawals: [TokenWithdrawal!]!
   distributions: [TokenDistribution!]!
-  accountEvents(
-    first: Int
-    minTimestamp: Int
-    maxTimestamp: Int
-  ): [AccountEvent!]!
+  accountEvents(first: Int): [AccountEvent!]!
   contractEarnings: [ContractEarnings!]!
-  createdBlock: Int!
   latestBlock: Int!
   latestActivity: String!
   parentEntityType: ParentEntityType
@@ -355,8 +292,6 @@ type LiquidSplit implements Account {
 
 type Holder {
   id: ID! # ${splitId}-${accountId}
-  liquidSplit: LiquidSplit!
-  account: Account!
   ownership: String!
 }
 
@@ -367,9 +302,6 @@ type Transaction {
 interface Oracle {
   id: ID!
   type: OracleType!
-  createdBlock: Int
-  latestBlock: Int
-  latestActivity: String
 }
 
 enum OracleType {
@@ -380,7 +312,6 @@ enum OracleType {
 
 type UniswapV3TWAPPairDetail {
   id: ID! # ${oracleId}-${base}-${quote}
-  oracle: Oracle!
   base: Token!
   quote: Token!
   pool: String!
@@ -390,7 +321,6 @@ type UniswapV3TWAPPairDetail {
 
 type ChainlinkFeed {
   id: ID! # ${oracleId}-${base}-${quote}-${feed}
-  chainlinkPairDetail: ChainlinkPairDetail!
   aggregatorV3: String!
   decimals: String!
   staleAfter: String!
@@ -399,7 +329,6 @@ type ChainlinkFeed {
 
 type ChainlinkPairDetail {
   id: ID! # ${oracleId}-${base}-${quote}
-  oracle: ChainlinkOracle!
   base: Token!
   quote: Token!
   feeds: [ChainlinkFeed!]!
@@ -409,11 +338,7 @@ type ChainlinkPairDetail {
 type UniswapV3TWAPOracle implements Oracle {
   id: ID! #ethereum address
   type: OracleType!
-  createdBlock: Int
-  latestBlock: Int
-  latestActivity: String
 
-  owner: Account
   paused: Boolean
   defaultPeriod: String
   pairDetails: [UniswapV3TWAPPairDetail!]
@@ -422,11 +347,7 @@ type UniswapV3TWAPOracle implements Oracle {
 type ChainlinkOracle implements Oracle {
   id: ID! #ethereum address
   type: OracleType!
-  createdBlock: Int
-  latestBlock: Int
-  latestActivity: String
 
-  owner: Account
   paused: Boolean
   sequencerFeed: String
   chainlinkPairDetails: [ChainlinkPairDetail!]
@@ -435,14 +356,10 @@ type ChainlinkOracle implements Oracle {
 type UnknownOracle implements Oracle {
   id: ID! #ethereum address
   type: OracleType!
-  createdBlock: Int
-  latestBlock: Int
-  latestActivity: String
 }
 
 type SwapBalance {
   id: ID! # ${swapperId}-${inputTokenId}-${outputTokenId}
-  swapper: Swapper!
   inputToken: Token!
   inputAmount: String!
   outputToken: Token!
@@ -451,7 +368,6 @@ type SwapBalance {
 
 type SwapperPairOverride {
   id: ID! # ${swapperId}-${base}-${quote}
-  swapper: Swapper!
   base: Token!
   quote: Token!
   scaledOfferFactor: String!
@@ -463,15 +379,9 @@ type Swapper implements Account {
   type: AccountType!
   internalBalances: [TokenInternalBalance!]!
   warehouseBalances: [TokenInternalBalance!]!
-  withdrawals: [TokenWithdrawal!]!
   distributions: [TokenDistribution!]!
-  accountEvents(
-    first: Int
-    minTimestamp: Int
-    maxTimestamp: Int
-  ): [AccountEvent!]!
+  accountEvents(first: Int): [AccountEvent!]!
   contractEarnings: [ContractEarnings!]!
-  createdBlock: Int!
   latestBlock: Int!
   latestActivity: String!
   parentEntityType: ParentEntityType
@@ -493,7 +403,6 @@ type PassThroughWalletSwapBalanceOutput {
   token: Token!
   amount: String!
 
-  passThroughWalletSwapBalance: PassThroughWalletSwapBalance!
 }
 
 type PassThroughWalletSwapBalance {
@@ -502,7 +411,6 @@ type PassThroughWalletSwapBalance {
   inputAmount: String!
   outputs: [PassThroughWalletSwapBalanceOutput!]!
 
-  passThroughWallet: PassThroughWallet!
 }
 
 type PassThroughWallet implements Account {
@@ -511,15 +419,9 @@ type PassThroughWallet implements Account {
   type: AccountType!
   internalBalances: [TokenInternalBalance!]!
   warehouseBalances: [TokenInternalBalance!]!
-  withdrawals: [TokenWithdrawal!]!
   distributions: [TokenDistribution!]!
-  accountEvents(
-    first: Int
-    minTimestamp: Int
-    maxTimestamp: Int
-  ): [AccountEvent!]!
+  accountEvents(first: Int): [AccountEvent!]!
   contractEarnings: [ContractEarnings!]!
-  createdBlock: Int!
   latestBlock: Int!
   latestActivity: String!
   parentEntityType: ParentEntityType
@@ -537,7 +439,6 @@ interface AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 }
 
 enum SetSplitType {
@@ -550,7 +451,6 @@ type SetSplitEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
   type: SetSplitType
@@ -564,7 +464,6 @@ type RecipientAddedEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   setSplitEvent: SetSplitEvent!
   ownership: String!
@@ -576,7 +475,6 @@ type RecipientRemovedEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   setSplitEvent: SetSplitEvent!
 }
@@ -586,7 +484,6 @@ type DistributionEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
   token: Token!
@@ -601,7 +498,6 @@ type ReceiveDistributionEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   token: Token!
   amount: String!
@@ -613,7 +509,6 @@ type DistributeDistributionEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   token: Token!
   amount: String!
@@ -625,7 +520,6 @@ type WithdrawalEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
   tokenWithdrawalEvents: [TokenWithdrawalEvent!]!
@@ -635,7 +529,6 @@ type TokenWithdrawalEvent {
   id: ID! # t-we-${txHash}-${logIdx}-${accountId}-${tokenId}
   token: Token!
   amount: String!
-  withdrawalEvent: WithdrawalEvent!
 }
 
 enum ControlTransferType {
@@ -649,7 +542,6 @@ type ControlTransferEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   type: ControlTransferType
   transaction: Transaction!
@@ -662,7 +554,6 @@ type FromUserControlTransferEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   controlTransferEvent: ControlTransferEvent!
 }
@@ -672,7 +563,6 @@ type ToUserControlTransferEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   controlTransferEvent: ControlTransferEvent!
 }
@@ -682,7 +572,6 @@ type CreateVestingModuleEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
 }
@@ -692,7 +581,6 @@ type CreateVestingStreamEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
   token: Token!
@@ -704,7 +592,6 @@ type ReleaseVestingFundsEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
   token: Token!
@@ -716,7 +603,6 @@ type ReceiveVestedFundsEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   releaseVestingFundsEvent: ReleaseVestingFundsEvent!
 }
@@ -726,7 +612,6 @@ type CreateWaterfallModuleEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
 
@@ -738,7 +623,6 @@ type WaterfallRecipientAddedEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   createWaterfallEvent: CreateWaterfallModuleEvent!
 }
@@ -748,7 +632,6 @@ type WaterfallFundsEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
   amount: String!
@@ -761,7 +644,6 @@ type ReceiveWaterfallFundsEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   amount: String!
   waterfallFundsEvent: WaterfallFundsEvent!
@@ -772,7 +654,6 @@ type RecoverNonWaterfallFundsEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
   amount: String!
@@ -786,7 +667,6 @@ type ReceiveNonWaterfallFundsEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   recoverNonWaterfallFundsEvent: RecoverNonWaterfallFundsEvent!
 }
@@ -796,7 +676,6 @@ type CreateLiquidSplitEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
 }
@@ -812,7 +691,6 @@ type LiquidSplitNFTTransferEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   amount: String # not required right now for non-factory generated liquid splits. Maybe this should be ownership?
   transaction: Transaction!
@@ -827,7 +705,6 @@ type LiquidSplitNFTAddedEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   nftTransferEvent: LiquidSplitNFTTransferEvent!
 }
@@ -837,7 +714,6 @@ type LiquidSplitNFTRemovedEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   nftTransferEvent: LiquidSplitNFTTransferEvent!
 }
@@ -847,7 +723,6 @@ type CreateSwapperEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
 
@@ -860,7 +735,6 @@ type UpdateSwapperBeneficiaryEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
 
@@ -873,7 +747,6 @@ type SwapperBeneficiaryAddedEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   createSwapperEvent: CreateSwapperEvent
   updateSwapperEvent: UpdateSwapperBeneficiaryEvent
@@ -884,7 +757,6 @@ type SwapperBeneficiaryRemovedEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   updateSwapperEvent: UpdateSwapperBeneficiaryEvent!
 }
@@ -894,7 +766,6 @@ type UpdateSwapperTokenEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
 
@@ -907,12 +778,8 @@ type UpdateSwapperOracleEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
-  transaction: Transaction!
 
-  oldOracle: Oracle!
-  newOracle: Oracle!
 }
 
 type UpdateSwapperDefaultScaledOfferFactorEvent implements AccountEvent {
@@ -920,12 +787,8 @@ type UpdateSwapperDefaultScaledOfferFactorEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
-  transaction: Transaction!
 
-  oldScaledOfferFactor: String!
-  newScaledOfferFactor: String!
 }
 
 type UpdateSwapperScaledOfferFactorOverridesEvent implements AccountEvent {
@@ -933,9 +796,7 @@ type UpdateSwapperScaledOfferFactorOverridesEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
-  transaction: Transaction!
 }
 
 type SwapFundsEvent implements AccountEvent {
@@ -943,7 +804,6 @@ type SwapFundsEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
 
@@ -960,7 +820,6 @@ type ReceiveSwappedFundsEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   swapFundsEvent: SwapFundsEvent!
 }
@@ -970,7 +829,6 @@ type CreatePassThroughWalletEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
 
@@ -982,7 +840,6 @@ type UpdatePassThroughAccountEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
 
@@ -995,7 +852,6 @@ type PassThroughFundsBalance {
   token: Token!
   amount: String!
 
-  passThroughFundsEvent: PassThroughFundsEvent!
 }
 
 type PassThroughFundsEvent implements AccountEvent {
@@ -1003,7 +859,6 @@ type PassThroughFundsEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
 
@@ -1016,7 +871,6 @@ type ReceivePassThroughFundsEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   passThroughFundsEvent: PassThroughFundsEvent!
 }
@@ -1026,7 +880,6 @@ type ReceiveOwnerSwappedDiversifierFundsEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   swapDiversifierFundsBalance: SwapDiversifierFundsBalance!
 }
@@ -1046,7 +899,6 @@ type OwnerSwapDiversifierFundsEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
 
@@ -1058,16 +910,11 @@ type OwnershipTransferredEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
-  transaction: Transaction!
-  oldOwner: Account!
-  newOwner: Account!
 }
 
 type WarehouseWithdrawConfig {
   id: ID! # ethereum address
-  account: Account!
 
   incentive: Int!
   paused: Boolean!
@@ -1078,10 +925,7 @@ type DistributionFeeUpdatedEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
-  transaction: Transaction!
-  distributorFee: Int!
 }
 
 type DistributionPausedEvent implements AccountEvent {
@@ -1089,10 +933,7 @@ type DistributionPausedEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
-  transaction: Transaction!
-  paused: Boolean!
 }
 
 type WarehouseWithdrawEvent implements AccountEvent {
@@ -1100,7 +941,6 @@ type WarehouseWithdrawEvent implements AccountEvent {
   timestamp: Int!
   account: Account!
   logIndex: Int!
-  upstreamAccount: Account
 
   transaction: Transaction!
   token: Token!

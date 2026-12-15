@@ -1,11 +1,9 @@
-import { getChain } from '../../lib/chains'
-import { CHAIN_ID_TO_NAME, CHAIN_NAME_TO_ID } from '../constants'
+
+import { CHAIN_ID_TO_NAME } from '../constants'
 import { Account } from '../db/types/accounts'
-import { Token } from '../db/types/balances'
 import { accountResolvers } from './accounts'
 import { accountEventResolvers } from './events'
 import {
-  executeVestingModulesQuery,
   fetchAccountsByFilter,
   fetchSplitsByFilter,
   fetchRelatedAccounts,
@@ -21,7 +19,6 @@ import type {
   AccountArgs,
   AccountEventsQueryArgs,
   GQWhereClause,
-  VestingModulesQueryArgs,
 } from './types'
 
 type AccountQueryArgs = AccountArgs
@@ -55,20 +52,6 @@ type RelatedAccountsQueryArgs = AccountArgs & {
 const resolvers = {
   ...accountResolvers,
   ...accountEventResolvers,
-  Token: {
-    symbol: (parent: Token) => {
-      if (parent.symbol) return parent.symbol
-
-      const chainId = CHAIN_NAME_TO_ID[parent._gsChain]
-      return getChain(chainId)?.nativeCurrency.symbol
-    },
-    decimals: (parent: Token) => {
-      if (parent.decimals) return parent.decimals
-
-      const chainId = CHAIN_NAME_TO_ID[parent._gsChain]
-      return getChain(chainId)?.nativeCurrency.decimals
-    },
-  },
   Query: {
     split: (
       _parent: never,
@@ -105,18 +88,6 @@ const resolvers = {
       }
 
       throw new Error('Missing required list of splits to load or filter')
-    },
-    user: (
-      _parent: never,
-      args: AccountQueryArgs,
-      contextValue: ContextValue,
-    ) => {
-      if (args.id && args.chainId) {
-        const key = getKeyFromChainAndId(parseInt(args.chainId), args.id)
-        return contextValue.dataSources.users.byChainAndIdLoader.load(key)
-      }
-
-      throw new Error('id && chainId required')
     },
     account: async (
       _parent: never,
@@ -189,35 +160,6 @@ const resolvers = {
       ) {
         return executeAccountEventsQuery(args)
       }
-    },
-    oracle: async (
-      _parent: never,
-      args: AccountArgs,
-      contextValue: ContextValue,
-    ) => {
-      if (args.id && args.chainId) {
-        const key = getKeyFromChainAndId(parseInt(args.chainId), args.id)
-        return contextValue.dataSources.oracles.byChainAndIdLoader.load(key)
-      }
-
-      throw new Error('id && chainId required')
-    },
-    swapper: async (
-      _parent: never,
-      args: AccountArgs,
-      contextValue: ContextValue,
-    ) => {
-      if (!args.id || !args.chainId) throw new Error('id && chainId required')
-
-      const key = getKeyFromChainAndId(parseInt(args.chainId), args.id)
-      return contextValue.dataSources.swappers.byChainAndIdLoader.load(key)
-    },
-    vestingModules: async (_parent: never, args: VestingModulesQueryArgs) => {
-      if (args.beneficiary && args.chainId && args.vestingPeriod) {
-        return executeVestingModulesQuery(args)
-      }
-
-      throw new Error('beneficiary && chainId && vestingPeriod required')
     },
     snapshot: () => fetchSnapshot(),
   },

@@ -1,10 +1,6 @@
 import { CHAIN_NAME_TO_ID } from '../../constants'
-import { Holder } from '../../db/types'
 import { LiquidSplit } from '../../db/types/accounts'
-import {
-  accountResolver,
-  baseAccountResolvers,
-} from './utils'
+import { baseAccountResolvers } from './utils'
 import { fetchLiquidSplitHolders } from '../loaders'
 import { getKeyFromChainAndId } from '../loaders/utils'
 import { ContextValue } from '../utils'
@@ -21,15 +17,6 @@ export const liquidSplitResolvers = {
       const key = getKeyFromChainAndId(chainId, splitId)
 
       return contextValue.dataSources.splits.byChainAndIdLoader.load(key)
-    },
-  },
-  Holder: {
-    account: (parent: Holder, _: never, contextValue: ContextValue) => {
-      const accountData = {
-        accountId: parent.account,
-        _gsChain: parent._gsChain,
-      }
-      return accountResolver(accountData, _, contextValue)
     },
   },
 }
