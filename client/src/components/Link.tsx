@@ -9,7 +9,7 @@ import {
 } from '~/utils/devices'
 import { cn } from '~/utils/tailwind-utils'
 
-export interface ISplitsLink extends React.HTMLAttributes<HTMLAnchorElement> {
+interface ISplitsLink extends React.HTMLAttributes<HTMLAnchorElement> {
   children: React.ReactNode
   path?: string
   newTab?: boolean

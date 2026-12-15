@@ -1,7 +1,6 @@
 import { toast } from 'sonner'
 import { getAddress as viemGetAddress } from 'viem'
 
-import { ADDRESS_ZERO } from '~/constants/addresses'
 import {
   CHAIN_INFO,
   FULL_CHAIN_ID_SUPPORT_LIST,
@@ -34,21 +33,6 @@ export const getExplorerAddressLinkChainId: (
   return `${explorerLink}address/${address}`
 }
 
-export const getExplorerAddressLinkToken: (
-  arg0: string | null | undefined,
-  arg1: SupportedChainId | undefined,
-  arg2: IAddress | undefined,
-) => string | undefined = (address, chainId, token) => {
-  if (!address || !chainId || !token) return
-
-  if (token === ADDRESS_ZERO) {
-    return getExplorerAddressLinkChainId(address, chainId)
-  }
-
-  const explorerLink = CHAIN_INFO[chainId].explorer
-  return `${explorerLink}token/${token}?a=${address}`
-}
-
 export const getExplorerTransactionLink: (
   arg0: string | null | undefined,
   arg1: SupportedChain | undefined,
@@ -66,22 +50,6 @@ export const getExplorerTransactionLinkChainId: (
 
   const explorerLink = CHAIN_INFO[chainId].explorer
   return `${explorerLink}tx/${transactionId}`
-}
-
-export const getJiffyscanExplorerLink: (
-  arg0: string | null | undefined,
-  arg1: SupportedChainId | undefined,
-) => string | undefined = (userOpHash, chainId) => {
-  if (!userOpHash || !chainId || !CHAIN_INFO[chainId].jiffyscanName) return
-  return `https://jiffyscan.xyz/userOpHash/${userOpHash}/?network=${CHAIN_INFO[chainId].jiffyscanName}`
-}
-
-export const getBlockscoutUserOpLink: (
-  arg0: string | null | undefined,
-  arg1: SupportedChainId | undefined,
-) => string | undefined = (userOpHash, chainId) => {
-  if (!userOpHash || !chainId || !CHAIN_INFO[chainId].blockscoutURL) return
-  return `${CHAIN_INFO[chainId].blockscoutURL}op/${userOpHash}/`
 }
 
 export const shortenAddress: (arg0: string, arg1?: number) => string = (

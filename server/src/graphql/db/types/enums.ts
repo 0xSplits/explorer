@@ -27,28 +27,6 @@ export const OracleType = {
 } as const
 export type OracleType = (typeof OracleType)[keyof typeof OracleType]
 
-export const SetSplitType = {
-  create: 'create',
-  update: 'update',
-} as const
-export type SetSplitType = (typeof SetSplitType)[keyof typeof SetSplitType]
-
-export const ControlTransferType = {
-  initiate: 'initiate',
-  cancel: 'cancel',
-  transfer: 'transfer',
-} as const
-export type ControlTransferType =
-  (typeof ControlTransferType)[keyof typeof ControlTransferType]
-
-export const NFTTransferType = {
-  transfer: 'transfer',
-  mint: 'mint',
-  burn: 'burn',
-} as const
-export type NFTTransferType =
-  (typeof NFTTransferType)[keyof typeof NFTTransferType]
-
 export const DistributeDirection = {
   pull: 'pull',
   push: 'push',

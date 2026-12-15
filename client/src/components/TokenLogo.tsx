@@ -99,36 +99,4 @@ export const TokenWithoutMetadata = ({
   )
 }
 
-export const ERC721TokenLogoWithoutMetadata = ({
-  size,
-  tokenId,
-  tokenUri,
-  tokenSymbol,
-  displaySymbol,
-  className,
-}: {
-  size: number
-  tokenId: bigint
-  tokenUri: string
-  tokenSymbol: string
-  chainId: SupportedChainId
-  displaySymbol?: boolean
-  className?: string
-}): JSX.Element => {
-  return (
-    <>
-      <TokenLogo
-        tokenMetadata={{
-          logoUri: tokenUri,
-          symbol: tokenSymbol,
-        }}
-        size={size}
-        className={className}
-      />
-      {tokenId && tokenId}{' '}
-      {displaySymbol && <div className="ml-1">{tokenSymbol}</div>}
-    </>
-  )
-}
-
 export default TokenLogo

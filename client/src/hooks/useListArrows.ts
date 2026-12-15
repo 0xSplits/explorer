@@ -31,5 +31,3 @@ export const useListArrows = (
 
   return { currentFocus, resetFocus }
 }
-
-export default useListArrows

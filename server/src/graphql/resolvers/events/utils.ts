@@ -7,17 +7,4 @@ export const baseEventResolvers = {
     const accountData = { accountId: parent.account, _gsChain: parent._gsChain }
     return accountResolver(accountData, _, contextValue)
   },
-  upstreamAccount: (
-    parent: AccountEvent,
-    _: never,
-    contextValue: ContextValue,
-  ) => {
-    if (!parent.upstreamAccount) return // Not all events have an upstreamAccount
-
-    const accountData = {
-      accountId: parent.upstreamAccount,
-      _gsChain: parent._gsChain,
-    }
-    return accountResolver(accountData, _, contextValue)
-  },
 }

@@ -1,8 +1,5 @@
 import { AccountEvent } from '../../db/types/events'
-import {
-  PassThroughFundsBalance,
-  SwapDiversifierFundsBalance,
-} from '../../db/types/events/pass_through_wallet'
+import { SwapDiversifierFundsBalance } from '../../db/types/events/pass_through_wallet'
 import { accountResolver } from '../accounts/utils'
 import { baseEventResolvers } from './utils'
 import {
@@ -69,10 +66,6 @@ export const passThroughWalletEventResolvers = {
   },
   PassThroughFundsBalance: {
     token: tokenResolver,
-    passThroughFundsEvent: (parent: PassThroughFundsBalance) => {
-      // NOT fetching upstream event
-      return fetchEventById(parent._gsChain, parent.passThroughFundsEvent)
-    },
   },
   PassThroughFundsEvent: {
     ...baseEventResolvers,

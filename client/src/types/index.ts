@@ -134,7 +134,7 @@ type IUnknownOracle = IBaseOracle & {
   type: 'unknown'
 }
 
-export type IUniswapV3TWAPOracle = IBaseOracle & {
+type IUniswapV3TWAPOracle = IBaseOracle & {
   type: 'uniswapV3TWAP'
   defaultPeriod: number
   pairDetails: IUniswapV3TWAPPairDetails
@@ -548,28 +548,6 @@ export type IAccountEventCsv = {
 
 export type Multichain<T> = {
   [chainId: number]: T
-}
-
-export type EOASigner = {
-  id: string
-  name?: string
-  address: string
-}
-
-export type BackendSigner = {
-  id: string
-  createdAt: string
-  signedAt?: string
-}
-
-export type OrgSigner = BackendSigner & {
-  updatedAt: string
-  name: string
-  displayName: string
-  user: {
-    id: string
-    email: string
-  }
 }
 
 export enum BalanceType {

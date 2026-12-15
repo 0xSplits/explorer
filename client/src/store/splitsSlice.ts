@@ -36,7 +36,6 @@ import { retryConstantBackoff } from '~/utils/requests'
 import { isSplit, ownershipOf } from '~/utils/splits'
 import { getSwapBalanceId } from '~/utils/swapper'
 import { getDiversifierQuoteAmounts } from '~/utils/templates'
-import { getUserBalances } from '~/utils/users'
 import {
   updateWaterfallTrancheBalances,
   updateWaterfallTrancheClaims,
@@ -85,7 +84,6 @@ type IReceiveBalancePayload = {
 }
 
 type IDistributeFundsPayload = {
-  account?: IAddress
   address: string
   token: string
   amount: bigint
@@ -96,7 +94,6 @@ type IDistributeFundsPayload = {
 type IWithdrawalPayload = {
   address: string
   balances: IBalance
-  isConnectedAccount: boolean
   chainId: SupportedChainId
 }
 
@@ -104,7 +101,6 @@ type IWarehouseWithdrawalPayload = {
   address: string
   amount: bigint
   token: string
-  isConnectedAccount: boolean
   chainId: SupportedChainId
 }
 
@@ -131,7 +127,6 @@ type IRecoverWaterfallFundsPayload = {
   address: string
   token: string
   amount: bigint
-  isRecipient: boolean
 }
 
 type ISetPaused = {
@@ -177,8 +172,6 @@ type IAccountUpdatePayload = {
 }
 
 type AccountsState = {
-  loadingByCustomKey: Dictionary<boolean>
-
   // These are all by chain by address, should not get wiped when switching chains
   loadingByAddress: Multichain<Dictionary<boolean>>
   tooManyBalancesByAddress: Multichain<Dictionary<boolean>>
@@ -186,11 +179,7 @@ type AccountsState = {
   accountEventsByAddress: AccountEventDictByChain
 
   connectedAccount: {
-    isLoading: boolean
     wallet: IBalance
-    withdrawn: IBalance
-    balance: IBalance
-    warehouseBalance: IBalance
   }
 }
 
@@ -214,15 +203,10 @@ const initialState: SplitsState = {
   accounts: {
     loadingByAddress: {},
     tooManyBalancesByAddress: {},
-    loadingByCustomKey: {},
     accountsByAddress: {},
     accountEventsByAddress: {},
     connectedAccount: {
-      isLoading: true,
       wallet: {},
-      withdrawn: {},
-      warehouseBalance: {},
-      balance: {},
     },
   },
   web3: {},
@@ -251,8 +235,6 @@ const fetchAccountEventsById = createAsyncThunk(
 
 type FetchAccountsData = {
   accounts: IAccount[]
-  connectedAddress?: IAddress
-  customKey?: string
   allowMissing?: boolean
   excludeEvents?: boolean
   loadEventsCap?: number
@@ -278,13 +260,9 @@ const fetchAccounts: (
 export const fetchAccountsById = createAsyncThunk(
   'splits/fetchAccountsByIdStatus',
   async (data: FetchAccountsData, { dispatch, getState }) => {
-    let lastTimestamp = Date.now()
-    const startTime = lastTimestamp
-    const timingData: { [key: string]: string | number | string[] } = {}
-
     const accountsWithTooManyBalances: IAccount[] = []
 
-    const { accounts, connectedAddress, allowMissing, excludeEvents } = data
+    const { accounts, allowMissing, excludeEvents } = data
 
     if (!excludeEvents) {
       accounts.forEach((account) => {
@@ -298,9 +276,6 @@ export const fetchAccountsById = createAsyncThunk(
       2,
       3000,
     )
-
-    timingData['loadAccount'] = Date.now() - lastTimestamp
-    lastTimestamp = Date.now()
 
     const allSplits: ISplit[] = []
     const allWaterfalls: IWaterfallModule[] = []
@@ -378,9 +353,6 @@ export const fetchAccountsById = createAsyncThunk(
       } = await setAccountsBalancesMultichain(uniqVesting)
 
       accountsWithTooManyBalances.push(...accountsWithTooManyBalancesVesting)
-
-      timingData['processVesting'] = Date.now() - lastTimestamp
-      lastTimestamp = Date.now()
     }
 
     const uniqWaterfalls = uniqBy(allWaterfalls, getModuleId)
@@ -394,9 +366,6 @@ export const fetchAccountsById = createAsyncThunk(
       uniqWaterfalls.forEach((waterfallModule) =>
         updateWaterfallTrancheBalances(waterfallModule),
       )
-
-      timingData['processWaterfalls'] = Date.now() - lastTimestamp
-      lastTimestamp = Date.now()
     }
 
     const uniqSplits = uniqBy(allSplits, getModuleId)
@@ -405,9 +374,6 @@ export const fetchAccountsById = createAsyncThunk(
         await setAccountsBalancesMultichain(uniqSplits)
 
       accountsWithTooManyBalances.push(...accountsWithTooManyBalancesSplits)
-
-      timingData['processSplits'] = Date.now() - lastTimestamp
-      lastTimestamp = Date.now()
     }
 
     const uniqLiquidSplits = uniqBy(allLiquidSplits, getModuleId)
@@ -429,9 +395,6 @@ export const fetchAccountsById = createAsyncThunk(
           liquidSplit.encodedSvgLogo = encodedSvgLogo
         }),
       )
-
-      timingData['processLiquidSplits'] = Date.now() - lastTimestamp
-      lastTimestamp = Date.now()
     }
 
     const uniqSwappers = uniqBy(allSwappers, getModuleId)
@@ -452,9 +415,6 @@ export const fetchAccountsById = createAsyncThunk(
           swapper.balanceQuoteAmounts = balanceQuoteAmounts
         }),
       )
-
-      timingData['processSwappers'] = Date.now() - lastTimestamp
-      lastTimestamp = Date.now()
     }
 
     // Exclude passthrough wallets if they are already loading (has balanceQuoteAmounts)
@@ -507,16 +467,9 @@ export const fetchAccountsById = createAsyncThunk(
           passThroughWallet.balanceQuoteAmounts = balanceQuoteAmounts
         }),
       )
-
-      timingData['processPassThroughWallets'] = Date.now() - lastTimestamp
-      lastTimestamp = Date.now()
     }
 
     const uniqUsers = uniqBy(allUsers, getModuleId)
-
-    timingData['loadAllBalances'] = Date.now() - lastTimestamp
-    timingData['totalLoadAccountTime'] = Date.now() - startTime
-    timingData['accountIds'] = accounts.map(getModuleId)
 
     const allLoadedModules = compact([
       ...uniqVesting,
@@ -529,7 +482,6 @@ export const fetchAccountsById = createAsyncThunk(
     ])
 
     return {
-      connectedAddress,
       allLoadedModules,
       accountsWithTooManyBalances,
     }
@@ -852,7 +804,7 @@ type PassThroughFundsData = {
   connectedAddress: IAddress
 }
 
-export const passThroughFunds = createAsyncThunk<
+const passThroughFunds = createAsyncThunk<
   {
     balanceQuoteAmounts: IDiversifierSwapBalance | undefined
   },
@@ -959,11 +911,6 @@ export const splitsSlice = createSlice({
     ) => {
       const connectedChain = action.payload as Chain
       ;(state.web3.connectedChain as Chain) = connectedChain
-    },
-    loadingSplits: (state) => {
-      state.accounts = {
-        ...initialState.accounts,
-      }
     },
     loadAccounts: (state, action: PayloadAction<IAccountType[]>) => {
       const accountsByChain = groupBy(action.payload, 'chainId')
@@ -1096,8 +1043,7 @@ export const splitsSlice = createSlice({
       state,
       action: PayloadAction<IDistributeFundsPayload>,
     ) => {
-      const { account, address, token, amount, distributor, chainId } =
-        action.payload
+      const { address, token, amount, distributor, chainId } = action.payload
 
       const split =
         state.accounts.accountsByAddress[chainId]?.[getAddress(address)]
@@ -1188,16 +1134,6 @@ export const splitsSlice = createSlice({
             (liquidSplit.distributions[token] ?? ZERO) + amount
         }
       }
-
-      // Update account balance
-      state.accounts.connectedAccount.balance[token] =
-        (state.accounts.connectedAccount.balance[token] ?? ZERO) +
-        (netDistribution * BigInt(account ? ownershipOf(account, split) : 0)) /
-          BigInt(split.totalOwnership) +
-        (account === distributor
-          ? (grossDistribution * BigInt(split.distributorFee)) /
-            BigInt(split.totalOwnership)
-          : ZERO)
     },
     distributeWaterfallFunds: (
       state,
@@ -1227,13 +1163,7 @@ export const splitsSlice = createSlice({
       const chainId = state.web3.chain?.id
       if (!chainId) return
 
-      const { address, token, amount, isRecipient } = action.payload
-
-      // Update current users wallet if necessary
-      if (isRecipient) {
-        state.accounts.connectedAccount.balance[token] =
-          (state.accounts.connectedAccount.balance[token] ?? ZERO) + amount
-      }
+      const { address, token, amount } = action.payload
 
       const waterfallModule =
         state.accounts.accountsByAddress[chainId]?.[address]
@@ -1371,7 +1301,7 @@ export const splitsSlice = createSlice({
       })
     },
     withdrawal: (state, action: PayloadAction<IWithdrawalPayload>) => {
-      const { address, balances, isConnectedAccount, chainId } = action.payload
+      const { address, balances, chainId } = action.payload
       const account = state.accounts.accountsByAddress[chainId]?.[address]
 
       if (account) {
@@ -1387,17 +1317,6 @@ export const splitsSlice = createSlice({
               account.splitmainBalances[token] =
                 (account.splitmainBalances[token] ?? ONE) - amount
           }
-
-          if (isConnectedAccount) {
-            state.accounts.connectedAccount.withdrawn[token] =
-              (state.accounts.connectedAccount.withdrawn[token] ?? ZERO) +
-              amount
-
-            if (amount > ZERO) {
-              state.accounts.connectedAccount.balance[token] =
-                (state.accounts.connectedAccount.balance[token] ?? ONE) - amount
-            }
-          }
         })
       }
     },
@@ -1405,8 +1324,7 @@ export const splitsSlice = createSlice({
       state,
       action: PayloadAction<IWarehouseWithdrawalPayload>,
     ) => {
-      const { address, amount, token, isConnectedAccount, chainId } =
-        action.payload
+      const { address, amount, token, chainId } = action.payload
 
       const account =
         state.accounts.accountsByAddress[chainId]?.[getAddress(address)]
@@ -1418,16 +1336,6 @@ export const splitsSlice = createSlice({
         if (amount > ZERO)
           account.warehouseBalances[token] =
             (account.warehouseBalances[token] ?? ONE) - amount
-      }
-
-      if (isConnectedAccount) {
-        state.accounts.connectedAccount.withdrawn[token] =
-          (state.accounts.connectedAccount.withdrawn[token] ?? ZERO) + amount
-        if (amount > ZERO) {
-          state.accounts.connectedAccount.warehouseBalance[token] =
-            (state.accounts.connectedAccount.warehouseBalance[token] ?? ONE) -
-            amount
-        }
       }
     },
   },
@@ -1458,11 +1366,6 @@ export const splitsSlice = createSlice({
 
         state.accounts.loadingByAddress[chainId][address] = true
       })
-
-      const customKey = action.meta.arg.customKey
-      if (customKey) {
-        state.accounts.loadingByCustomKey[customKey] = true
-      }
     })
     builder.addCase(fetchAccountsById.fulfilled, (state, action) => {
       const { accountsWithTooManyBalances } = action.payload
@@ -1488,24 +1391,12 @@ export const splitsSlice = createSlice({
           state.accounts.accountsByAddress[chainId] ?? {}
       })
 
-      const customKey = action.meta.arg.customKey
-      if (customKey) {
-        state.accounts.loadingByCustomKey[customKey] = false
-      }
-
-      const { connectedAddress, allLoadedModules } = action.payload
+      const { allLoadedModules } = action.payload
 
       allLoadedModules.forEach((account) => {
         state.accounts.accountsByAddress[account.chainId][account.address] = {
           ...state.accounts.accountsByAddress[account.chainId][account.address],
           ...account,
-        }
-
-        if (account.type === 'user') {
-          if (connectedAddress && connectedAddress === account.address) {
-            state.accounts.connectedAccount.balance = getUserBalances(account)
-            state.accounts.connectedAccount.withdrawn = account.withdrawn
-          }
         }
       })
     })
@@ -1516,11 +1407,6 @@ export const splitsSlice = createSlice({
 
         state.accounts.loadingByAddress[chainId][address] = false
       })
-
-      const customKey = action.meta.arg.customKey
-      if (customKey) {
-        state.accounts.loadingByCustomKey[customKey] = false
-      }
 
       if (action.error) captureException(action.error)
     })
@@ -1750,11 +1636,6 @@ export const selectWeb3SplitsClient = (
 export const selectWeb3WalletClient = (
   state: RootState,
 ): WalletClient | undefined => state.splits.web3.walletClient
-
-export const selectIsLoadingCustomKey = (
-  state: RootState,
-  key: string,
-): boolean => state.splits.accounts.loadingByCustomKey[key]
 export const selectIsLoadingAccount = (
   state: RootState,
   address: IAddress,
@@ -1781,9 +1662,7 @@ export const selectIsLoadingAddress = (
     (chain) => chain[address],
   )
 }
-export const selectAccountsByAddress = (
-  state: RootState,
-): AccountsByAddress => {
+const selectAccountsByAddress = (state: RootState): AccountsByAddress => {
   const chainId = state.splits.web3.chain?.id
   if (!chainId) return {}
 
@@ -1885,22 +1764,7 @@ export const selectAccountEvents = (
 ): IAccountEvent[] => {
   return state.splits.accounts.accountEventsByAddress[chainId]?.[address]
 }
-export const selectAccountEventsList = (
-  state: RootState,
-  accounts: IAccount[],
-): IAccountEvent[][] => {
-  return accounts.map(({ address, chainId }) => {
-    if (!state.splits.accounts.accountEventsByAddress[chainId]) return []
-
-    return state.splits.accounts.accountEventsByAddress[chainId][address]
-  })
-}
-
 // Account selectors
-export const selectBalance = (state: RootState): IBalance =>
-  state.splits.accounts.connectedAccount.balance
-export const selectWithdrawn = (state: RootState): IBalance =>
-  state.splits.accounts.connectedAccount.withdrawn
 export const selectWallet = (state: RootState): IBalance =>
   state.splits.accounts.connectedAccount.wallet
 

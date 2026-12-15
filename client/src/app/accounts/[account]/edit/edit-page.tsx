@@ -16,7 +16,6 @@ import {
   selectAccountEvents,
   selectIsLoadingAccount,
   selectWeb3Chain,
-  selectWeb3ConnectedAddress,
 } from '~/store/splitsSlice'
 import { getAddress } from '~/utils/addresses'
 import { isSplit } from '~/utils/splits'
@@ -51,7 +50,6 @@ const SUPPORTED_EDIT_TYPES = [
 
 function EditPage({ params }: { params: { account: string } }) {
   const dispatch = useAppDispatch()
-  const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
 
   const chain = useAppSelector(selectWeb3Chain)
   const chainId = chain?.id ?? mainnet.id
@@ -76,19 +74,11 @@ function EditPage({ params }: { params: { account: string } }) {
       dispatch(
         fetchAccountsById({
           accounts: [account],
-          connectedAddress,
           allowMissing: true,
         }),
       )
     }
-  }, [
-    chain,
-    connectedAddress,
-    isAccountFullyLoaded,
-    isLoadingAccount,
-    account,
-    dispatch,
-  ])
+  }, [chain, isAccountFullyLoaded, isLoadingAccount, account, dispatch])
 
   if (!isAccountFullyLoaded) {
     const stillLoading =

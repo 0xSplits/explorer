@@ -266,7 +266,6 @@ export default function SplitsContextComp({
                 chainId,
                 address: connectedAddress,
               })),
-              connectedAddress,
               allowMissing: true,
             }),
           )

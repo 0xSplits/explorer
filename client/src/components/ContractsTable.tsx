@@ -468,7 +468,7 @@ interface IPaginationProps<T> {
   pageSize: number
 }
 
-export const Pagination = <T,>({
+const Pagination = <T,>({
   table,
   pageSize,
 }: IPaginationProps<T>): JSX.Element => {

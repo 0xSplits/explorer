@@ -4,7 +4,7 @@ import { ArrowDownCircleIcon, CheckCircleIcon } from '@heroicons/react/20/solid'
 import { AlertOctagonIcon } from 'lucide-react'
 
 import Pill from '~/components/Pill'
-export function StatusPill({
+function StatusPill({
   text = '',
   variant = 'default',
 }: {

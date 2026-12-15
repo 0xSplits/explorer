@@ -187,14 +187,7 @@ export type GqlSwapper = GqlAccountSharedFields & {
   swapperSwapBalances: GqlSwapBalance[]
 }
 
-export type GqlPassThroughBalance = {
-  id: Scalars['ID']
-  amount: Scalars['Int']
-  token: GqlToken
-  account: GqlAccount
-}
-
-export type GqlPassThroughWalletSwapBalanceOutput = {
+type GqlPassThroughWalletSwapBalanceOutput = {
   id: Scalars['ID']
   token: GqlToken
   amount: Scalars['Int']
@@ -234,7 +227,7 @@ export type GqlTokenBalance = GqlTokenBalanceSharedData & {
   account: GqlAccount
 }
 
-export type GqlWarehouseWithdrawConfig = {
+type GqlWarehouseWithdrawConfig = {
   paused: Scalars['Boolean']
   incentive: Scalars['Int']
 }
@@ -555,8 +548,6 @@ export type GqlAccountEvent =
   | GqlReceivePassThroughFundsEvent
   | GqlOwnerSwapDiversifierFundsEvent
   | GqlReceiveOwnerSwappedDiversifierFundsEvent
-
-export type GqlAccountEventName = GqlAccountEvent['__typename']
 
 export type GqlAccount =
   | GqlUser

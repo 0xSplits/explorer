@@ -6,7 +6,6 @@ import {
   UniswapV3TWAPPairDetail,
   UniswapV3TWAPOracle,
 } from '../../db/types/oracle'
-import { accountResolver } from './utils'
 import {
   fetchChainlinkPairDetailFeeds,
   fetchChainlinkPairDetails,
@@ -28,14 +27,6 @@ export const oracleResolvers = {
     },
   },
   UniswapV3TWAPOracle: {
-    owner: (
-      parent: UniswapV3TWAPOracle,
-      _: never,
-      contextValue: ContextValue,
-    ) => {
-      const accountData = { accountId: parent.owner, _gsChain: parent._gsChain }
-      return accountResolver(accountData, _, contextValue)
-    },
     pairDetails: (parent: UniswapV3TWAPOracle) => {
       return fetchUniswapV3TwapPairDetails(parent.id, parent._gsChain)
     },
@@ -88,10 +79,6 @@ export const oracleResolvers = {
       parent.sequencerFeed === null || parent.sequencerFeed === undefined
         ? parent.sequencerFeed
         : bytesToHex(parent.sequencerFeed),
-    owner: (parent: ChainlinkOracle, _: never, contextValue: ContextValue) => {
-      const accountData = { accountId: parent.owner, _gsChain: parent._gsChain }
-      return accountResolver(accountData, _, contextValue)
-    },
     chainlinkPairDetails: (parent: ChainlinkOracle) => {
       return fetchChainlinkPairDetails(parent.id, parent._gsChain)
     },

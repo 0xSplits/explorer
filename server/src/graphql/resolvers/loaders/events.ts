@@ -97,8 +97,6 @@ export const fetchAccountEvents = async (
   chainName?: string,
   options?: {
     first?: number
-    minTimestamp?: number
-    maxTimestamp?: number
   },
 ) => {
   const first = options?.first ?? MAX_PAGE_SIZE
@@ -117,14 +115,6 @@ export const fetchAccountEvents = async (
 
   if (chainName) {
     query = query.where('_gsChain', '=', chainName)
-  }
-
-  if (options?.minTimestamp) {
-    query = query.where('timestamp', '>=', options.minTimestamp)
-  }
-
-  if (options?.maxTimestamp) {
-    query = query.where('timestamp', '<=', options.maxTimestamp)
   }
 
   return await query.execute()

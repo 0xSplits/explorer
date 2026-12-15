@@ -33,7 +33,7 @@ export interface ChainFilter extends BaseFilter {
   chainId: SupportedChainId
 }
 
-export interface AccountTypeFilter extends BaseFilter {
+interface AccountTypeFilter extends BaseFilter {
   type: 'accountType'
   accountType: IAccountType['type']
 }

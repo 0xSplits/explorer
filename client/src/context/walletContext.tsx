@@ -52,9 +52,7 @@ type IWalletContext = {
   setHasAttemptedAutoConnect: (hasAttempted: boolean) => void
 }
 
-export const WalletContext = createContext<IWalletContext | undefined>(
-  undefined,
-)
+const WalletContext = createContext<IWalletContext | undefined>(undefined)
 
 export default function WalletContextComp({
   children,

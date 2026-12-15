@@ -1,7 +1,6 @@
-import { CHAIN_NAME_TO_ID } from '../../constants'
+
 import { AccountEvent } from '../../db/types/events'
 import { baseEventResolvers } from './utils'
-import { getKeyFromChainAndId } from '../loaders/utils'
 import {
   accountEventTokenResolver,
   ContextValue,
@@ -58,35 +57,12 @@ export const swapperEventResolvers = {
   },
   UpdateSwapperOracleEvent: {
     ...baseEventResolvers,
-    transaction: transactionResolver,
-    oldOracle: (parent: AccountEvent, _: never, contextValue: ContextValue) => {
-      const oldOracle = JSON.parse(parent.data)['oldOracle']
-      const chainId = CHAIN_NAME_TO_ID[parent._gsChain]
-      const key = getKeyFromChainAndId(chainId, oldOracle)
-
-      return contextValue.dataSources.oracles.byChainAndIdLoader.load(key)
-    },
-    newOracle: (parent: AccountEvent, _: never, contextValue: ContextValue) => {
-      const newOracle = JSON.parse(parent.data)['newOracle']
-      const chainId = CHAIN_NAME_TO_ID[parent._gsChain]
-      const key = getKeyFromChainAndId(chainId, newOracle)
-
-      return contextValue.dataSources.oracles.byChainAndIdLoader.load(key)
-    },
   },
   UpdateSwapperDefaultScaledOfferFactorEvent: {
     ...baseEventResolvers,
-    transaction: transactionResolver,
-    oldScaledOfferFactor: (parent: AccountEvent) => {
-      return JSON.parse(parent.data)['oldScaledOfferFactor']
-    },
-    newScaledOfferFactor: (parent: AccountEvent) => {
-      return JSON.parse(parent.data)['newScaledOfferFactor']
-    },
   },
   UpdateSwapperScaledOfferFactorOverridesEvent: {
     ...baseEventResolvers,
-    transaction: transactionResolver,
   },
   SwapFundsEvent: {
     ...baseEventResolvers,

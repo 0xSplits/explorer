@@ -243,22 +243,6 @@ const ACCOUNT_LOOKUP_QUERY = gql`
   }
 `
 
-const VESTING_MODULE_LOOKUP_QUERY = gql`
-  query vestingModuleLookup(
-    $beneficiary: ID!
-    $chainId: String!
-    $vestingPeriod: Int!
-  ) {
-    vestingModules(
-      beneficiary: $beneficiary
-      chainId: $chainId
-      vestingPeriod: $vestingPeriod
-    ) {
-      id
-    }
-  }
-`
-
 const makeGqlRequest: <ResponseType>(
   arg0: DocumentNode,
   arg1?: GqlVariables,
@@ -776,26 +760,4 @@ export const accountLookup: (
       chainIds: accounts.map((account) => account.chainId),
     }
   }
-}
-
-export const vestingModuleLookup: (
-  arg0: string,
-  arg1: number,
-  arg2: SupportedChainId,
-) => Promise<string | undefined> = async (
-  beneficiary,
-  vestingPeriod,
-  chainId,
-) => {
-  const result = await makeGqlRequest<{
-    vestingModules: GqlVestingModule[]
-  }>(VESTING_MODULE_LOOKUP_QUERY, {
-    beneficiary: beneficiary.toLowerCase(),
-    vestingPeriod,
-    chainId: chainId.toString(),
-  })
-
-  if (!result.vestingModules || result.vestingModules.length === 0) return
-
-  return getAddress(result.vestingModules[0].id)
 }

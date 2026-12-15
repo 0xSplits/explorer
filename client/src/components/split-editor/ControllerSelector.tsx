@@ -61,7 +61,7 @@ export const ControllerSelector = <FormType extends FieldValues>({
   )
 }
 
-export const AddressSelectOption = ({
+const AddressSelectOption = ({
   address,
   isYou = false,
 }: {

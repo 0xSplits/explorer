@@ -17,7 +17,6 @@ import {
   selectAccountEvents,
   selectIsLoadingAccount,
   selectAccount,
-  selectWeb3ConnectedAddress,
   selectWeb3Chain,
   selectHasTooManyBalances,
 } from '~/store/splitsSlice'
@@ -88,7 +87,6 @@ function Account({ params }: { params: { account: string } }) {
   const chainId = chain?.id ?? mainnet.id
   const account = useMemo(() => ({ address, chainId }), [address, chainId])
 
-  const connectedAddress = useAppSelector(selectWeb3ConnectedAddress)
   const isLoadingAccount = useAppSelector((state) =>
     selectIsLoadingAccount(state, address, chainId),
   )
@@ -112,21 +110,13 @@ function Account({ params }: { params: { account: string } }) {
       dispatch(
         fetchAccountsById({
           accounts: [account],
-          connectedAddress,
           allowMissing: false,
           // TODO: Paginate account events
           loadEventsCap: 100,
         }),
       )
     }
-  }, [
-    connectedAddress,
-    isAccountFullyLoaded,
-    isLoadingAccount,
-    dispatch,
-    account,
-    address,
-  ])
+  }, [isAccountFullyLoaded, isLoadingAccount, dispatch, account, address])
 
   if (!address || !fullAccount || !accountEvents) {
     const stillLoading =

@@ -18,9 +18,3 @@ export type AccountEventsQueryArgs = {
   latestLogIndex?: number
   first: number
 }
-
-export type VestingModulesQueryArgs = {
-  beneficiary: string
-  chainId: string
-  vestingPeriod: number
-}

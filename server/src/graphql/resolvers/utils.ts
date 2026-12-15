@@ -5,7 +5,6 @@ import {
   BalanceDataSource,
   EntityDataSource,
   InterfaceAccountDataSource,
-  AccountDataSourceBase,
   UpstreamLiquidSplitDataSource,
   SplitRecipientsDataSource,
   ChildAccountEventsDataSource,
@@ -19,8 +18,6 @@ import {
 export interface ContextValue {
   dataSources: {
     splits: InterfaceAccountDataSource
-    users: AccountDataSourceBase
-    swappers: AccountDataSourceBase
     accounts: InterfaceAccountDataSource
     oracles: InterfaceDataSource
     balances: {
@@ -30,7 +27,6 @@ export interface ContextValue {
       contractEarnings: BalanceDataSource
     }
     tokens: EntityDataSource
-    transactions: EntityDataSource
     warehouseWithdrawConfigs: ChildEntityDataSource
     split: {
       liquidSplit: UpstreamLiquidSplitDataSource

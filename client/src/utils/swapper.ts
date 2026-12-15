@@ -1,4 +1,3 @@
-import { UniV3FlashSwapConfig } from '@0xsplits/splits-sdk'
 import { swapperAbi, uniV3OracleAbi } from '@0xsplits/splits-sdk/constants/abi'
 import { mergeWith } from 'lodash'
 import { encodeFunctionData, isAddress } from 'viem'
@@ -87,30 +86,6 @@ export const getQuoteAmounts = async ({
   return quoteAmounts
 }
 
-export const encodePath = (tokens: string[], fees: number[]): string => {
-  if (tokens.length !== fees.length + 1) {
-    throw new Error('token/fee lengths do not match')
-  }
-
-  let encoded = '0x'
-  fees.map((fee, index) => {
-    encoded += tokens[index].slice(2) // Drop 0x
-    encoded += getHexFromNumber(fee, 6)
-  })
-  encoded += tokens[tokens.length - 1].slice(2)
-
-  return encoded.toLowerCase()
-}
-
-const getHexFromNumber = (val: number, length: number): string => {
-  const hex = val.toString(16)
-  if (hex.length > length) throw new Error('Value too large')
-
-  const precedingZeros = '0'.repeat(length - hex.length)
-
-  return precedingZeros + hex
-}
-
 export const getSwapBalanceId = (
   inputToken: string,
   outputToken: string,
@@ -120,54 +95,6 @@ export const getSwapBalanceId = (
 
 export const getSwapBalanceTokens = (swapBalanceId: string): string[] => {
   return swapBalanceId.split('-')
-}
-
-type FlashInputAsset = {
-  token: string
-  amountIn: bigint
-  poolFee: number
-  amountOutMin: bigint
-}
-
-export const getFormattedFlashInputAssets = (
-  chainId: SupportedChainId,
-  outputToken: string,
-  inputAssets: FlashInputAsset[],
-): UniV3FlashSwapConfig['inputAssets'] => {
-  // Need to use the wrapped native token for the encoded path instead of 0x0
-  const outputTokenAddressForEncodedPath =
-    outputToken === ADDRESS_ZERO
-      ? (CHAIN_INFO[chainId].wrappedNativeTokenAddress ?? '')
-      : outputToken
-
-  const flashInputAssets = inputAssets.map((inputAsset) => {
-    // Need to use the wrapped native token for the encoded path instead of 0x0
-    const inputTokenAddressForEncodedPath =
-      inputAsset.token === ADDRESS_ZERO
-        ? (CHAIN_INFO[chainId].wrappedNativeTokenAddress ?? '')
-        : inputAsset.token
-
-    // SDK expects empty encodedPath if it's same token, no uniswap trade
-    if (inputTokenAddressForEncodedPath === outputTokenAddressForEncodedPath)
-      return {
-        encodedPath: '',
-        token: inputAsset.token,
-        amountIn: inputAsset.amountIn,
-        amountOutMin: inputAsset.amountOutMin,
-      }
-
-    return {
-      encodedPath: encodePath(
-        [inputTokenAddressForEncodedPath, outputTokenAddressForEncodedPath],
-        [inputAsset.poolFee],
-      ),
-      token: inputAsset.token,
-      amountIn: inputAsset.amountIn,
-      amountOutMin: inputAsset.amountOutMin,
-    }
-  })
-
-  return flashInputAssets
 }
 
 export const getScaledAmount = (
@@ -183,7 +110,7 @@ export const getScaledAmount = (
   return (outputQuoteAmount * BigInt(scaledOfferFactor)) / PERCENTAGE_SCALE
 }
 
-export const getSupportedOracleInputTokens = (
+const getSupportedOracleInputTokens = (
   oracle: IOracle,
   tokenToBeneficiary: string,
   chainId: SupportedChainId,

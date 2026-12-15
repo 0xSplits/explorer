@@ -1,11 +1,4 @@
-import {
-  Address,
-  createPublicClient,
-  http,
-  PublicClient,
-  Transport,
-  Chain,
-} from 'viem'
+import { createPublicClient, http, PublicClient, Transport, Chain } from 'viem'
 
 import { CHAIN_INFO, SupportedChainId } from '~/constants/chains'
 
@@ -73,7 +66,7 @@ const getRandomTimeMs: (maxMs: number) => number = (maxMs) => {
   return Math.random() * maxMs
 }
 
-export const PUBLIC_CLIENT_MAP: {
+const PUBLIC_CLIENT_MAP: {
   [key: string]: PublicClient<Transport, Chain>
 } = {}
 
@@ -105,14 +98,4 @@ export const getTransactionOverrides = () => {
   return {
     value: BigInt(0),
   }
-}
-
-export const hasBytecode = async (
-  chainId: SupportedChainId,
-  address: Address,
-) => {
-  const publicClient = getReadPublicClient(chainId)
-
-  const bytecode = await publicClient.getBytecode({ address })
-  return !!bytecode
 }

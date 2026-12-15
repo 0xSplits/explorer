@@ -11,7 +11,7 @@ export type TokenBalance = BaseType & {
   account: string
 }
 
-export type ContractAccountTokenBalance = TokenBalance & {
+type ContractAccountTokenBalance = TokenBalance & {
   contract: string
 }
 

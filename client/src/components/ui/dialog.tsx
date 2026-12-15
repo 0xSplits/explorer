@@ -198,19 +198,6 @@ const DialogHeader = ({
 )
 DialogHeader.displayName = 'DialogHeader'
 
-const DialogFooter = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement> & {
-  className?: string
-}) => (
-  <div
-    className={cn('text-sm leading-relaxed text-gray-500', className)}
-    {...props}
-  />
-)
-DialogFooter.displayName = 'DialogFooter'
-
 const DialogTitle = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Title>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title> & {
@@ -227,16 +214,6 @@ const DialogTitle = React.forwardRef<
   />
 ))
 DialogTitle.displayName = DialogPrimitive.Title.displayName
-
-const DialogDescription = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Description>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description> & {
-    className?: string
-  }
->(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn('text-left text-sm', className)} {...props} />
-))
-DialogDescription.displayName = DialogPrimitive.Description.displayName
 
 const DialogBody = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Description>,

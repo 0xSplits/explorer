@@ -11,7 +11,6 @@ import {
   TESTNETS,
   SPLIT_MAIN_ETHEREUM_ABI_CHAINS,
   FULL_CHAIN_SUPPORT_LIST,
-  L2_CHAINS,
 } from '~/constants/chains'
 
 export const isSupportedChainId = (
@@ -21,11 +20,6 @@ export const isSupportedChainId = (
   return (
     FULL_CHAIN_SUPPORT_LIST.filter((chain) => chain.id === chainId).length > 0
   )
-}
-
-export const isL2ChainId = (chainId: number | undefined | null): boolean => {
-  if (chainId === undefined || chainId === null) return false
-  return L2_CHAINS.some((chain) => chain.id === chainId)
 }
 
 export const isTestnet = (chainId: number): boolean =>
@@ -39,7 +33,7 @@ export const supportedNetworkNames = SUPPORTED_CHAINS.reduce(
   {} as Record<SupportedChainId, string>,
 )
 
-export const getChainIdRank = (chainId: SupportedChainId): number => {
+const getChainIdRank = (chainId: SupportedChainId): number => {
   return SUPPORTED_CHAINS.findIndex((c) => c.id === chainId)
 }
 
@@ -84,14 +78,6 @@ export const getSplitMainAbi = (chainId: number) => {
   }
 }
 
-export const getDomainFromUrl = (url: string): string => {
-  const parsedUrl = new URL(url) // Throws if invalid URL
-  const hostname = parsedUrl.hostname
-  // Removes any potential leading 'www.'
-  const simpleHostname = hostname.replace(/^www\./, '')
-  return simpleHostname
-}
-
 export const asyncForEach = async <T>(
   items: T[],
   callback: (item: T, index: number) => Promise<void>,
@@ -107,12 +93,4 @@ export const asyncForEach = async <T>(
       return callback(item, index)
     }, Promise.resolve())
   }
-}
-
-export function areSetsEquals<T>(setA: Set<T>, setB: Set<T>): boolean {
-  if (setA.size !== setB.size) {
-    return false
-  }
-
-  return Array.from(setA).every((elem) => setB.has(elem))
 }

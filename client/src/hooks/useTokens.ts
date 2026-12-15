@@ -11,11 +11,8 @@ import {
   tokensActions,
   ITokenMetadata,
   selectMultiToken,
-  selectMultiTokenMultichain,
 } from '~/store/tokensSlice'
-import { IAddress } from '~/types'
 import { getAddress, shortenAddress } from '~/utils/addresses'
-import { getReadPublicClient } from '~/utils/requests'
 import { getTokenData, shouldDisplayTokenInBalances } from '~/utils/tokens'
 
 export const useTokenMetadata: (
@@ -178,66 +175,6 @@ export const useMultiTokenMetadata: (
       }),
     [formattedAddresses, tokens],
   )
-}
-
-export const useTokenMetadataMultichain = (
-  tokens: { address: IAddress; chainId: SupportedChainId }[],
-): ITokenMetadata[] => {
-  const appDispatch = useAppDispatch()
-
-  const tokensMultichain = useAppSelector((state) =>
-    selectMultiTokenMultichain(state, tokens),
-  )
-
-  useEffect(() => {
-    tokens.forEach(({ address, chainId }, index) => {
-      const token = tokensMultichain[index]
-
-      const publicClient = getReadPublicClient(chainId)
-      if (publicClient && !token?.symbol) {
-        if (!token?.price) {
-          appDispatch(
-            tokensActions.addPricingCall({
-              chainId,
-              tokens: [address],
-            }),
-          )
-        }
-
-        getTokenData(chainId, address, publicClient).then((tokenData) => {
-          if (tokenData) {
-            appDispatch(
-              tokensActions.loadMetadata({
-                chainId,
-                address,
-                symbol: tokenData.symbol,
-                decimals: tokenData.decimals,
-              }),
-            )
-          }
-        })
-      } else if (address === ADDRESS_ZERO && !token?.price) {
-        appDispatch(
-          tokensActions.addPricingCall({
-            chainId,
-            tokens: [address],
-          }),
-        )
-      }
-    })
-  }, [appDispatch, tokens, tokensMultichain])
-
-  return tokens.map(({ address }, index) => {
-    const token = tokensMultichain[index]
-    return {
-      address,
-      symbol: token?.symbol ?? shortenAddress(address).slice(0, 5),
-      decimals: token?.decimals ?? 18,
-      logoUri: token?.logoUri ?? '',
-      validToken: token?.decimals !== undefined,
-      price: token?.price,
-    }
-  })
 }
 
 export const useShouldDisplayTokenInBalances: (

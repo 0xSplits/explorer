@@ -1,6 +1,6 @@
 import { BaseType } from '../utils'
 
-export type PassThroughFundsBalance = BaseType & {
+type PassThroughFundsBalance = BaseType & {
   token: string
   amount: string
   passThroughFundsEvent: string

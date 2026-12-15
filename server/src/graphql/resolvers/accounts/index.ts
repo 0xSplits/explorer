@@ -8,7 +8,6 @@ import { swapperResolvers } from './swapper'
 import { userResolvers } from './user'
 import { accountResolver } from './utils'
 import { vestingResolvers } from './vesting'
-import { warehouseResolvers } from './warehouse'
 import { waterfallResolvers } from './waterfall'
 import { ContextValue, tokenResolver } from '../utils'
 
@@ -33,17 +32,6 @@ const contractEarningsResolvers = {
     ) => {
       const accountData = {
         accountId: parent.contract,
-        _gsChain: parent._gsChain,
-      }
-      return accountResolver(accountData, _, contextValue)
-    },
-    account: (
-      parent: ContractEarningsGQ,
-      _: never,
-      contextValue: ContextValue,
-    ) => {
-      const accountData = {
-        accountId: parent.account,
         _gsChain: parent._gsChain,
       }
       return accountResolver(accountData, _, contextValue)
@@ -82,5 +70,4 @@ export const accountResolvers = {
   ...swapperResolvers,
   ...passThroughWalletResolvers,
   ...oracleResolvers,
-  ...warehouseResolvers,
 }

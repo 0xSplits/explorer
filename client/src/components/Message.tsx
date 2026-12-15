@@ -9,7 +9,7 @@ import { CheckCircle2Icon } from 'lucide-react'
 
 import { cn } from '~/utils/tailwind-utils'
 
-export const messageVariants = cva(
+const messageVariants = cva(
   'w-full text-sm rounded-lg border-none p-3 flex space-x-2 items-start',
   {
     variants: {
@@ -28,7 +28,7 @@ export const messageVariants = cva(
   },
 )
 
-export interface IMessageProps extends VariantProps<typeof messageVariants> {
+interface IMessageProps extends VariantProps<typeof messageVariants> {
   title?: string
   children?: JSX.Element | string
   text?: string

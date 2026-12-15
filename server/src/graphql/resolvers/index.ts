@@ -5,7 +5,6 @@ import { Token } from '../db/types/balances'
 import { accountResolvers } from './accounts'
 import { accountEventResolvers } from './events'
 import {
-  executeVestingModulesQuery,
   fetchAccountsByFilter,
   fetchSplitsByFilter,
   fetchRelatedAccounts,
@@ -21,7 +20,6 @@ import type {
   AccountArgs,
   AccountEventsQueryArgs,
   GQWhereClause,
-  VestingModulesQueryArgs,
 } from './types'
 
 type AccountQueryArgs = AccountArgs
@@ -106,18 +104,6 @@ const resolvers = {
 
       throw new Error('Missing required list of splits to load or filter')
     },
-    user: (
-      _parent: never,
-      args: AccountQueryArgs,
-      contextValue: ContextValue,
-    ) => {
-      if (args.id && args.chainId) {
-        const key = getKeyFromChainAndId(parseInt(args.chainId), args.id)
-        return contextValue.dataSources.users.byChainAndIdLoader.load(key)
-      }
-
-      throw new Error('id && chainId required')
-    },
     account: async (
       _parent: never,
       args: AccountQueryArgs,
@@ -189,35 +175,6 @@ const resolvers = {
       ) {
         return executeAccountEventsQuery(args)
       }
-    },
-    oracle: async (
-      _parent: never,
-      args: AccountArgs,
-      contextValue: ContextValue,
-    ) => {
-      if (args.id && args.chainId) {
-        const key = getKeyFromChainAndId(parseInt(args.chainId), args.id)
-        return contextValue.dataSources.oracles.byChainAndIdLoader.load(key)
-      }
-
-      throw new Error('id && chainId required')
-    },
-    swapper: async (
-      _parent: never,
-      args: AccountArgs,
-      contextValue: ContextValue,
-    ) => {
-      if (!args.id || !args.chainId) throw new Error('id && chainId required')
-
-      const key = getKeyFromChainAndId(parseInt(args.chainId), args.id)
-      return contextValue.dataSources.swappers.byChainAndIdLoader.load(key)
-    },
-    vestingModules: async (_parent: never, args: VestingModulesQueryArgs) => {
-      if (args.beneficiary && args.chainId && args.vestingPeriod) {
-        return executeVestingModulesQuery(args)
-      }
-
-      throw new Error('beneficiary && chainId && vestingPeriod required')
     },
     snapshot: () => fetchSnapshot(),
   },
