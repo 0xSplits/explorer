@@ -9,5 +9,6 @@ out/
 *.pem
 *.sql
 *.dump
+SHA256SUMS
 .DS_Store
 !server/db/schema.sql
