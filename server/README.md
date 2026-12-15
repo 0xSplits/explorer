@@ -4,7 +4,7 @@ The GraphQL API the Splits Explorer reads from: splits, waterfalls, vesting modu
 
 It reads a Postgres database in the layout the Splits indexer wrote (a Goldsky mirror of the Splits subgraph). The server never writes to it. It is meant to run on your own machine, for you.
 
-**No data is provided yet.** There is no database dump and no indexer in this repository, so the database starts empty. A dump of the indexer database will be published as a release asset when the Splits indexer stops. Until then, the only data is the synthetic seed below, which is made up.
+The database starts empty. To load the real data, restore the dump as described in the [root README](../README.md#run-it-locally). For development there is also a small synthetic data set, described below.
 
 ## Run it
 
