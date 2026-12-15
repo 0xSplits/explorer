@@ -10,7 +10,6 @@ import {
   splitAbi,
   splitV2ABI,
   warehouseAbi,
-  splitV2FactoryABI,
 } from '@0xsplits/splits-sdk/constants/abi'
 import { Dictionary } from 'lodash'
 import { useStore } from 'react-redux'
@@ -22,7 +21,6 @@ import { useAppDispatch, useAppSelector } from '~/hooks/redux'
 import { eventsActions } from '~/store/eventsSlice'
 import {
   fetchAccountsById,
-  fetchAccountEventsById,
   receivePassThroughWalletTokens,
   receiveSwapperTokens,
   splitsActions,
@@ -39,7 +37,7 @@ import { getNumberFromBigNumber } from '~/utils/numbers'
 import { unwrapToken } from '~/utils/tokens'
 
 export function useEventHandlers(): {
-  handleCreateOrUpdateSplit: (event: Log) => void
+  handleUpdateSplit: (event: Log) => void
   handleDistributeToken: (event: Log | Log[], chainId?: number) => void
   handleDistributeTokenV2: (event: Log | Log[], chainId?: number) => void
   handleInitiateSplitTransfer: (event: Log) => void
@@ -107,7 +105,7 @@ export function useEventHandlers(): {
     [store],
   )
 
-  const handleCreateOrUpdateSplit = useCallback(
+  const handleUpdateSplit = useCallback(
     (event: Log) => {
       if (!chain || !event.blockNumber || isEventProcessed(event)) return
       appDispatch(eventsActions.processEvent(event))
@@ -118,35 +116,16 @@ export function useEventHandlers(): {
         topics: event.topics,
       })
 
-      const logV2Factory = safeDecodeEventLog({
-        abi: splitV2FactoryABI,
-        data: event.data,
-        topics: event.topics,
-      })
-
       const logV2Split = safeDecodeEventLog({
         abi: splitV2ABI,
         data: event.data,
         topics: event.topics,
       })
 
-      if (
-        (logV1 && logV1.eventName === 'CreateSplit') ||
-        (logV1 && logV1.eventName === 'UpdateSplit')
-      )
+      if (logV1 && logV1.eventName === 'UpdateSplit')
         appDispatch(
           fetchAccountsById({
             accounts: [{ address: logV1.args.split, chainId: chain.id }],
-            minBlockNumber: Number(event.blockNumber),
-            connectedAddress,
-            allowMissing: false,
-          }),
-        )
-      else if (logV2Factory && logV2Factory.eventName === 'SplitCreated')
-        appDispatch(
-          fetchAccountsById({
-            accounts: [{ address: logV2Factory.args.split, chainId: chain.id }],
-            minBlockNumber: Number(event.blockNumber),
             connectedAddress,
             allowMissing: false,
           }),
@@ -155,7 +134,6 @@ export function useEventHandlers(): {
         appDispatch(
           fetchAccountsById({
             accounts: [{ address: event.address, chainId: chain.id }],
-            minBlockNumber: Number(event.blockNumber),
             connectedAddress,
             allowMissing: false,
           }),
@@ -267,9 +245,6 @@ export function useEventHandlers(): {
           : [eventOrEventArray]
       ).filter((e) => eventTopics.includes(e.topics[0]))
 
-      const splitIds = new Set<string>([])
-      let blockNumber: number
-
       eventArray.map((event) => {
         if (isEventProcessed(event)) return
         appDispatch(eventsActions.processEvent(event))
@@ -298,21 +273,6 @@ export function useEventHandlers(): {
             chainId: chainId ?? chain?.id,
           }),
         )
-
-        splitIds.add(log.args.split)
-        blockNumber = event.blockNumber
-      })
-
-      splitIds.forEach((splitId) => {
-        appDispatch(
-          fetchAccountEventsById({
-            account: {
-              address: getAddress(splitId),
-              chainId: chainId ?? chain?.id,
-            },
-            minBlockNumber: blockNumber,
-          }),
-        )
       })
     },
     [connectedAddress, chain, appDispatch, isEventProcessed],
@@ -334,9 +294,6 @@ export function useEventHandlers(): {
           : [eventOrEventArray]
       ).filter((e) => eventTopics.includes(e.topics[0]))
 
-      const splitIds = new Set<string>([])
-      let blockNumber: number
-
       eventArray.map((event) => {
         if (isEventProcessed(event)) return
         appDispatch(eventsActions.processEvent(event))
@@ -356,21 +313,6 @@ export function useEventHandlers(): {
             amount: log.args.amount,
             distributor: log.args.distributor,
             chainId: chainId ?? chain?.id,
-          }),
-        )
-
-        splitIds.add(event.address)
-        blockNumber = event.blockNumber
-      })
-
-      splitIds.forEach((splitId) => {
-        appDispatch(
-          fetchAccountEventsById({
-            account: {
-              address: getAddress(splitId),
-              chainId: chainId ?? chain?.id,
-            },
-            minBlockNumber: blockNumber,
           }),
         )
       })
@@ -580,7 +522,6 @@ export function useEventHandlers(): {
         ? eventOrEventArray.filter((e) => e.topics[0] === eventTopic)
         : [eventOrEventArray]
 
-      const blockNumbers: { [key: string]: number } = {}
       events.map((event) => {
         if (!event || isEventProcessed(event)) return
 
@@ -604,20 +545,7 @@ export function useEventHandlers(): {
             amount,
           }),
         )
-        blockNumbers[address] = Number(event.blockNumber)
       })
-
-      Object.keys(blockNumbers).forEach((address) =>
-        appDispatch(
-          fetchAccountEventsById({
-            account: {
-              address: getAddress(address),
-              chainId: chain.id,
-            },
-            minBlockNumber: blockNumbers[address],
-          }),
-        ),
-      )
     },
     [chain, appDispatch, isEventProcessed],
   )
@@ -634,7 +562,6 @@ export function useEventHandlers(): {
         ? eventOrEventArray.filter((e) => e.topics[0] === eventTopic)
         : [eventOrEventArray]
 
-      const blockNumbers: { [key: string]: number } = {}
       await Promise.all(
         events.map(async (event) => {
           if (!event || isEventProcessed(event)) return
@@ -662,20 +589,7 @@ export function useEventHandlers(): {
               amount,
             }),
           )
-          blockNumbers[address] = event.blockNumber
         }),
-      )
-
-      Object.keys(blockNumbers).forEach((address) =>
-        appDispatch(
-          fetchAccountEventsById({
-            account: {
-              address: getAddress(address),
-              chainId: chain.id,
-            },
-            minBlockNumber: blockNumbers[address],
-          }),
-        ),
       )
     },
     [chain, publicClient, appDispatch, isEventProcessed],
@@ -775,15 +689,6 @@ export function useEventHandlers(): {
         splitsActions.distributeWaterfallFunds({
           address: getAddress(event.address),
           totalPayout,
-        }),
-      )
-      appDispatch(
-        fetchAccountEventsById({
-          account: {
-            address: getAddress(event.address),
-            chainId: chain.id,
-          },
-          minBlockNumber: event.blockNumber,
         }),
       )
     },
@@ -1008,16 +913,6 @@ export function useEventHandlers(): {
             connectedAddress,
           }),
         )
-
-        appDispatch(
-          fetchAccountEventsById({
-            account: {
-              address: getAddress(event.address),
-              chainId: chain.id,
-            },
-            minBlockNumber: event.blockNumber,
-          }),
-        )
       })
     },
     [connectedAddress, chain, appDispatch, isEventProcessed],
@@ -1049,7 +944,6 @@ export function useEventHandlers(): {
                 chainId: chain.id,
               },
             ],
-            minBlockNumber: event.blockNumber,
             connectedAddress,
             allowMissing: false,
           }),
@@ -1378,7 +1272,6 @@ export function useEventHandlers(): {
               chainId: chain.id,
             },
           ],
-          minBlockNumber: event.blockNumber,
           connectedAddress,
           allowMissing: false,
         }),
@@ -1413,7 +1306,6 @@ export function useEventHandlers(): {
                 chainId: chain.id,
               },
             ],
-            minBlockNumber: event.blockNumber,
             connectedAddress,
             allowMissing: false,
           }),
@@ -1531,7 +1423,7 @@ export function useEventHandlers(): {
   )
 
   return {
-    handleCreateOrUpdateSplit,
+    handleUpdateSplit,
     handleDistributeToken,
     handleInitiateSplitTransfer,
     handleCancelSplitTransfer,

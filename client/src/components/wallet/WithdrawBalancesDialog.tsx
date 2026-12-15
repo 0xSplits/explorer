@@ -5,6 +5,7 @@ import { Check } from 'lucide-react'
 
 import ChainLogo from '~/components/ChainLogo'
 import List from '~/components/List'
+import SnapshotNotice from '~/components/SnapshotNotice'
 import { TokenWithoutMetadata } from '~/components/TokenLogo'
 import {
   Dialog,
@@ -182,6 +183,7 @@ const WithdrawBalancesDialogContent = ({
       }}
     >
       <>
+        <SnapshotNotice chainId={chainId} />
         {compact(accounts).map(
           // TODO: filter out accounts with no balances
           (account, index) => (

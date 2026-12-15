@@ -7,7 +7,7 @@ import { mainnet } from 'viem/chains'
 
 import LoadingIndicator from '~/components/LoadingIndicator'
 import Message from '~/components/Message'
-import { SecondarySegment } from '~/components/Segment'
+import SnapshotNotice from '~/components/SnapshotNotice'
 import OneColumnLayout from '~/components/page-layouts/OneColumnLayout'
 import TwoColumnLayout from '~/components/page-layouts/TwoColumnLayout'
 import Header from '~/components/wallet/Header'
@@ -16,7 +16,6 @@ import {
   fetchAccountsById,
   selectAccountEvents,
   selectIsLoadingAccount,
-  selectAccountLatestBlock,
   selectAccount,
   selectWeb3ConnectedAddress,
   selectWeb3Chain,
@@ -105,13 +104,6 @@ function Account({ params }: { params: { account: string } }) {
 
   const isAccountFullyLoaded = !!fullAccount && !!accountEvents
 
-  const latestBlock = useAppSelector((state) =>
-    selectAccountLatestBlock(state, address, chainId),
-  )
-
-  const isWaitingOnSubgraphUpdate =
-    latestBlock && (!fullAccount || fullAccount.latestBlock < latestBlock)
-
   useEffect(() => {
     const shouldFetchAccount =
       !isAccountFullyLoaded && isLoadingAccount === undefined
@@ -120,7 +112,6 @@ function Account({ params }: { params: { account: string } }) {
       dispatch(
         fetchAccountsById({
           accounts: [account],
-          minBlockNumber: latestBlock,
           connectedAddress,
           allowMissing: false,
           // TODO: Paginate account events
@@ -132,7 +123,6 @@ function Account({ params }: { params: { account: string } }) {
     connectedAddress,
     isAccountFullyLoaded,
     isLoadingAccount,
-    latestBlock,
     dispatch,
     account,
     address,
@@ -146,32 +136,10 @@ function Account({ params }: { params: { account: string } }) {
         <TwoColumnLayout
           header={<Header title="Loading..." />}
           leftColumn={
-            isWaitingOnSubgraphUpdate ? (
-              <SecondarySegment
-                title="Subgraph is indexing your changes..."
-                body={
-                  <div className="space-y-4">
-                    <p className={'text-xs'}>
-                      Your changes were saved, but it may take a few minutes for
-                      them to appear. If this persists, try refreshing the page.
-                    </p>
-                    <div
-                      style={{ borderTopColor: 'transparent' }}
-                      className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-black/5 dark:border-white/5"
-                    />
-                  </div>
-                }
-              />
-            ) : (
-              <div className="h-56 animate-pulse rounded bg-black/5 dark:bg-white/5" />
-            )
+            <div className="h-56 animate-pulse rounded bg-black/5 dark:bg-white/5" />
           }
           rightColumn={
-            isWaitingOnSubgraphUpdate ? (
-              <></>
-            ) : (
-              <div className="h-32 animate-pulse rounded bg-black/5 dark:bg-white/5" />
-            )
+            <div className="h-32 animate-pulse rounded bg-black/5 dark:bg-white/5" />
           }
         />
       )
@@ -185,7 +153,7 @@ function Account({ params }: { params: { account: string } }) {
 
   return (
     <div className={'w-full'}>
-      {isWaitingOnSubgraphUpdate && <SubgraphUpdatingMessage />}
+      {fullAccount.type === 'user' && <SnapshotNotice chainId={chainId} />}
       {hasTooManyBalances && <TooManyBalancesMessage />}
       {isSplit(fullAccount) ? (
         <DynamicSplitDetail account={fullAccount} />
@@ -216,22 +184,6 @@ const TooManyBalancesMessage = () => {
         {MAX_ALCHEMY_BALANCE_FETCH_ITEMS} tokens.
       </p>
     </Message>
-  )
-}
-
-const SubgraphUpdatingMessage = () => {
-  return (
-    <div className="flex items-start space-x-4 rounded-md bg-black/5 px-4 py-3 text-sm dark:bg-white/5">
-      <p>
-        The subgraph is indexing your changes. Your changes were saved, but it
-        may take a few minutes for them to appear. If this persists, try
-        refreshing the page.
-      </p>
-      <div
-        style={{ borderTopColor: 'transparent' }}
-        className="flex h-5 w-5 flex-shrink-0 animate-spin rounded-full border-2 border-gray-500"
-      />
-    </div>
   )
 }
 

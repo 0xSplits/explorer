@@ -64,9 +64,8 @@ const DEFAULT_GQL_HEADERS = {
   Accept: 'application/json',
 } as const
 
-// 5s TTL pairs with the 8s retry interval in fetchAccountsById / fetchAccountEventsById:
-// every retry lands past the TTL, so cached stale responses never burn the retry budget when
-// callers pass minBlockNumber waiting for the subgraph to catch up to a recent on-chain event.
+// Cached responses are reused for 5s. The database is a snapshot that doesn't
+// change, so this only saves repeat requests.
 const GQL_CACHE_TTL_MS = 5_000
 
 const splitsGraphqlClient = createClient({
@@ -217,7 +216,6 @@ const ACCOUNT_EVENTS_QUERY = gql`
   query account($accountId: ID!, $chainId: String!, $first: Int) {
     account(id: $accountId, chainId: $chainId) {
       __typename
-      latestBlock
       accountEvents(first: $first) {
         ...AccountEventFragment
       }
@@ -608,14 +606,10 @@ export const loadFullAccount: (
 export const loadAccountEvents = async (
   account: IAccount,
   first: number | undefined,
-): Promise<{
-  latestBlock: number | undefined
-  accountEvents: IAccountEvent[]
-}> => {
+): Promise<IAccountEvent[]> => {
   const result = await makeGqlRequest<{
     account: {
       __typename: GqlAccount['__typename']
-      latestBlock?: number
       accountEvents: GqlAccountEvent[]
     }
   }>(ACCOUNT_EVENTS_QUERY, {
@@ -624,19 +618,43 @@ export const loadAccountEvents = async (
     ...(isNil(first) ? {} : { first }),
   })
 
-  if (!result.account)
-    return {
-      latestBlock: undefined,
-      accountEvents: [],
-    }
+  if (!result.account) return []
 
-  return {
-    latestBlock: result.account.latestBlock,
-    accountEvents: formatAccountEvents(
-      result.account.accountEvents,
-      result.account.__typename !== 'User',
-    ),
+  return formatAccountEvents(
+    result.account.accountEvents,
+    result.account.__typename !== 'User',
+  )
+}
+
+const SNAPSHOT_QUERY = gql`
+  query snapshot {
+    snapshot {
+      chainId
+      latestBlock
+      latestTimestamp
+    }
   }
+`
+
+export type ChainSnapshot = {
+  latestBlock: number
+  latestTimestamp: number
+}
+
+// How far the database snapshot goes on each chain, by chain id.
+export const loadSnapshot = async (): Promise<{
+  [chainId: number]: ChainSnapshot | undefined
+}> => {
+  const result = await makeGqlRequest<{
+    snapshot: (ChainSnapshot & { chainId: string })[]
+  }>(SNAPSHOT_QUERY)
+
+  return Object.fromEntries(
+    result.snapshot.map(({ chainId, ...snapshot }) => [
+      parseInt(chainId),
+      snapshot,
+    ]),
+  )
 }
 
 const ACCOUNT_EVENTS_QUERY_V2 = gql`

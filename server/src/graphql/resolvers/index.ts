@@ -9,6 +9,7 @@ import {
   fetchAccountsByFilter,
   fetchSplitsByFilter,
   fetchRelatedAccounts,
+  fetchSnapshot,
   FilterPageArgs,
   SplitsFilterWhereClause,
 } from './loaders'
@@ -218,6 +219,7 @@ const resolvers = {
 
       throw new Error('beneficiary && chainId && vestingPeriod required')
     },
+    snapshot: () => fetchSnapshot(),
   },
 }
 

@@ -25,7 +25,6 @@ import {
   fetchAccountsById,
   selectAccount,
   selectAccountEvents,
-  selectAccountLatestBlock,
   selectIsLoadingAccount,
   selectWeb3ConnectedAddress,
 } from '~/store/splitsSlice'
@@ -76,10 +75,6 @@ const AccountPopoverContent = ({ account }: { account: IAccount }) => {
 
   const isAccountFullyLoaded = !!fullAccount && !!accountEvents
 
-  const latestBlock = useAppSelector((state) =>
-    selectAccountLatestBlock(state, address, chainId),
-  )
-
   const isLoading = isLoadingAccount === true || !isAccountFullyLoaded
 
   useEffect(() => {
@@ -89,7 +84,6 @@ const AccountPopoverContent = ({ account }: { account: IAccount }) => {
       dispatch(
         fetchAccountsById({
           accounts: [account],
-          minBlockNumber: latestBlock,
           connectedAddress,
           allowMissing: false,
         }),
@@ -99,7 +93,6 @@ const AccountPopoverContent = ({ account }: { account: IAccount }) => {
     connectedAddress,
     isLoadingAccount,
     address,
-    latestBlock,
     dispatch,
     account,
     isAccountFullyLoaded,
