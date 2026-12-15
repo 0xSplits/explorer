@@ -128,16 +128,30 @@ gh release view "snapshot-$DATE" --repo 0xSplits/protocol --json assets -q '.ass
 
 Check that every file in `$OUT` is listed, with the same size.
 
-Then point the protocol repo's guide at the new tag, on a branch, and open a PR. `guides/snapshot.md` links the tag twice: once for the release page and once for the `curl` example.
+Then point the protocol repo at the new tag, on a branch, and open a PR. Three files name the tag: `guides/snapshot.md` (the release link and the `curl` example), `scripts/find-contracts.mjs` (`SNAPSHOT_TAG`, which `--snapshot` downloads when it isn't given a file), and the example output in `guides/find-your-contracts.md`. Update all three in the same PR, so the guide and the scanner never point at different snapshots.
 
 ```sh
 cd path/to/protocol
 git switch -c "docs/snapshot-$DATE" origin/main
-perl -pi -e "s/snapshot-2026-12-11/snapshot-$DATE/g" guides/snapshot.md
+grep -rl "snapshot-2026-12-11" guides scripts | xargs perl -pi -e "s/snapshot-2026-12-11/snapshot-$DATE/g"
+```
+
+In `guides/find-your-contracts.md`, also update the example output from the new `manifest.json`: `exportedAt`, and Base's `snapshotBlock` (`69164774`, in three places). Check the text around the links too: add the dump parts to the guide's table of assets, and change anything that says the indexer is still running. Then nothing should be left from the old snapshot:
+
+```sh
+grep -rn "2026-12-11\|69164774" guides scripts AGENTS.md README.md    # should print nothing
 git diff
 ```
 
-Also check the text around the links. Add the dump parts to the guide's table of assets, and change anything that says the indexer is still running.
+Then check that the scanner's default download is the new snapshot. From the protocol branch, run it with no local file and compare each chain's block with the new manifest:
+
+```sh
+node scripts/find-contracts.mjs --snapshot --address 0x0000000000000000000000000000000000000001 2>/dev/null \
+  | jq -c '.file, .exportedAt, [.chains[] | select(.inSnapshot) | {chainId, snapshotBlock}]'
+jq -c '.exported_at, [.chains[] | {chain_id, indexed_through_block}]' "$OUT/manifest.json"
+```
+
+The file must be under the new tag, `exportedAt` must match `exported_at`, and every chain's `snapshotBlock` must match its `indexed_through_block`. Check at least one chain that has advanced since 2026-12-11, so an old snapshot can't pass by accident.
 
 ## Restore the dump into the explorer's Postgres
 
