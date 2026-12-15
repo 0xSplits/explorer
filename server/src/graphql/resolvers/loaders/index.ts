@@ -593,8 +593,20 @@ export const fetchAccountsByFilter = async ({
 
 // How far the database goes on each chain: the last block, and its time, in
 // which the indexer recorded a change. The database is a snapshot of an
-// indexer that has stopped, so nothing after this is in it.
-export const fetchSnapshot = async () => {
+// indexer that has stopped, so nothing after this is in it, and the result
+// never changes: it is read once per server process (restart the server after
+// loading other data). A failed read is retried on the next request.
+let snapshot: ReturnType<typeof readSnapshot> | undefined
+
+export const fetchSnapshot = () => {
+  snapshot ??= readSnapshot().catch((error) => {
+    snapshot = undefined
+    throw error
+  })
+  return snapshot
+}
+
+const readSnapshot = async () => {
   const rows = await graphqlDb
     .selectFrom('accounts')
     .select((eb) => [

@@ -41,6 +41,7 @@ import { useWalletClient } from 'wagmi'
 
 import {
   TransactionConfirmedMessage,
+  UNTIL_DISMISSED,
   WalletApprovalPendingMessage,
 } from '~/components/Toast'
 import { ADDRESS_ZERO } from '~/constants/addresses'
@@ -107,9 +108,7 @@ export function useCreateSplit(): {
   ) => Promise<void>
   isProcessing: boolean
 } {
-  const navigate = useNavigation()
   const [isProcessing, setIsProcessing] = useState(false)
-  const { handleCreateOrUpdateSplit } = useEventHandlers()
   const { createSplit: sdkCreateSplit, error, txHash } = sdkCreateSplitHook()
   const chain = useAppSelector(selectWeb3Chain)
 
@@ -171,8 +170,6 @@ export function useCreateSplit(): {
             : undefined
 
         if (event && splitId) {
-          handleCreateOrUpdateSplit(event)
-
           toast.success(
             <TransactionConfirmedMessage
               chainId={chain.id}
@@ -180,10 +177,8 @@ export function useCreateSplit(): {
               transactionId={event.transactionHash}
               address={splitId}
             />,
-            { id: toastId.current },
+            { id: toastId.current, ...UNTIL_DISMISSED },
           )
-
-          navigate(`/accounts/${splitId}`)
         } else {
           toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
             id: toastId.current,
@@ -193,7 +188,7 @@ export function useCreateSplit(): {
         if (!isCanceled.current) setIsProcessing(false)
       }
     },
-    [chain, sdkCreateSplit, handleCreateOrUpdateSplit, navigate],
+    [chain, sdkCreateSplit],
   )
 
   return { createSplit, isProcessing }
@@ -207,9 +202,7 @@ export function useCreateSplitV2(version: SplitV2Versions): {
   ) => Promise<void>
   isProcessing: boolean
 } {
-  const navigate = useNavigation()
   const [isProcessing, setIsProcessing] = useState(false)
-  const { handleCreateOrUpdateSplit } = useEventHandlers()
   const { createSplit: sdkCreateSplit, error, txHash } = sdkCreateSplitV2Hook()
   const chain = useAppSelector(selectWeb3Chain)
 
@@ -283,8 +276,6 @@ export function useCreateSplitV2(version: SplitV2Versions): {
             : undefined
 
         if (event && splitId) {
-          handleCreateOrUpdateSplit(event)
-
           toast.success(
             <TransactionConfirmedMessage
               chainId={chain.id}
@@ -292,10 +283,8 @@ export function useCreateSplitV2(version: SplitV2Versions): {
               transactionId={event.transactionHash}
               address={splitId}
             />,
-            { id: toastId.current },
+            { id: toastId.current, ...UNTIL_DISMISSED },
           )
-
-          navigate(`/accounts/${splitId}`)
         } else {
           toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
             id: toastId.current,
@@ -305,7 +294,7 @@ export function useCreateSplitV2(version: SplitV2Versions): {
         if (!isCanceled.current) setIsProcessing(false)
       }
     },
-    [chain, sdkCreateSplit, version, handleCreateOrUpdateSplit, navigate],
+    [chain, sdkCreateSplit, version],
   )
 
   return { createSplit, isProcessing }

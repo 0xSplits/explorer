@@ -13,11 +13,11 @@ import { useWalletClient } from 'wagmi'
 
 import {
   TransactionConfirmedMessage,
+  UNTIL_DISMISSED,
   WalletApprovalPendingMessage,
 } from '~/components/Toast'
 import { useAppSelector } from '~/hooks/redux'
 import { useEventHandlers } from '~/hooks/useEventHandler'
-import { useNavigation } from '~/hooks/useNavigation'
 import { useTransactionError, useTransactionPending } from '~/hooks/utils'
 import {
   selectWeb3ConnectedAddress,
@@ -34,7 +34,6 @@ export const useCreateVestingModule = (): {
   ) => Promise<void>
   isProcessing: boolean
 } => {
-  const navigate = useNavigation()
   const [isProcessing, setIsProcessing] = useState(false)
   const { data: walletClient } = useWalletClient()
 
@@ -89,8 +88,6 @@ export const useCreateVestingModule = (): {
         const vestingModuleId = decodedLog?.args?.vestingModule
 
         if (event?.blockNumber && vestingModuleId) {
-          navigate(`/accounts/${vestingModuleId}`)
-
           toast.success(
             <TransactionConfirmedMessage
               chainId={walletClient.chain.id}
@@ -98,7 +95,7 @@ export const useCreateVestingModule = (): {
               transactionId={event.transactionHash}
               address={vestingModuleId}
             />,
-            { id: toastId.current },
+            { id: toastId.current, ...UNTIL_DISMISSED },
           )
         } else {
           toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
@@ -109,7 +106,7 @@ export const useCreateVestingModule = (): {
         if (!isCanceled.current) setIsProcessing(false)
       }
     },
-    [walletClient, sdkCreateVestingModule, navigate],
+    [walletClient, sdkCreateVestingModule],
   )
 
   return { createVestingModule, isProcessing }

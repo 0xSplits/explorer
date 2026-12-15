@@ -13,13 +13,13 @@ import { useWalletClient } from 'wagmi'
 
 import {
   TransactionConfirmedMessage,
+  UNTIL_DISMISSED,
   WalletApprovalPendingMessage,
 } from '~/components/Toast'
 import { WaterfallFormTranche } from '~/components/split-editor/WaterfallSplitAddressEntry'
 import { DISTRIBUTOR_FEE_MAX_DECIMALS, ZERO } from '~/constants/splits'
 import { useAppSelector } from '~/hooks/redux'
 import { useEventHandlers } from '~/hooks/useEventHandler'
-import { useNavigation } from '~/hooks/useNavigation'
 import { useTransactionError, useTransactionPending } from '~/hooks/utils'
 import { selectWeb3Chain } from '~/store/splitsSlice'
 import { IAddress, IRecipient } from '~/types'
@@ -42,7 +42,6 @@ export const useCreateRecoup = (): {
   ) => Promise<void>
   isProcessing: boolean
 } => {
-  const navigate = useNavigation()
   const [isProcessing, setIsProcessing] = useState(false)
   const { data: walletClient } = useWalletClient()
 
@@ -148,8 +147,6 @@ export const useCreateRecoup = (): {
         const waterfallModuleId = decodedLog?.args?.waterfallModule
 
         if (event?.blockNumber && waterfallModuleId) {
-          navigate(`/accounts/${waterfallModuleId}`)
-
           toast.success(
             <TransactionConfirmedMessage
               chainId={walletClient.chain.id}
@@ -157,7 +154,7 @@ export const useCreateRecoup = (): {
               transactionId={event.transactionHash}
               address={waterfallModuleId}
             />,
-            { id: toastId.current },
+            { id: toastId.current, ...UNTIL_DISMISSED },
           )
         } else {
           toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
@@ -168,7 +165,7 @@ export const useCreateRecoup = (): {
         if (!isCanceled.current) setIsProcessing(false)
       }
     },
-    [walletClient, sdkCreateRecoup, navigate],
+    [walletClient, sdkCreateRecoup],
   )
 
   return { createRecoup, isProcessing }

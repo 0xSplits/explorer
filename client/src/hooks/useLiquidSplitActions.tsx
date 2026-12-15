@@ -12,13 +12,13 @@ import { useWalletClient } from 'wagmi'
 
 import {
   TransactionConfirmedMessage,
+  UNTIL_DISMISSED,
   TransactionPendingMessage,
   WalletApprovalPendingMessage,
 } from '~/components/Toast'
 import { ADDRESS_ZERO, CHAOS_LIQUID_SPLIT_ADDRESS } from '~/constants/addresses'
 import { useAppSelector } from '~/hooks/redux'
 import { useEventHandlers } from '~/hooks/useEventHandler'
-import { useNavigation } from '~/hooks/useNavigation'
 import { useTransactionError, useTransactionPending } from '~/hooks/utils'
 import {
   selectWeb3Chain,
@@ -38,7 +38,6 @@ export const useCreateLiquidSplit = (): {
   ) => Promise<void>
   isProcessing: boolean
 } => {
-  const navigate = useNavigation()
   const [isProcessing, setIsProcessing] = useState(false)
   const { data: walletClient } = useWalletClient()
 
@@ -105,10 +104,8 @@ export const useCreateLiquidSplit = (): {
               transactionId={event.transactionHash}
               address={liquidSplitId}
             />,
-            { id: toastId.current },
+            { id: toastId.current, ...UNTIL_DISMISSED },
           )
-
-          navigate(`/accounts/${liquidSplitId}`)
         } else {
           toast.error(`Error ${lowercaseFirstLetter(toastMessage)}`, {
             id: toastId.current,
@@ -118,7 +115,7 @@ export const useCreateLiquidSplit = (): {
         if (!isCanceled.current) setIsProcessing(false)
       }
     },
-    [walletClient, sdkCreateLiquidSplit, navigate],
+    [walletClient, sdkCreateLiquidSplit],
   )
 
   return { createLiquidSplit, isProcessing }

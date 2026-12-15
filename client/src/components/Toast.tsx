@@ -51,6 +51,13 @@ export const TransactionPendingMessage = ({
   )
 }
 
+// Keeps a confirmation on screen until the user dismisses it, so they can copy
+// the new contract's address: the snapshot won't have the contract.
+export const UNTIL_DISMISSED = {
+  duration: Infinity,
+  action: { label: 'Dismiss', onClick: () => undefined },
+}
+
 // Shown once the receipt confirms a transaction. The database is a snapshot
 // and won't show the transaction or what it changed.
 export const TransactionConfirmedMessage = ({
